@@ -176,7 +176,8 @@ return [
         'notifiable' => Notifiable::class,
 
         'mail' => [
-            'to' => env('BACKUP_CORREO', env('MAIL_FROM_ADDRESS')),
+            // Correo para avisos de fallos; con valor por defecto para que nunca quede vacío
+            'to' => env('BACKUP_CORREO') ?: (env('MAIL_FROM_ADDRESS') ?: 'no-responder@xatrix.co'),
 
             'from' => [
                 'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
