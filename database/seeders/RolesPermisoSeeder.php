@@ -27,6 +27,7 @@ class RolesPermisoSeeder extends Seeder
             'ver reportes',
             'ver usuarios', 'crear usuarios', 'editar usuarios', 'eliminar usuarios',
             'ver configuracion', 'editar configuracion',
+            'ver bitacora',
         ];
 
         foreach ($permisos as $permiso) {
@@ -51,6 +52,7 @@ class RolesPermisoSeeder extends Seeder
             'ver pagos', 'registrar pagos',
             'ver reportes',
             'ver usuarios',
+            'ver bitacora',
         ]);
 
         $operador->syncPermissions([
