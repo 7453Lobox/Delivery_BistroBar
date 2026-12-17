@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Actualiza el CRM en el servidor con la última versión de GitHub.
+# Uso (como root):  sudo -u xatrix -H bash deploy/actualizar.sh
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+PHP="${PHP:-php8.3}"
+COMPOSER="${COMPOSER:-$(command -v composer)}"
+
+echo "==> Modo mantenimiento"
+$PHP artisan down --retry=30 || true
+
+echo "==> Descargando la última versión"
+git fetch origin main
+git reset --hard origin/main
+
+echo "==> Dependencias"
+$PHP "$COMPOSER" install --no-dev --optimize-autoloader --no-interaction
+
+echo "==> Base de datos"
+$PHP artisan migrate --force
+
+echo "==> Cachés"
+$PHP artisan optimize:clear
+$PHP artisan optimize
+
+echo "==> Listo"
+$PHP artisan up
+git log --oneline -1
