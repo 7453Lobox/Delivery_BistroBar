@@ -20,7 +20,14 @@ use App\Http\Controllers\RepartidorPanelController;
 use App\Http\Controllers\BackupController;
 
 // Redirect raíz al dashboard
-Route::get('/', fn() => redirect()->route('dashboard'));
+Route::get('/', fn() => redirect()->route('inicio'));
+
+// Página de inicio según el rol: el repartidor va a su panel, el resto al dashboard
+Route::get('/inicio', function () {
+    return auth()->user()->can('ver dashboard')
+        ? redirect()->route('dashboard')
+        : redirect()->route('repartidor.index');
+})->middleware(['auth', 'activo', 'exigir2fa'])->name('inicio');
 
 // Rutas autenticadas
 Route::middleware(['auth', 'auth.session', 'activo', 'exigir2fa'])->group(function () {

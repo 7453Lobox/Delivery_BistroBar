@@ -6,13 +6,20 @@ use App\Models\Entrega;
 use App\Models\Pedido;
 use App\Models\Repartidor;
 use Illuminate\Http\Request;
+use App\Policies\EntregaPolicy;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Gate;
 
 class EntregaController extends Controller
 {
     public function index(Request $request)
     {
         $query = Entrega::with(['pedido.cliente', 'repartidor']);
+
+        // Un repartidor solo ve sus propias entregas (F1-09)
+        if (! EntregaPolicy::esPersonal($request->user())) {
+            $query->whereHas('repartidor', fn ($q) => $q->where('user_id', $request->user()->id));
+        }
 
         if ($request->filled('estado')) {
             $query->where('estado', $request->estado);
@@ -61,6 +68,8 @@ class EntregaController extends Controller
 
     public function actualizarEstado(Request $request, Entrega $entrega)
     {
+        Gate::authorize('update', $entrega);
+
         $request->validate([
             'estado'       => 'required|in:asignado,recogido,en_camino,entregado,fallido,devuelto',
             'observaciones'=> 'nullable|string',

@@ -12,5 +12,13 @@
     "The provided two factor authentication code was invalid.": "El código de verificación no es válido.",
     "The provided two factor recovery code was invalid.": "El código de recuperación no es válido.",
     "The provided password was incorrect.": "La contraseña es incorrecta.",
-    "The provided password does not match your current password.": "La contraseña no coincide con la actual."
+    "The provided password does not match your current password.": "La contraseña no coincide con la actual.",
+    "Forbidden": "Acceso denegado",
+    "This action is unauthorized.": "No tienes permiso para realizar esta acción.",
+    "Not Found": "Página no encontrada",
+    "Unauthorized": "No autorizado",
+    "Server Error": "Error del servidor",
+    "Too Many Requests": "Demasiadas solicitudes",
+    "Page Expired": "La página expiró",
+    "Service Unavailable": "Servicio no disponible"
 }

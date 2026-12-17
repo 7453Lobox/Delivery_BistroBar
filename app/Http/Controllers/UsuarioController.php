@@ -2,14 +2,30 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
+
 use App\Models\User;
 use Spatie\Permission\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 
-class UsuarioController extends Controller
+class UsuarioController extends Controller implements HasMiddleware
 {
+    /**
+     * Permiso requerido por acción (F1-09). Ver el listado exige el permiso
+     * "ver ..." en las rutas; crear, editar y eliminar exigen el suyo.
+     */
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:crear usuarios', only: ['create', 'store']),
+            new Middleware('can:editar usuarios', only: ['edit', 'update']),
+            new Middleware('can:eliminar usuarios', only: ['destroy']),
+        ];
+    }
+
     public function index(Request $request)
     {
         $query = User::with('roles');
@@ -44,6 +60,8 @@ class UsuarioController extends Controller
             'rol'       => 'required|exists:roles,name',
         ]);
 
+        $this->protegerRol($data['rol']);
+
         $user = User::create([
             'name'     => $data['name'],
             'email'    => $data['email'],
@@ -66,6 +84,8 @@ class UsuarioController extends Controller
 
     public function update(Request $request, User $usuario)
     {
+        $this->protegerSuperAdmin($usuario);
+
         $data = $request->validate([
             'name'      => 'required|string|max:100',
             'email'     => "required|email|unique:users,email,{$usuario->id}",
@@ -75,18 +95,25 @@ class UsuarioController extends Controller
             'activo'    => 'boolean',
         ]);
 
+        $esUnoMismo = $usuario->id === auth()->id();
+
         $usuario->update([
             'name'     => $data['name'],
             'email'    => $data['email'],
             'telefono' => $data['telefono'] ?? null,
-            'activo'   => $request->boolean('activo'),
+            // Nadie puede desactivarse a sí mismo
+            'activo'   => $esUnoMismo ? true : $request->boolean('activo'),
         ]);
 
         if (!empty($data['password'])) {
             $usuario->update(['password' => Hash::make($data['password'])]);
         }
 
-        $usuario->syncRoles([$data['rol']]);
+        // Nadie cambia su propio rol, y solo un super-admin asigna el rol super-admin
+        if (! $esUnoMismo) {
+            $this->protegerRol($data['rol']);
+            $usuario->syncRoles([$data['rol']]);
+        }
 
         // Al desactivar, se revocan sus tokens de la API (la sesión web la corta el middleware 'activo').
         if (! $usuario->activo) {
@@ -99,6 +126,8 @@ class UsuarioController extends Controller
 
     public function destroy(User $usuario)
     {
+        $this->protegerSuperAdmin($usuario);
+
         if ($usuario->id === auth()->id()) {
             return back()->with('error', 'No puedes eliminar tu propia cuenta.');
         }
@@ -106,5 +135,25 @@ class UsuarioController extends Controller
         $usuario->tokens()->delete();
         return redirect()->route('usuarios.index')
             ->with('success', 'Usuario desactivado.');
+    }
+
+    /** Solo un super-admin puede modificar o desactivar a otro super-admin. */
+    private function protegerSuperAdmin(User $usuario): void
+    {
+        abort_if(
+            $usuario->hasRole('super-admin') && ! auth()->user()->hasRole('super-admin'),
+            403,
+            'Solo un super-admin puede modificar a otro super-admin.'
+        );
+    }
+
+    /** Solo un super-admin puede asignar el rol super-admin. */
+    private function protegerRol(string $rol): void
+    {
+        abort_if(
+            $rol === 'super-admin' && ! auth()->user()->hasRole('super-admin'),
+            403,
+            'Solo un super-admin puede asignar ese rol.'
+        );
     }
 }

@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
+
 use App\Models\Pedido;
 use App\Models\Cliente;
 use App\Models\Producto;
@@ -9,9 +12,21 @@ use App\Models\Repartidor;
 use App\Models\PedidoItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
-class PedidoController extends Controller
+class PedidoController extends Controller implements HasMiddleware
 {
+    /**
+     * Permiso requerido por acción (F1-09). Ver el listado exige el permiso
+     * "ver ..." en las rutas; crear, editar y eliminar exigen el suyo.
+     */
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:crear pedidos', only: ['create', 'store']),
+        ];
+    }
+
     public function index(Request $request)
     {
         $query = Pedido::with(['cliente', 'repartidor', 'operador']);
@@ -135,8 +150,8 @@ class PedidoController extends Controller
 
     public function edit(Pedido $pedido)
     {
-        if (in_array($pedido->estado, ['entregado', 'cancelado'])) {
-            return back()->with('error', 'No se puede editar un pedido finalizado.');
+        if (Gate::denies('update', $pedido)) {
+            return back()->with('error', 'No tienes permiso para editar este pedido o ya está cerrado.');
         }
         $clientes     = Cliente::activos()->orderBy('nombre')->get();
         $productos    = Producto::disponibles()->with('categoria')->get();
@@ -146,6 +161,8 @@ class PedidoController extends Controller
 
     public function update(Request $request, Pedido $pedido)
     {
+        Gate::authorize('update', $pedido);
+
         $request->validate([
             'estado'    => 'required|in:pendiente,confirmado,preparando,listo,en_camino,entregado,cancelado,devuelto',
             'notas'     => 'nullable|string',
@@ -165,6 +182,10 @@ class PedidoController extends Controller
 
     public function cambiarEstado(Request $request, Pedido $pedido)
     {
+        if (Gate::denies('update', $pedido)) {
+            return response()->json(['success' => false, 'message' => 'No tienes permiso para cambiar el estado de este pedido.'], 403);
+        }
+
         $request->validate(['estado' => 'required|in:pendiente,confirmado,preparando,listo,en_camino,entregado,cancelado,devuelto']);
         $estadoAnterior = $pedido->estado;
         $pedido->update(['estado' => $request->estado]);
@@ -197,8 +218,8 @@ class PedidoController extends Controller
 
     public function destroy(Pedido $pedido)
     {
-        if ($pedido->estado === 'en_camino') {
-            return back()->with('error', 'No se puede eliminar un pedido en camino.');
+        if (Gate::denies('delete', $pedido)) {
+            return back()->with('error', 'No tienes permiso para cancelar este pedido, o está en camino o ya terminó.');
         }
         $pedido->update(['estado' => 'cancelado']);
         return redirect()->route('pedidos.index')->with('success', 'Pedido cancelado.');

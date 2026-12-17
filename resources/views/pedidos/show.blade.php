@@ -17,7 +17,7 @@
     <div class="d-flex gap-2">
         <!-- Cambiar estado rápido -->
         @if(!in_array($pedido->estado, ['entregado','cancelado']))
-        @can('editar pedidos')
+        @can('update', $pedido)
         <div class="dropdown">
             <button class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
                 <i class="bi bi-arrow-repeat me-1"></i>Cambiar Estado

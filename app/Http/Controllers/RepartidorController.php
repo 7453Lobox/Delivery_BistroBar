@@ -2,13 +2,29 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
+
 use App\Models\Repartidor;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
-class RepartidorController extends Controller
+class RepartidorController extends Controller implements HasMiddleware
 {
+    /**
+     * Permiso requerido por acción (F1-09). Ver el listado exige el permiso
+     * "ver ..." en las rutas; crear, editar y eliminar exigen el suyo.
+     */
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:crear repartidores', only: ['create', 'store']),
+            new Middleware('can:editar repartidores', only: ['edit', 'update', 'cambiarEstado']),
+            new Middleware('can:eliminar repartidores', only: ['destroy']),
+        ];
+    }
+
     public function index(Request $request)
     {
         $query = Repartidor::with('user');
