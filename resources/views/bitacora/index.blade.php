@@ -34,9 +34,9 @@
     @foreach([
         ['Cambios hoy', $resumen['cambios_hoy'], 'bi-pencil-square', 'primary', []],
         ['Usuarios activos hoy', $resumen['usuarios_hoy'], 'bi-people', 'secondary', []],
-        ['Logins fallidos hoy', $resumen['fallidos_hoy'], 'bi-x-octagon', $resumen['fallidos_hoy'] ? 'danger' : 'secondary', ['evento' => 'login_fallido', 'desde' => today()->toDateString()]],
-        ['Bloqueos hoy', $resumen['bloqueos_hoy'], 'bi-lock', $resumen['bloqueos_hoy'] ? 'danger' : 'secondary', ['evento' => 'login_bloqueado', 'desde' => today()->toDateString()]],
-        ['Alertas (7 días)', $resumen['alertas_7dias'], 'bi-exclamation-triangle', $resumen['alertas_7dias'] ? 'warning' : 'secondary', ['alertas' => 1, 'desde' => now()->subDays(7)->toDateString()]],
+        ['Logins fallidos hoy', $resumen['fallidos_hoy'], 'bi-x-octagon', $resumen['fallidos_hoy'] ? 'danger' : 'secondary', ['evento' => 'login_fallido', 'desde' => now(config('app.zona_horaria_visual'))->toDateString()]],
+        ['Bloqueos hoy', $resumen['bloqueos_hoy'], 'bi-lock', $resumen['bloqueos_hoy'] ? 'danger' : 'secondary', ['evento' => 'login_bloqueado', 'desde' => now(config('app.zona_horaria_visual'))->toDateString()]],
+        ['Alertas (7 días)', $resumen['alertas_7dias'], 'bi-exclamation-triangle', $resumen['alertas_7dias'] ? 'warning' : 'secondary', ['alertas' => 1, 'desde' => now(config('app.zona_horaria_visual'))->subDays(7)->toDateString()]],
     ] as [$titulo, $valor, $icono, $color, $filtro])
     <div class="col-6 col-md">
         <a href="{{ $filtro ? route('bitacora.index', $filtro) : '#' }}" class="text-decoration-none">
@@ -129,8 +129,9 @@
                 @endphp
                 <tr class="{{ $alerta ? 'table-warning' : '' }}">
                     <td class="text-nowrap">
-                        {{ $a->created_at->format('d/m/Y') }}<br>
-                        <span class="text-muted">{{ $a->created_at->format('H:i:s') }}</span>
+                        @php $fecha = $a->created_at->timezone(config('app.zona_horaria_visual')); @endphp
+                        {{ $fecha->format('d/m/Y') }}<br>
+                        <span class="text-muted">{{ $fecha->format('h:i:s a') }}</span>
                     </td>
                     <td>
                         @if($a->causer)

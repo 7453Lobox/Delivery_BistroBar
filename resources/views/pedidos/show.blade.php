@@ -289,28 +289,3 @@ function notificarWhatsapp() {
 </script>
 @endpush
 @endsection
-                @if($pedido->fecha_entrega)<div class="mb-1"><strong>Entregado:</strong> {{ $pedido->fecha_entrega->format('d/m H:i') }}</div>@endif
-                @if($pedido->notas)<div class="mb-1"><strong>Notas:</strong> {{ $pedido->notas }}</div>@endif
-                @if($pedido->motivo_cancelacion)<div class="text-danger"><strong>Cancelación:</strong> {{ $pedido->motivo_cancelacion }}</div>@endif
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Modal cambiar estado -->
-<form id="formEstado" method="POST" action="{{ route('pedidos.cambiar-estado', $pedido) }}">
-    @csrf
-    <input type="hidden" name="estado" id="nuevoEstado">
-</form>
-@endsection
-
-@push('scripts')
-<script>
-function cambiarEstado(estado) {
-    if(confirm('¿Cambiar el estado del pedido a: ' + estado.replace(/_/g,' ').toUpperCase() + '?')) {
-        document.getElementById('nuevoEstado').value = estado;
-        document.getElementById('formEstado').submit();
-    }
-}
-</script>
-@endpush

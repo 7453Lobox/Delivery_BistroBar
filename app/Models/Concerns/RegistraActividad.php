@@ -41,7 +41,8 @@ trait RegistraActividad
             });
 
         if (! empty(static::$bitacoraSilenciar)) {
-            $opciones->dontLogIfAttributesChangedOnly(static::$bitacoraSilenciar);
+            // updated_at cambia siempre junto con el resto, así que se incluye
+            $opciones->dontLogIfAttributesChangedOnly(array_merge(static::$bitacoraSilenciar, ['updated_at']));
         }
 
         return $opciones;

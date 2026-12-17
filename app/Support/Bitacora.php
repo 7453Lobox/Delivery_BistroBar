@@ -43,6 +43,8 @@ class Bitacora
         '2fa_codigos'             => ['Códigos 2FA regenerados', 'warning'],
         '2fa_codigo_recuperacion' => ['Entró con código de recuperación', 'warning'],
         '2fa_fallido'             => ['Código 2FA incorrecto', 'danger'],
+        'bitacora_exportada'      => ['Bitácora exportada', 'info'],
+        'bitacora_verificada'     => ['Bitácora verificada', 'info'],
     ];
 
     /** Eventos que se muestran resaltados como alertas de seguridad. */
@@ -65,6 +67,7 @@ class Bitacora
         'tiempo_estimado_min' => 'Tiempo estimado (min)', 'monto_minimo_pedido' => 'Pedido mínimo',
         'observaciones' => 'Observaciones', 'documento' => 'Documento', 'direccion' => 'Dirección',
         'correo' => 'Correo intentado', 'dispositivo' => 'Dispositivo',
+        'filtros' => 'Filtros', 'resultado' => 'Resultado', 'registros' => 'Registros revisados',
     ];
 
     public static function modulo(?string $log): string

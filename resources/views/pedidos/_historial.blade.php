@@ -8,7 +8,7 @@
             <li class="list-group-item">
                 <div class="d-flex justify-content-between">
                     <span><span class="badge bg-{{ $eventoColor }} me-1">{{ $eventoTxt }}</span>{{ Bitacora::registro($a) }}</span>
-                    <span class="text-muted text-nowrap">{{ $a->created_at->format('d/m H:i') }}</span>
+                    <span class="text-muted text-nowrap">{{ $a->created_at->timezone(config('app.zona_horaria_visual'))->format('d/m h:i a') }}</span>
                 </div>
                 <div class="text-muted">{{ $a->causer?->name ?? 'Sistema' }} {{ $a->description }}</div>
                 @if($cambios && $a->event !== 'created')

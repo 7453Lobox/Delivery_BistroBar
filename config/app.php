@@ -91,6 +91,12 @@ return [
     'csp_modo' => env('CSP_MODO', 'reporte'),
 
     /*
+    | Zona horaria para MOSTRAR fechas. Las fechas se guardan en UTC ('timezone');
+    | en la fase 3 (multiempresa) cada empresa tendrá la suya.
+    */
+    'zona_horaria_visual' => env('APP_ZONA_HORARIA_VISUAL', 'America/Bogota'),
+
+    /*
     |--------------------------------------------------------------------------
     | Encryption Key
     |--------------------------------------------------------------------------

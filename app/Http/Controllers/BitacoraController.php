@@ -30,12 +30,13 @@ class BitacoraController extends Controller
             ->groupBy('batch_uuid')
             ->pluck('total', 'batch_uuid');
 
-        $hoy = today();
+        // "Hoy" según la hora local, aunque las fechas se guarden en UTC
+        $hoy = now(config('app.zona_horaria_visual'))->startOfDay()->utc();
         $resumen = [
-            'cambios_hoy'   => Actividad::whereDate('created_at', $hoy)->where('log_name', '!=', 'seguridad')->count(),
-            'fallidos_hoy'  => Actividad::whereDate('created_at', $hoy)->whereIn('event', ['login_fallido', '2fa_fallido'])->count(),
-            'bloqueos_hoy'  => Actividad::whereDate('created_at', $hoy)->where('event', 'login_bloqueado')->count(),
-            'usuarios_hoy'  => Actividad::whereDate('created_at', $hoy)->whereNotNull('causer_id')->distinct('causer_id')->count('causer_id'),
+            'cambios_hoy'   => Actividad::where('created_at', '>=', $hoy)->where('log_name', '!=', 'seguridad')->count(),
+            'fallidos_hoy'  => Actividad::where('created_at', '>=', $hoy)->whereIn('event', ['login_fallido', '2fa_fallido'])->count(),
+            'bloqueos_hoy'  => Actividad::where('created_at', '>=', $hoy)->where('event', 'login_bloqueado')->count(),
+            'usuarios_hoy'  => Actividad::where('created_at', '>=', $hoy)->whereNotNull('causer_id')->distinct('causer_id')->count('causer_id'),
             'alertas_7dias' => Actividad::where('created_at', '>=', now()->subDays(7))->whereIn('event', Bitacora::EVENTOS_ALERTA)->count(),
         ];
 
@@ -65,7 +66,7 @@ class BitacoraController extends Controller
 
                 fputcsv($out, [
                     $a->id,
-                    $a->created_at->format('Y-m-d H:i:s'),
+                    $a->created_at->timezone(config('app.zona_horaria_visual'))->format('Y-m-d H:i:s'),
                     $a->causer?->name ?? ($a->origen === 'consola' ? 'Sistema' : 'Anónimo'),
                     Bitacora::modulo($a->log_name),
                     Bitacora::evento($a->event)[0],
@@ -126,8 +127,8 @@ class BitacoraController extends Controller
             ->when($request->filled('usuario'), fn ($q) => $q->where('causer_type', User::class)->where('causer_id', $request->integer('usuario')))
             ->when($request->filled('modulo'), fn ($q) => $q->where('log_name', $request->modulo))
             ->when($request->filled('evento'), fn ($q) => $q->where('event', $request->evento))
-            ->when($request->filled('desde'), fn ($q) => $q->whereDate('created_at', '>=', $request->date('desde')))
-            ->when($request->filled('hasta'), fn ($q) => $q->whereDate('created_at', '<=', $request->date('hasta')))
+            ->when($request->filled('desde'), fn ($q) => $q->where('created_at', '>=', $request->date('desde', null, config('app.zona_horaria_visual'))->startOfDay()->utc()))
+            ->when($request->filled('hasta'), fn ($q) => $q->where('created_at', '<=', $request->date('hasta', null, config('app.zona_horaria_visual'))->endOfDay()->utc()))
             ->when($request->filled('lote'), fn ($q) => $q->where('batch_uuid', $request->lote))
             ->when($request->boolean('alertas'), fn ($q) => $q->whereIn('event', Bitacora::EVENTOS_ALERTA))
             ->when($request->filled('buscar'), function ($q) use ($request) {
