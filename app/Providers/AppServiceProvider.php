@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Providers;
+
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        //
+    }
+
+    public function boot(): void
+    {
+        // Usar Bootstrap 5 para la paginación
+        Paginator::useBootstrapFive();
+
+        $this->configurarLimitesDePeticiones();
+
+        // Contraseñas (F1-01): mínimo 12 caracteres con letras y números; en producción
+        // además se rechazan claves que aparecen en filtraciones conocidas.
+        Password::defaults(function () {
+            $regla = Password::min(12)->letters()->numbers();
+
+            return app()->environment('production') ? $regla->uncompromised() : $regla;
+        });
+    }
+
+    /**
+     * Límites de peticiones (F0-09 y parte de F1-10 del plan de trabajo).
+     */
+    private function configurarLimitesDePeticiones(): void
+    {
+        // Login web y API: 5 intentos por minuto por correo + IP,
+        // y 20 por minuto por IP (frena a quien prueba muchos correos).
+        RateLimiter::for('login', function (Request $request) {
+            $correo = Str::transliterate(Str::lower((string) $request->input('email')));
+
+            $respuesta = function (Request $request, array $headers) {
+                $segundos = (int) ($headers['Retry-After'] ?? 60);
+                $mensaje  = "Demasiados intentos. Vuelve a intentarlo en {$segundos} segundos.";
+
+                if ($request->expectsJson() || $request->is('api/*')) {
+                    return response()->json(['message' => $mensaje], 429, $headers);
+                }
+
+                return back()
+                    ->withInput($request->only('email', 'remember'))
+                    ->withErrors(['email' => $mensaje]);
+            };
+
+            return [
+                Limit::perMinute(5)->by('correo:'.$correo.'|'.$request->ip())->response($respuesta),
+                Limit::perMinute(20)->by('ip:'.$request->ip())->response($respuesta),
+            ];
+        });
+
+        // API general: 60 peticiones por minuto por usuario (o por IP sin sesión).
+        RateLimiter::for('api', function (Request $request) {
+            return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+        });
+
+        // Ubicación GPS del repartidor: hasta 12 envíos por minuto (uno cada 5 s).
+        RateLimiter::for('gps', function (Request $request) {
+            return Limit::perMinute(12)->by($request->user()?->id ?: $request->ip());
+        });
+    }
+}

@@ -1,0 +1,20 @@
+@extends('layouts.guest')
+@section('title', 'Recuperar contraseña')
+@section('icon', 'bi-key')
+@section('subtitle', 'Te enviaremos un enlace a tu correo')
+
+@section('content')
+<form method="POST" action="{{ url('/forgot-password') }}">
+    @csrf
+    <div class="mb-3">
+        <label class="form-label fw-semibold">Correo electrónico</label>
+        <input type="email" name="email" value="{{ old('email') }}" required autofocus
+               class="form-control @error('email') is-invalid @enderror">
+        @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+    </div>
+    <button type="submit" class="btn btn-primary btn-login w-100">
+        <i class="bi bi-envelope me-2"></i>Enviar enlace
+    </button>
+    <p class="small text-muted mt-3 mb-0">El enlace vence en 60 minutos y solo sirve una vez.</p>
+</form>
+@endsection
