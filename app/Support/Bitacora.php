@@ -67,7 +67,7 @@ class Bitacora
         'tiempo_estimado_min' => 'Tiempo estimado (min)', 'monto_minimo_pedido' => 'Pedido mínimo',
         'observaciones' => 'Observaciones', 'documento' => 'Documento', 'direccion' => 'Dirección',
         'correo' => 'Correo intentado', 'dispositivo' => 'Dispositivo',
-        'filtros' => 'Filtros', 'resultado' => 'Resultado', 'registros' => 'Registros revisados',
+        'filtros' => 'Filtros', 'resultado' => 'Resultado', 'registros' => 'Registros', 'formato' => 'Formato',
     ];
 
     public static function modulo(?string $log): string
@@ -91,6 +91,7 @@ class Bitacora
         return match (true) {
             is_null($v)  => '—',
             is_bool($v)  => $v ? 'Sí' : 'No',
+            is_array($v) && $v === [] => '—',
             is_array($v) => json_encode($v, JSON_UNESCAPED_UNICODE),
             default      => mb_strimwidth((string) $v, 0, 120, '…'),
         };

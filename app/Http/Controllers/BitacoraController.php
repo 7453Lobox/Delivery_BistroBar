@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Actividad;
 use App\Models\User;
 use App\Support\Bitacora;
+use App\Support\ExcelSimple;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -45,43 +47,154 @@ class BitacoraController extends Controller
         return view('bitacora.index', compact('registros', 'lotes', 'resumen', 'usuarios'));
     }
 
-    /** Exporta a CSV (abre en Excel) con los mismos filtros, hasta 20.000 filas. */
-    public function exportar(Request $request): StreamedResponse
+    /** Límite de filas por formato (el PDF es más pesado de generar). */
+    private const LIMITES = ['csv' => 20000, 'xlsx' => 20000, 'txt' => 20000, 'pdf' => 2000];
+
+    /**
+     * Exporta la bitácora con los mismos filtros de la pantalla.
+     * Formatos: xlsx (Excel), pdf, txt y csv.
+     */
+    public function exportar(Request $request)
     {
-        $consulta = $this->consulta($request)->with(['causer', 'subject'])->latest('id')->limit(20000);
+        $formato = in_array($request->formato, ['xlsx', 'pdf', 'txt', 'csv'], true) ? $request->formato : 'xlsx';
+        $limite = self::LIMITES[$formato];
+        $filtros = array_filter($request->only(['usuario', 'modulo', 'evento', 'desde', 'hasta', 'buscar', 'lote', 'alertas']));
+
+        $consulta = $this->consulta($request)->with(['causer', 'subject'])->latest('id')->limit($limite);
+        $total = (clone $this->consulta($request))->count();
 
         activity('seguridad')->event('bitacora_exportada')
-            ->withProperties(['filtros' => array_filter($request->only(['usuario', 'modulo', 'evento', 'desde', 'hasta', 'buscar']))])
+            ->withProperties(['formato' => strtoupper($formato), 'filtros' => $filtros, 'registros' => min($total, $limite)])
             ->log('exportó la bitácora');
 
-        return response()->streamDownload(function () use ($consulta) {
+        $nombre = 'bitacora_'.now(config('app.zona_horaria_visual'))->format('Y-m-d_His');
+        $encabezados = ['ID', 'Fecha', 'Usuario', 'Rol', 'Módulo', 'Evento', 'Descripción', 'Registro', 'Cambios (antes → después)', 'IP', 'Dispositivo', 'Origen', 'Operación'];
+
+        return match ($formato) {
+            'xlsx' => $this->exportarExcel($consulta, $encabezados, $nombre),
+            'pdf'  => $this->exportarPdf($consulta, $filtros, $total, $limite, $nombre),
+            'txt'  => $this->exportarTxt($consulta, $filtros, $total, $limite, $nombre),
+            default => $this->exportarCsv($consulta, $encabezados, $nombre),
+        };
+    }
+
+    private function exportarExcel(Builder $consulta, array $encabezados, string $nombre)
+    {
+        $ruta = tempnam(sys_get_temp_dir(), 'bitacora').'.xlsx';
+        $filas = (function () use ($consulta) {
+            foreach ($consulta->cursor() as $a) {
+                yield $this->filaExportacion($a);
+            }
+        })();
+
+        ExcelSimple::crear($ruta, 'Bitácora', $encabezados, $filas, [8, 20, 22, 14, 14, 20, 30, 32, 60, 16, 20, 10, 38]);
+
+        return response()->download($ruta, $nombre.'.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend();
+    }
+
+    private function exportarCsv(Builder $consulta, array $encabezados, string $nombre): StreamedResponse
+    {
+        return response()->streamDownload(function () use ($consulta, $encabezados) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // BOM para que Excel lea las tildes
-            fputcsv($out, ['ID', 'Fecha', 'Usuario', 'Módulo', 'Evento', 'Descripción', 'Registro', 'Cambios', 'IP', 'Dispositivo', 'Origen', 'Lote'], ';');
+            fputcsv($out, $encabezados, ';');
+            foreach ($consulta->cursor() as $a) {
+                fputcsv($out, $this->filaExportacion($a), ';');
+            }
+            fclose($out);
+        }, $nombre.'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    private function exportarTxt(Builder $consulta, array $filtros, int $total, int $limite, string $nombre): StreamedResponse
+    {
+        return response()->streamDownload(function () use ($consulta, $filtros, $total, $limite) {
+            $out = fopen('php://output', 'w');
+            $linea = str_repeat('=', 78);
+            fwrite($out, "\xEF\xBB\xBF");
+            fwrite($out, "BITÁCORA DE AUDITORÍA - ".config('app.name')."\r\n");
+            fwrite($out, 'Generado: '.now(config('app.zona_horaria_visual'))->format('d/m/Y h:i:s a').' por '.auth()->user()->name."\r\n");
+            fwrite($out, 'Filtros: '.$this->describirFiltros($filtros)."\r\n");
+            fwrite($out, 'Registros: '.min($total, $limite).($total > $limite ? " de {$total} (límite del formato)" : '')."\r\n");
+            fwrite($out, $linea."\r\n");
 
             foreach ($consulta->cursor() as $a) {
-                $cambios = collect(Bitacora::cambios($a))
-                    ->map(fn ($c) => $c[1] === '' ? "{$c[0]}: {$c[2]}" : "{$c[0]}: {$c[1]} → {$c[2]}")
-                    ->implode(' | ');
+                [$evento] = Bitacora::evento($a->event);
+                $fecha = $a->created_at->timezone(config('app.zona_horaria_visual'))->format('d/m/Y h:i:s a');
+                $usuario = $a->causer?->name ?? ($a->origen === 'consola' ? 'Sistema' : 'Sin sesión');
 
-                fputcsv($out, [
-                    $a->id,
-                    $a->created_at->timezone(config('app.zona_horaria_visual'))->format('Y-m-d H:i:s'),
-                    $a->causer?->name ?? ($a->origen === 'consola' ? 'Sistema' : 'Anónimo'),
-                    Bitacora::modulo($a->log_name),
-                    Bitacora::evento($a->event)[0],
-                    $a->description,
-                    Bitacora::registro($a),
-                    $cambios,
-                    $a->ip,
-                    Bitacora::dispositivo($a->user_agent),
-                    $a->origen,
-                    $a->batch_uuid,
-                ], ';');
+                fwrite($out, "#{$a->id} | {$fecha} | {$usuario} | ".Bitacora::modulo($a->log_name)." | {$evento}\r\n");
+                fwrite($out, '  Registro: '.Bitacora::registro($a)."\r\n");
+                fwrite($out, '  Qué pasó: '.$a->description."\r\n");
+                foreach (Bitacora::cambios($a) as [$campo, $antes, $despues]) {
+                    fwrite($out, '    - '.$campo.': '.($antes === '' ? $despues : "{$antes} → {$despues}")."\r\n");
+                }
+                fwrite($out, '  Origen: '.($a->ip ?? '—').' · '.Bitacora::dispositivo($a->user_agent).' · '.strtoupper((string) $a->origen)."\r\n");
+                fwrite($out, '  Huella: '.$a->hash."\r\n");
+                fwrite($out, str_repeat('-', 78)."\r\n");
             }
-
             fclose($out);
-        }, 'bitacora_'.now()->format('Y-m-d_His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, $nombre.'.txt', ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    private function exportarPdf(Builder $consulta, array $filtros, int $total, int $limite, string $nombre)
+    {
+        $registros = $consulta->get();
+
+        $pdf = Pdf::loadView('bitacora.pdf', [
+            'registros'  => $registros,
+            'filtros'    => $this->describirFiltros($filtros),
+            'total'      => $total,
+            'limite'     => $limite,
+            'generadoEn' => now(config('app.zona_horaria_visual')),
+            'generadoPor'=> auth()->user()->name,
+        ])->setPaper('a4', 'landscape')
+          ->setOption('isFontSubsettingEnabled', true); // incrusta solo los caracteres usados
+
+        return $pdf->download($nombre.'.pdf');
+    }
+
+    /** Fila común para Excel y CSV. */
+    private function filaExportacion(Actividad $a): array
+    {
+        $cambios = collect(Bitacora::cambios($a))
+            ->map(fn ($c) => $c[1] === '' ? "{$c[0]}: {$c[2]}" : "{$c[0]}: {$c[1]} → {$c[2]}")
+            ->implode("\n");
+
+        return [
+            $a->id,
+            $a->created_at->timezone(config('app.zona_horaria_visual'))->format('Y-m-d H:i:s'),
+            $a->causer?->name ?? ($a->origen === 'consola' ? 'Sistema' : 'Sin sesión'),
+            $a->causer?->getRoleNames()->first() ?? '',
+            Bitacora::modulo($a->log_name),
+            Bitacora::evento($a->event)[0],
+            $a->description,
+            Bitacora::registro($a),
+            $cambios,
+            (string) $a->ip,
+            Bitacora::dispositivo($a->user_agent),
+            strtoupper((string) $a->origen),
+            (string) $a->batch_uuid,
+        ];
+    }
+
+    private function describirFiltros(array $filtros): string
+    {
+        if (! $filtros) {
+            return 'ninguno (toda la bitácora)';
+        }
+
+        return collect($filtros)->map(function ($valor, $clave) {
+            return match ($clave) {
+                'usuario' => 'usuario: '.(User::find($valor)?->name ?? $valor),
+                'modulo'  => 'módulo: '.Bitacora::modulo($valor),
+                'evento'  => 'evento: '.Bitacora::evento($valor)[0],
+                'alertas' => 'solo alertas',
+                'lote'    => 'una operación',
+                default   => "{$clave}: {$valor}",
+            };
+        })->implode(' · ');
     }
 
     /**

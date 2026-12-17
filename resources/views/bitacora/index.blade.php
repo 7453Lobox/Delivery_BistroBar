@@ -17,9 +17,23 @@
         <small class="text-muted">Quién cambió qué, cuándo y desde dónde. Nadie puede editar ni borrar estos registros.</small>
     </div>
     <div class="d-flex gap-2">
-        <a href="{{ route('bitacora.exportar', request()->query()) }}" class="btn btn-outline-success btn-sm">
-            <i class="bi bi-file-earmark-spreadsheet me-1"></i>Exportar a Excel (CSV)
-        </a>
+        <div class="dropdown">
+            <button class="btn btn-outline-success btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                <i class="bi bi-download me-1"></i>Exportar
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="{{ route('bitacora.exportar', array_merge(request()->query(), ['formato' => 'xlsx'])) }}">
+                    <i class="bi bi-file-earmark-excel text-success me-2"></i>Excel (.xlsx)</a></li>
+                <li><a class="dropdown-item" href="{{ route('bitacora.exportar', array_merge(request()->query(), ['formato' => 'pdf'])) }}">
+                    <i class="bi bi-file-earmark-pdf text-danger me-2"></i>PDF <small class="text-muted">(hasta 2.000 registros)</small></a></li>
+                <li><a class="dropdown-item" href="{{ route('bitacora.exportar', array_merge(request()->query(), ['formato' => 'txt'])) }}">
+                    <i class="bi bi-file-earmark-text me-2"></i>Texto (.txt)</a></li>
+                <li><a class="dropdown-item" href="{{ route('bitacora.exportar', array_merge(request()->query(), ['formato' => 'csv'])) }}">
+                    <i class="bi bi-filetype-csv me-2"></i>CSV</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><span class="dropdown-item-text small text-muted">Se exporta lo que muestran los filtros actuales.</span></li>
+            </ul>
+        </div>
         <form method="POST" action="{{ route('bitacora.verificar') }}">
             @csrf
             <button class="btn btn-outline-primary btn-sm" title="Comprueba que ningún registro fue alterado en la base de datos">
