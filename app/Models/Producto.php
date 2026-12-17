@@ -2,12 +2,18 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RegistraActividad;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Producto extends Model
 {
+    use RegistraActividad;
+
+    protected static string $bitacoraModulo = 'productos';
+    protected static array $bitacoraSilenciar = ['stock'];
+
     use HasFactory, SoftDeletes;
 
     protected $fillable = [

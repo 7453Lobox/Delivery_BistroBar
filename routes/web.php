@@ -142,6 +142,13 @@ Route::middleware(['auth', 'auth.session', 'activo', 'exigir2fa'])->group(functi
             ->middleware('can:editar configuracion');
     });
 
+    // Bitácora de auditoría (super-admin y admin)
+    Route::middleware('can:ver bitacora')->prefix('bitacora')->name('bitacora.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\BitacoraController::class, 'index'])->name('index');
+        Route::get('/exportar', [\App\Http\Controllers\BitacoraController::class, 'exportar'])->name('exportar');
+        Route::post('/verificar', [\App\Http\Controllers\BitacoraController::class, 'verificar'])->name('verificar');
+    });
+
     // Backup / Restore / Reset (solo super-admin)
     Route::middleware('role:super-admin')->prefix('backups')->name('backups.')->group(function () {
         Route::get('/', [BackupController::class, 'index'])->name('index');

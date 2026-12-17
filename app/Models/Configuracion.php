@@ -2,11 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RegistraActividad;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 
 class Configuracion extends Model
 {
+    use RegistraActividad;
+
+    protected static string $bitacoraModulo = 'configuracion';
+
     protected $fillable = ['clave', 'valor', 'tipo', 'grupo', 'descripcion'];
 
     protected $table = 'configuraciones';

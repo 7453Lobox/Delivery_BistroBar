@@ -257,6 +257,8 @@
                 @if($pedido->motivo_cancelacion)<div class="mt-2 p-2 bg-danger-subtle rounded"><small><strong>Cancelación:</strong> {{ $pedido->motivo_cancelacion }}</small></div>@endif
             </div>
         </div>
+
+        @include('pedidos._historial')
     </div>
 </div>
 

@@ -2,12 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RegistraActividad;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Pedido extends Model
 {
+    use RegistraActividad;
+
+    protected static string $bitacoraModulo = 'pedidos';
+
     use HasFactory, SoftDeletes;
 
     protected $fillable = [

@@ -5,6 +5,8 @@ namespace App\Providers;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use App\Listeners\RegistrarEventosSeguridad;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -23,6 +25,9 @@ class AppServiceProvider extends ServiceProvider
         Paginator::useBootstrapFive();
 
         $this->configurarLimitesDePeticiones();
+
+        // Bitácora: eventos de seguridad (login, intentos fallidos, doble factor...)
+        Event::subscribe(RegistrarEventosSeguridad::class);
 
         // Contraseñas (F1-01): mínimo 12 caracteres con letras y números; en producción
         // además se rechazan claves que aparecen en filtraciones conocidas.
@@ -46,6 +51,10 @@ class AppServiceProvider extends ServiceProvider
             $respuesta = function (Request $request, array $headers) {
                 $segundos = (int) ($headers['Retry-After'] ?? 60);
                 $mensaje  = "Demasiados intentos. Vuelve a intentarlo en {$segundos} segundos.";
+
+                activity('seguridad')->event('login_bloqueado')
+                    ->withProperties(['correo' => mb_substr((string) $request->input('email'), 0, 120)])
+                    ->log('bloqueo temporal por exceso de intentos de inicio de sesión');
 
                 if ($request->expectsJson() || $request->is('api/*')) {
                     return response()->json(['message' => $mensaje], 429, $headers);

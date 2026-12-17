@@ -233,6 +233,12 @@
         </a></li>
         @endcan
 
+        @can('ver bitacora')
+        <li><a href="{{ route('bitacora.index') }}" class="nav-link {{ request()->routeIs('bitacora.*') ? 'active' : '' }}">
+            <i class="bi bi-journal-text"></i><span>Bitácora</span>
+        </a></li>
+        @endcan
+
         @can('ver configuracion')
         <li><a href="{{ route('zonas.index') }}" class="nav-link {{ request()->routeIs('zonas.*') ? 'active' : '' }}">
             <i class="bi bi-geo-alt"></i><span>Zonas Delivery</span>

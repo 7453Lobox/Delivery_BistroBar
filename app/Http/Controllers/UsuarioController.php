@@ -72,6 +72,10 @@ class UsuarioController extends Controller implements HasMiddleware
 
         $user->assignRole($data['rol']);
 
+        activity('usuarios')->performedOn($user)->event('rol_cambiado')
+            ->withProperties(['attributes' => ['rol' => $data['rol']]])
+            ->log('asignó el rol');
+
         return redirect()->route('usuarios.index')
             ->with('success', "Usuario {$user->name} creado exitosamente.");
     }
@@ -112,7 +116,14 @@ class UsuarioController extends Controller implements HasMiddleware
         // Nadie cambia su propio rol, y solo un super-admin asigna el rol super-admin
         if (! $esUnoMismo) {
             $this->protegerRol($data['rol']);
+            $rolAnterior = $usuario->getRoleNames()->first();
             $usuario->syncRoles([$data['rol']]);
+
+            if ($rolAnterior !== $data['rol']) {
+                activity('usuarios')->performedOn($usuario)->event('rol_cambiado')
+                    ->withProperties(['old' => ['rol' => $rolAnterior], 'attributes' => ['rol' => $data['rol']]])
+                    ->log('cambió el rol');
+            }
         }
 
         // Al desactivar, se revocan sus tokens de la API (la sesión web la corta el middleware 'activo').

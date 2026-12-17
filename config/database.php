@@ -57,6 +57,12 @@ return [
             'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
             'prefix' => '',
             'prefix_indexes' => true,
+            // Ruta de mysqldump para los backups (vacía = la del PATH).
+            // En Laragon, por ejemplo: C:/laragon/bin/mysql/mysql-8.4.3-winx64/bin
+            'dump' => [
+                'dump_binary_path' => env('DB_DUMP_PATH', ''),
+                'use_single_transaction' => true,
+            ],
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([

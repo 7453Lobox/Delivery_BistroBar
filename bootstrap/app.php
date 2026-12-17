@@ -18,6 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Cabeceras de seguridad en todas las respuestas
         $middleware->append(\App\Http\Middleware\CabecerasSeguridad::class);
 
+        // Bitácora: agrupa los cambios de una misma petición
+        $middleware->web(append: [\App\Http\Middleware\AgruparBitacora::class]);
+        $middleware->api(append: [\App\Http\Middleware\AgruparBitacora::class]);
+
         // Límite general de la API (limitador 'api' en AppServiceProvider)
         $middleware->throttleApi();
 

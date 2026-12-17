@@ -27,6 +27,10 @@ class AuthApiController extends Controller
         // Usuario inexistente, contraseña incorrecta o usuario desactivado:
         // siempre el mismo mensaje, para no revelar qué cuentas existen.
         if (! $user || ! Hash::check($request->password, $user->password) || ! $user->activo) {
+            activity('seguridad')->event('login_fallido')
+                ->withProperties(['correo' => mb_substr((string) $request->email, 0, 120)])
+                ->log('intento de inicio de sesión fallido (API)');
+
             throw ValidationException::withMessages(['email' => ['Credenciales inválidas.']]);
         }
 
@@ -39,6 +43,9 @@ class AuthApiController extends Controller
             );
 
             if (! $valido) {
+                activity('seguridad')->event('2fa_fallido')->causedBy($user)->performedOn($user)
+                    ->log('código de doble factor incorrecto (API)');
+
                 return response()->json([
                     'message'      => 'Se requiere el código de verificación en dos pasos.',
                     'requiere_2fa' => true,
@@ -51,6 +58,10 @@ class AuthApiController extends Controller
         }
 
         $token = $user->createToken($request->device ?? 'mobile')->plainTextToken;
+
+        activity('seguridad')->event('inicio_sesion')->causedBy($user)->performedOn($user)
+            ->withProperties(['dispositivo' => mb_substr((string) ($request->device ?? 'mobile'), 0, 60)])
+            ->log('inició sesión (API)');
         $repartidor = Repartidor::where('user_id', $user->id)->first();
 
         return response()->json([

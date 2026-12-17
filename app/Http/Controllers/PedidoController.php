@@ -145,7 +145,17 @@ class PedidoController extends Controller implements HasMiddleware
     {
         $pedido->load(['cliente', 'repartidor', 'operador', 'items.producto', 'entregas.repartidor', 'pagos']);
         $repartidores = Repartidor::disponibles()->get();
-        return view('pedidos.show', compact('pedido', 'repartidores'));
+
+        // Historial desde la bitácora: el pedido, sus pagos y sus entregas
+        $historial = \App\Models\Actividad::with(['causer', 'subject'])
+            ->where(function ($q) use ($pedido) {
+                $q->where(fn ($w) => $w->where('subject_type', Pedido::class)->where('subject_id', $pedido->id))
+                  ->orWhere(fn ($w) => $w->where('subject_type', \App\Models\Pago::class)->whereIn('subject_id', $pedido->pagos->pluck('id')))
+                  ->orWhere(fn ($w) => $w->where('subject_type', \App\Models\Entrega::class)->whereIn('subject_id', $pedido->entregas->pluck('id')));
+            })
+            ->latest('id')->limit(50)->get();
+
+        return view('pedidos.show', compact('pedido', 'repartidores', 'historial'));
     }
 
     public function edit(Pedido $pedido)

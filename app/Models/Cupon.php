@@ -2,11 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RegistraActividad;
 use Illuminate\Database\Eloquent\Model;
 use Carbon\Carbon;
 
 class Cupon extends Model
 {
+    use RegistraActividad;
+
+    protected static string $bitacoraModulo = 'cupones';
+    protected static array $bitacoraSilenciar = ['usos_actuales'];
+
     protected $table = 'cupones';
 
     protected $fillable = [

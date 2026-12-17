@@ -2,11 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RegistraActividad;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Entrega extends Model
 {
+    use RegistraActividad;
+
+    protected static string $bitacoraModulo = 'entregas';
+    protected static array $bitacoraIgnorar = ['firma_cliente'];
+
     use HasFactory;
 
     protected $fillable = [

@@ -2,12 +2,18 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RegistraActividad;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Repartidor extends Model
 {
+    use RegistraActividad;
+
+    protected static string $bitacoraModulo = 'repartidores';
+    protected static array $bitacoraSilenciar = ['lat_actual', 'lng_actual', 'ultima_ubicacion_at'];
+
     use HasFactory, SoftDeletes;
 
     protected $table = 'repartidores';

@@ -2,12 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RegistraActividad;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Support\Str;
 
 class Categoria extends Model
 {
+    use RegistraActividad;
+
+    protected static string $bitacoraModulo = 'productos';
+
     use HasFactory;
 
     protected $fillable = [
