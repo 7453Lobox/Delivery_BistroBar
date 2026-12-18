@@ -49,7 +49,7 @@ class PedidoController extends Controller implements HasMiddleware
             $b = $request->input('buscar');
             $query->where(function ($q) use ($b) {
                 $q->whereBuscar(['numero'], $b)
-                    ->orWhereHas('cliente', fn ($c) => $c->whereBuscar(['nombre', 'telefono'], $b));
+                    ->orWhereHas('cliente', fn ($c) => $c->buscar($b));
             });
         }
         if ($request->filled('estado')) {

@@ -2,7 +2,9 @@
 
 namespace App\Models\Concerns;
 
+use Spatie\Activitylog\Contracts\Activity;
 use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Models\Activity as ModeloActividad;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
@@ -12,11 +14,15 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * Cada modelo puede definir:
  *   protected static array $bitacoraIgnorar   = [...];  // campos que nunca se registran
  *   protected static array $bitacoraSilenciar = [...];  // si SOLO cambian estos, no se registra
+ *   protected static array $bitacoraProtegidos = [...]; // se registra que cambiaron, sin su valor
  *   protected static string $bitacoraModulo   = 'pedidos';
  */
 trait RegistraActividad
 {
     use LogsActivity;
+
+    /** Valor que se guarda en la bitácora en lugar de un dato protegido. */
+    public const PROTEGIDO = '[protegido]';
 
     public function getActivitylogOptions(): LogOptions
     {
@@ -47,6 +53,36 @@ trait RegistraActividad
         }
 
         return $opciones;
+    }
+
+    /**
+     * F1-20: los campos de $bitacoraProtegidos (datos cifrados) quedan en la bitácora
+     * como "[protegido]": se sabe que cambiaron, pero su valor no sale de la tabla
+     * cifrada. Spatie llama a este método antes de guardar la actividad.
+     */
+    public function tapActivity(Activity $activity, string $evento): void
+    {
+        $protegidos = static::opcionBitacora('bitacoraProtegidos', []);
+        // El registro real es App\Models\Actividad (modelo de Spatie); el contrato no
+        // declara properties.
+        if (empty($protegidos) || ! $activity instanceof ModeloActividad || $activity->properties === null) {
+            return;
+        }
+
+        $propiedades = $activity->properties;
+        foreach (['attributes', 'old'] as $clave) {
+            $valores = $propiedades->get($clave);
+            if (! is_array($valores)) {
+                continue;
+            }
+            foreach ($protegidos as $campo) {
+                if (array_key_exists($campo, $valores)) {
+                    $valores[$campo] = self::PROTEGIDO;
+                }
+            }
+            $propiedades->put($clave, $valores);
+        }
+        $activity->properties = $propiedades;
     }
 
     /** Lee $bitacoraModulo / $bitacoraIgnorar / $bitacoraSilenciar si el modelo los define. */

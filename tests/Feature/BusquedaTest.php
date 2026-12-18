@@ -14,8 +14,9 @@ beforeEach(function () {
 });
 
 it('encuentra por cualquiera de las columnas', function () {
-    expect(Cliente::whereBuscar(['nombre', 'telefono'], 'ana')->pluck('nombre')->all())->toBe(['Ana'])
-        ->and(Cliente::whereBuscar(['nombre', 'telefono'], '98765')->pluck('nombre')->all())->toBe(['Promo 50% Luis']);
+    // (El teléfono va cifrado desde F1-20: se busca por índice, ver CifradoClientesTest.)
+    expect(Cliente::whereBuscar(['nombre', 'distrito'], 'ana')->pluck('nombre')->all())->toBe(['Ana'])
+        ->and(Cliente::whereBuscar(['distrito', 'nombre'], 'luis')->pluck('nombre')->all())->toBe(['Promo 50% Luis']);
 });
 
 it('trata % y _ como texto, no como comodines', function () {

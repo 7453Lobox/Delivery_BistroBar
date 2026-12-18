@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Cliente;
+use App\Support\IndiceBusqueda;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
@@ -27,8 +28,9 @@ class ClientesSeeder extends Seeder
 
         foreach ($clientes as $i => $c) {
             $created = Carbon::now()->subDays(rand(0, 60))->subHours(rand(0, 23));
+            // El teléfono va cifrado (F1-20): se identifica al cliente por su índice.
             Cliente::firstOrCreate(
-                ['telefono' => $c['telefono']],
+                ['telefono_hash' => IndiceBusqueda::telefono($c['telefono'])],
                 array_merge($c, [
                     'ciudad' => 'Lima',
                     'activo' => true,

@@ -28,7 +28,8 @@ class ClienteController extends Controller implements HasMiddleware
         $query = Cliente::query();
 
         if ($request->filled('buscar')) {
-            $query->whereBuscar(['nombre', 'apellido', 'telefono', 'email'], $request->input('buscar'));
+            // F1-20: el teléfono va cifrado; se busca por su índice (Cliente::scopeBuscar).
+            $query->buscar($request->input('buscar'));
         }
         if ($request->filled('tipo')) {
             $query->where('tipo', $request->tipo);

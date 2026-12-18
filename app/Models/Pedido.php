@@ -18,6 +18,9 @@ class Pedido extends Model
 
     protected static string $bitacoraModulo = 'pedidos';
 
+    /** F1-20: la bitácora anota que cambiaron, pero no guarda su valor. */
+    protected static array $bitacoraProtegidos = ['direccion_entrega', 'referencia_entrega'];
+
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
@@ -28,7 +31,10 @@ class Pedido extends Model
         'notas', 'motivo_cancelacion', 'fecha_programada', 'fecha_entrega',
     ];
 
+    /** F1-20: la dirección de entrega (copiada del cliente) también va cifrada. */
     protected $casts = [
+        'direccion_entrega' => 'encrypted',
+        'referencia_entrega' => 'encrypted',
         'subtotal' => 'decimal:2',
         'costo_delivery' => 'decimal:2',
         'descuento' => 'decimal:2',
