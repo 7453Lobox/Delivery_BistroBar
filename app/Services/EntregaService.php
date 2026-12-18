@@ -82,7 +82,8 @@ class EntregaService
                 'asignado_por'           => $usuario?->id,
                 'estado'                 => 'asignado',
                 'fecha_asignacion'       => now(),
-                'fecha_entrega_estimada' => $estimada ?? now()->addMinutes(45),
+                // F4-05: sin hora indicada, se usa el tiempo estimado de la zona del pedido.
+                'fecha_entrega_estimada' => $estimada ?? now()->addMinutes($pedido->zona?->tiempo_estimado_min ?: 45),
                 'observaciones'          => $observaciones,
             ]);
 

@@ -133,7 +133,8 @@ Route::middleware(['auth', 'auth.session', 'activo', 'exigir2fa'])->group(functi
         Route::put('/zonas/{zona}', [ZonaController::class, 'update'])->name('zonas.update');
         Route::delete('/zonas/{zona}', [ZonaController::class, 'destroy'])->name('zonas.destroy');
     });
-    Route::get('/zonas/{zona}/tarifa', [ZonaController::class, 'tarifa'])->name('zonas.tarifa');
+    Route::get('/zonas/{zona}/tarifa', [ZonaController::class, 'tarifa'])
+        ->middleware('can:crear pedidos')->name('zonas.tarifa');
 
     // Configuración
     Route::middleware('can:ver configuracion')->group(function () {

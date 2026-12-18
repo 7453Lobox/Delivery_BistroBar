@@ -18,7 +18,7 @@ class Pedido extends Model
 
     protected $fillable = [
         'numero', 'cliente_id', 'user_id', 'repartidor_id',
-        'direccion_entrega', 'referencia_entrega', 'distrito_entrega',
+        'direccion_entrega', 'referencia_entrega', 'distrito_entrega', 'zona_id',
         'estado', 'tipo_pago', 'estado_pago',
         'subtotal', 'costo_delivery', 'descuento', 'cupon_id', 'codigo_cupon', 'total',
         'notas', 'motivo_cancelacion', 'fecha_programada', 'fecha_entrega',
@@ -43,6 +43,11 @@ class Pedido extends Model
     public function cliente()
     {
         return $this->belongsTo(Cliente::class);
+    }
+
+    public function zona()
+    {
+        return $this->belongsTo(Zona::class);
     }
 
     public function cupon()

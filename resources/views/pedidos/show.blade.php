@@ -208,6 +208,7 @@
                 <div class="text-muted small mb-1"><i class="bi bi-telephone me-1"></i>{{ $pedido->cliente->telefono }}</div>
                 <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ $pedido->direccion_entrega }}</div>
                 @if($pedido->distrito_entrega)<div class="text-muted small">{{ $pedido->distrito_entrega }}</div>@endif
+                @if($pedido->zona)<div class="text-muted small"><i class="bi bi-geo me-1"></i>Zona: {{ $pedido->zona->nombre }}</div>@endif
                 @if($pedido->referencia_entrega)<div class="text-info small mt-1"><i class="bi bi-info-circle me-1"></i>{{ $pedido->referencia_entrega }}</div>@endif
                 <a href="{{ route('clientes.show', $pedido->cliente) }}" class="btn btn-sm btn-outline-info mt-2">Ver cliente</a>
                 @endif

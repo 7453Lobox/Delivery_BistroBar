@@ -64,6 +64,27 @@
                             <label class="form-label fw-semibold">Distrito</label>
                             <input type="text" name="distrito_entrega" id="distEntrega" value="{{ old('distrito_entrega') }}" class="form-control">
                         </div>
+                        {{-- F4-05: la zona fija el costo de envío y el pedido mínimo (el servidor los vuelve a tomar de la zona) --}}
+                        @if($zonas->isNotEmpty())
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Zona de entrega *</label>
+                            <select name="zona_id" id="selectZona" class="form-select @error('zona_id') is-invalid @enderror" required>
+                                <option value="" data-costo="0" data-minimo="0">Seleccionar zona...</option>
+                                @foreach($zonas as $z)
+                                <option value="{{ $z->id }}"
+                                    data-costo="{{ (float) $z->costo_delivery }}"
+                                    data-minimo="{{ (float) $z->monto_minimo_pedido }}"
+                                    data-distrito="{{ mb_strtolower(trim((string) $z->distrito)) }}"
+                                    data-tiempo="{{ $z->tiempo_estimado_min }}"
+                                    {{ old('zona_id')==$z->id?'selected':'' }}>
+                                    {{ $z->nombre }}{{ $z->distrito ? ' — '.$z->distrito : '' }} · envío S/ {{ number_format($z->costo_delivery, 2) }}{{ $z->monto_minimo_pedido > 0 ? ' · mínimo S/ '.number_format($z->monto_minimo_pedido, 2) : '' }}
+                                </option>
+                                @endforeach
+                            </select>
+                            @error('zona_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <div class="form-text" id="zonaInfo"></div>
+                        </div>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -132,8 +153,9 @@
                         <span class="text-muted">Delivery:</span>
                         <div class="d-flex align-items-center gap-2">
                             <span>S/</span>
-                            <input type="number" step="0.50" name="costo_delivery" id="costoDelivery" value="{{ old('costo_delivery', 5) }}"
-                                class="form-control form-control-sm text-end" style="width:80px" min="0">
+                            <input type="number" step="0.50" name="costo_delivery" id="costoDelivery" value="{{ old('costo_delivery', $zonas->isNotEmpty() ? 0 : 5) }}"
+                                class="form-control form-control-sm text-end" style="width:80px" min="0"
+                                @if($zonas->isNotEmpty()) readonly title="Lo fija la zona de entrega" @endif>
                         </div>
                     </div>
                     {{-- F4-04: el cupón se valida y se cuenta en el servidor al guardar; aquí solo se ve una vista previa --}}
@@ -339,6 +361,7 @@ function actualizarTotales(revisarCupon = true) {
     const descuento = parseFloat(document.getElementById('descuento').value) || 0;
     const total = subtotal + delivery - descuento - cuponDescuento;
     const count = Object.keys(items).length;
+    revisarMinimoZona(subtotal);
 
     document.getElementById('resumenSubtotal').textContent = 'S/ ' + subtotal.toFixed(2);
     document.getElementById('resumenTotal').textContent    = 'S/ ' + total.toFixed(2);
@@ -355,5 +378,47 @@ document.getElementById('codigoCupon').addEventListener('input', () => {
     if (!document.getElementById('codigoCupon').value.trim()) { mostrarCupon(0, '', true); actualizarTotales(false); }
 });
 if (document.getElementById('codigoCupon').value.trim()) recalcularCupon();
+
+// F4-05: zona de entrega → costo de envío y pedido mínimo
+const selectZona = document.getElementById('selectZona');
+
+function zonaElegida() {
+    return selectZona ? selectZona.options[selectZona.selectedIndex] : null;
+}
+
+function aplicarZona() {
+    const opt = zonaElegida();
+    if (!opt) return;
+    document.getElementById('costoDelivery').value = (parseFloat(opt.dataset.costo) || 0).toFixed(2);
+    actualizarTotales(false);
+}
+
+function revisarMinimoZona(subtotal) {
+    const opt = zonaElegida();
+    const info = document.getElementById('zonaInfo');
+    if (!opt || !info) return;
+    if (!opt.value) { info.textContent = ''; info.className = 'form-text'; return; }
+    const minimo = parseFloat(opt.dataset.minimo) || 0;
+    let texto = 'Entrega estimada: ' + opt.dataset.tiempo + ' min.';
+    if (minimo > 0 && subtotal < minimo) {
+        texto += ' Faltan S/ ' + (minimo - subtotal).toFixed(2) + ' para el pedido mínimo (S/ ' + minimo.toFixed(2) + ').';
+        info.className = 'form-text text-danger';
+    } else {
+        info.className = 'form-text';
+    }
+    info.textContent = texto;
+}
+
+if (selectZona) {
+    selectZona.addEventListener('change', aplicarZona);
+    // Al elegir cliente, propone la zona de su distrito (si hay una sola que coincide).
+    document.getElementById('selectCliente').addEventListener('change', function () {
+        const dist = (this.options[this.selectedIndex]?.dataset.dist || '').trim().toLowerCase();
+        if (!dist) return;
+        const coinciden = [...selectZona.options].filter(o => o.value && o.dataset.distrito === dist);
+        if (coinciden.length === 1) { selectZona.value = coinciden[0].value; aplicarZona(); }
+    });
+    aplicarZona();
+}
 </script>
 @endpush

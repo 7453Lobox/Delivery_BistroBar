@@ -25,6 +25,7 @@ class ZonaController extends Controller
             'activo'              => 'boolean',
         ]);
         $data['activo'] = $request->boolean('activo', true);
+        $data['monto_minimo_pedido'] = $data['monto_minimo_pedido'] ?? 0; // la columna no admite vacío
 
         Zona::create($data);
         return back()->with('success', 'Zona creada correctamente.');
@@ -42,6 +43,7 @@ class ZonaController extends Controller
             'activo'              => 'boolean',
         ]);
         $data['activo'] = $request->boolean('activo', false);
+        $data['monto_minimo_pedido'] = $data['monto_minimo_pedido'] ?? 0;
 
         $zona->update($data);
         return back()->with('success', 'Zona actualizada.');
