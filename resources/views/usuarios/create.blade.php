@@ -39,7 +39,7 @@
                         <select name="rol" class="form-select @error('rol') is-invalid @enderror" required>
                             <option value="">Seleccionar rol...</option>
                             @foreach($roles as $rol)
-                            <option value="{{ $rol->name }}" {{ old('rol')===$rol->name?'selected':'' }}>{{ ucfirst($rol->name) }}</option>
+                            <option value="{{ $rol->name }}" {{ old('rol')===$rol->name?'selected':'' }}>{{ \App\Support\Permisos::nombre($rol->name) }}</option>
                             @endforeach
                         </select>
                         @error('rol')<div class="invalid-feedback">{{ $message }}</div>@enderror

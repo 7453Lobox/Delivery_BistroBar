@@ -188,7 +188,7 @@
         </a></li>
         @endcan
 
-        @can('editar pedidos')
+        @can('gestionar cupones')
         <li><a href="{{ route('cupones.index') }}" class="nav-link {{ request()->routeIs('cupones.*') ? 'active' : '' }}">
             <i class="bi bi-ticket-perforated"></i><span>Cupones</span>
         </a></li>

@@ -4,71 +4,15 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
-use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\PermissionRegistrar;
 
 class RolesPermisoSeeder extends Seeder
 {
     public function run(): void
     {
-        // Reset cached roles and permissions
-        app()[PermissionRegistrar::class]->forgetCachedPermissions();
-
-        // Permisos del sistema
-        $permisos = [
-            'ver dashboard',
-            'ver clientes', 'crear clientes', 'editar clientes', 'eliminar clientes',
-            'ver productos', 'crear productos', 'editar productos', 'eliminar productos',
-            'ver pedidos', 'crear pedidos', 'editar pedidos', 'cancelar pedidos',
-            'ver repartidores', 'crear repartidores', 'editar repartidores', 'eliminar repartidores',
-            'ver entregas', 'asignar entregas', 'actualizar entregas',
-            'ver pagos', 'registrar pagos',
-            'ver reportes',
-            'ver usuarios', 'crear usuarios', 'editar usuarios', 'eliminar usuarios',
-            'ver configuracion', 'editar configuracion',
-            'ver bitacora',
-        ];
-
-        foreach ($permisos as $permiso) {
-            Permission::firstOrCreate(['name' => $permiso]);
-        }
-
-        // Roles
-        $superAdmin = Role::firstOrCreate(['name' => 'super-admin']);
-        $admin = Role::firstOrCreate(['name' => 'admin']);
-        $operador = Role::firstOrCreate(['name' => 'operador']);
-        $repartidor = Role::firstOrCreate(['name' => 'repartidor']);
-
-        $superAdmin->syncPermissions(Permission::all());
-
-        $admin->syncPermissions([
-            'ver dashboard',
-            'ver clientes', 'crear clientes', 'editar clientes', 'eliminar clientes',
-            'ver productos', 'crear productos', 'editar productos',
-            'ver pedidos', 'crear pedidos', 'editar pedidos', 'cancelar pedidos',
-            'ver repartidores', 'crear repartidores', 'editar repartidores',
-            'ver entregas', 'asignar entregas', 'actualizar entregas',
-            'ver pagos', 'registrar pagos',
-            'ver reportes',
-            'ver usuarios',
-            'ver bitacora',
-        ]);
-
-        $operador->syncPermissions([
-            'ver dashboard',
-            'ver clientes', 'crear clientes', 'editar clientes',
-            'ver productos',
-            'ver pedidos', 'crear pedidos', 'editar pedidos',
-            'ver repartidores',
-            'ver entregas', 'asignar entregas',
-            'ver pagos', 'registrar pagos',
-        ]);
-
-        $repartidor->syncPermissions([
-            'ver entregas', 'actualizar entregas',
-        ]);
+        // F1-08: la matriz de roles y permisos vive en App\Support\Permisos.
+        Artisan::call('crm:sincronizar-permisos');
 
         // Las cuentas de prueba (contraseña "password") solo se crean en local o en pruebas.
         // En producción el super-admin se crea con: php artisan crm:crear-superadmin

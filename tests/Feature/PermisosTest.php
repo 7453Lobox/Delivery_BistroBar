@@ -49,12 +49,13 @@ dataset('pantallas', [
     'inventario' => ['inventario.index',       200,   200,   200,      403],
     'entregas' => ['entregas.index',         200,   200,   200,      200],
     'pagos' => ['pagos.index',            200,   200,   200,      403],
-    'cupones' => ['cupones.index',          200,   200,   200,      403],
+    'cupones' => ['cupones.index',          200,   200,   403,      403],
     'reportes' => ['reportes.index',         200,   200,   403,      403],
     'usuarios' => ['usuarios.index',         200,   200,   403,      403],
+    'nuevo usuario' => ['usuarios.create',        200,   200,   403,      403],
     'bitácora' => ['bitacora.index',         200,   200,   403,      403],
-    'zonas' => ['zonas.index',            200,   403,   403,      403],
-    'configuración' => ['configuracion.index',    200,   403,   403,      403],
+    'zonas' => ['zonas.index',            200,   200,   403,      403],
+    'configuración' => ['configuracion.index',    200,   200,   403,      403],
     'backups' => ['backups.index',          200,   403,   403,      403],
 ]);
 

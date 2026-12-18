@@ -119,7 +119,8 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa']
     });
 
     // Cupones / promociones
-    Route::middleware('can:editar pedidos')->group(function () {
+    // F1-08: cupones con permiso propio (antes bastaba "editar pedidos")
+    Route::middleware('can:gestionar cupones')->group(function () {
         Route::get('/cupones', [CuponController::class, 'index'])->name('cupones.index');
         Route::post('/cupones', [CuponController::class, 'store'])->name('cupones.store');
         Route::put('/cupones/{cupon}', [CuponController::class, 'update'])->name('cupones.update');
@@ -131,9 +132,12 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa']
     // Zonas de delivery
     Route::middleware('can:ver configuracion')->group(function () {
         Route::get('/zonas', [ZonaController::class, 'index'])->name('zonas.index');
-        Route::post('/zonas', [ZonaController::class, 'store'])->name('zonas.store');
-        Route::put('/zonas/{zona}', [ZonaController::class, 'update'])->name('zonas.update');
-        Route::delete('/zonas/{zona}', [ZonaController::class, 'destroy'])->name('zonas.destroy');
+        // F1-08: crear, cambiar o borrar zonas exige "editar configuracion"
+        Route::middleware('can:editar configuracion')->group(function () {
+            Route::post('/zonas', [ZonaController::class, 'store'])->name('zonas.store');
+            Route::put('/zonas/{zona}', [ZonaController::class, 'update'])->name('zonas.update');
+            Route::delete('/zonas/{zona}', [ZonaController::class, 'destroy'])->name('zonas.destroy');
+        });
     });
     Route::get('/zonas/{zona}/tarifa', [ZonaController::class, 'tarifa'])
         ->middleware('can:crear pedidos')->name('zonas.tarifa');
@@ -164,12 +168,14 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa']
     });
 
     // Panel del repartidor (rol repartidor o admin)
-    Route::prefix('repartidor')->name('repartidor.')->group(function () {
+    // F1-08: además de tener ficha de repartidor, exige los permisos de entregas
+    Route::prefix('repartidor')->name('repartidor.')->middleware('can:ver entregas')->group(function () {
         Route::get('/', [RepartidorPanelController::class, 'index'])->name('index');
         Route::get('/entrega/{entrega}', [RepartidorPanelController::class, 'detalle'])->name('entrega');
-        Route::post('/entrega/{entrega}/estado', [RepartidorPanelController::class, 'actualizarEstado'])->name('actualizar');
+        Route::post('/entrega/{entrega}/estado', [RepartidorPanelController::class, 'actualizarEstado'])
+            ->middleware('can:actualizar entregas')->name('actualizar');
         Route::post('/ubicacion', [RepartidorPanelController::class, 'ubicacion'])->name('ubicacion')
-            ->middleware('throttle:gps');
+            ->middleware(['can:actualizar entregas', 'throttle:gps']);
     });
 
     // Perfil de usuario (Breeze)

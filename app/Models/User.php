@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\RegistraActividad;
+use App\Support\Permisos;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -61,7 +62,9 @@ class User extends Authenticatable implements PasskeyUser
 
     public function getNombreRolAttribute(): string
     {
-        return $this->getRoleNames()->first() ?? 'Sin rol';
+        $rol = $this->getRoleNames()->first();
+
+        return $rol ? Permisos::nombre($rol) : 'Sin rol';
     }
 
     /**

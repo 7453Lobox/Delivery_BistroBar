@@ -19,6 +19,8 @@ $PHP "$COMPOSER" install --no-dev --optimize-autoloader --no-interaction
 
 echo "==> Base de datos"
 $PHP artisan migrate --force
+# F1-08: roles y permisos según App\Support\Permisos
+$PHP artisan crm:sincronizar-permisos
 
 echo "==> Cachés"
 $PHP artisan optimize:clear

@@ -29,7 +29,7 @@
                 <select name="rol" class="form-select">
                     <option value="">Todos los roles</option>
                     @foreach($roles as $rol)
-                    <option value="{{ $rol->name }}" {{ request('rol')===$rol->name?'selected':'' }}>{{ ucfirst($rol->name) }}</option>
+                    <option value="{{ $rol->name }}" {{ request('rol')===$rol->name?'selected':'' }}>{{ \App\Support\Permisos::nombre($rol->name) }}</option>
                     @endforeach
                 </select>
             </div>

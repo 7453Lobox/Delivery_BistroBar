@@ -45,7 +45,7 @@ class UsuarioController extends Controller implements HasMiddleware
 
     public function create()
     {
-        $roles = Role::all();
+        $roles = $this->rolesAsignables();
 
         return view('usuarios.create', compact('roles'));
     }
@@ -82,7 +82,7 @@ class UsuarioController extends Controller implements HasMiddleware
 
     public function edit(User $usuario)
     {
-        $roles = Role::all();
+        $roles = $this->rolesAsignables();
 
         return view('usuarios.edit', compact('usuario', 'roles'));
     }
@@ -148,6 +148,14 @@ class UsuarioController extends Controller implements HasMiddleware
 
         return redirect()->route('usuarios.index')
             ->with('success', 'Usuario desactivado.');
+    }
+
+    /** F1-08: roles que puede asignar quien está conectado (super-admin solo lo da otro super-admin). */
+    private function rolesAsignables()
+    {
+        return Role::orderBy('id')->get()
+            ->reject(fn ($rol) => $rol->name === 'super-admin' && ! auth()->user()->hasRole('super-admin'))
+            ->values();
     }
 
     /** Solo un super-admin puede modificar o desactivar a otro super-admin. */

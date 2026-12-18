@@ -37,7 +37,7 @@
                         <label class="form-label fw-semibold">Rol *</label>
                         <select name="rol" class="form-select" required>
                             @foreach($roles as $rol)
-                            <option value="{{ $rol->name }}" {{ $usuario->hasRole($rol->name)?'selected':'' }}>{{ ucfirst($rol->name) }}</option>
+                            <option value="{{ $rol->name }}" {{ $usuario->hasRole($rol->name)?'selected':'' }}>{{ \App\Support\Permisos::nombre($rol->name) }}</option>
                             @endforeach
                         </select>
                     </div>
