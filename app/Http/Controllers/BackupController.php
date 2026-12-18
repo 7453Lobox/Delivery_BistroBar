@@ -214,7 +214,11 @@ class BackupController extends Controller
 
     private function getDatabaseSize(): string
     {
-        $db = config('database.connections.mysql.database');
+        // Solo MySQL/MariaDB tienen information_schema con tamaños (en pruebas se usa SQLite).
+        if (! in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+            return '—';
+        }
+        $db = DB::connection()->getDatabaseName();
         $row = DB::select("SELECT SUM(data_length + index_length) AS size FROM information_schema.tables WHERE table_schema = ?", [$db]);
         $bytes = $row[0]->size ?? 0;
         return $this->formatBytes((int) $bytes);
