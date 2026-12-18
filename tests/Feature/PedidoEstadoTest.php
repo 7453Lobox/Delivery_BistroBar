@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Services\PedidoEstadoService;
 use Database\Seeders\RolesPermisoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -305,7 +306,7 @@ class PedidoEstadoTest extends TestCase
             'estado' => 'en_camino', 'fecha_asignacion' => now(),
         ]);
 
-        $this->actingAs($userRep, 'sanctum')
+        $this->conTokenRepartidor($userRep)
             ->postJson("/api/repartidor/entregas/{$entrega->id}/estado", ['estado' => 'entregado'])
             ->assertStatus(422);
 
@@ -323,11 +324,19 @@ class PedidoEstadoTest extends TestCase
             'estado' => 'en_camino', 'fecha_asignacion' => now(),
         ]);
 
-        $this->actingAs($userRep, 'sanctum')
+        $this->conTokenRepartidor($userRep)
             ->postJson("/api/repartidor/entregas/{$entrega->id}/estado", ['estado' => 'entregado'])
             ->assertOk();
 
         $this->assertSame('entregado', $pedido->fresh()->estado);
         $this->assertDatabaseHas('pedido_estados', ['pedido_id' => $pedido->id, 'estado_nuevo' => 'entregado', 'origen' => 'api']);
+    }
+
+    /** F1-11: la API exige un token con abilities (como el de la app). */
+    private function conTokenRepartidor($user): static
+    {
+        Sanctum::actingAs($user, ['entregas:leer', 'entregas:actualizar', 'ubicacion:enviar']);
+
+        return $this;
     }
 }

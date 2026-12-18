@@ -15,6 +15,7 @@ use App\Services\EntregaService;
 use App\Services\PedidoEstadoService;
 use Database\Seeders\RolesPermisoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 /**
@@ -188,7 +189,7 @@ class AsignacionRepartidorTest extends TestCase
         $pedido = $this->pedido('listo');
         $entrega = app(EntregaService::class)->asignar($pedido, $rep, usuario: $this->operador);
 
-        $this->actingAs($userRep, 'sanctum')
+        $this->conTokenRepartidor($userRep)
             ->postJson("/api/repartidor/entregas/{$entrega->id}/estado", ['estado' => 'recogido'])
             ->assertOk();
 
@@ -203,7 +204,7 @@ class AsignacionRepartidorTest extends TestCase
         $pedido = $this->pedido('listo');
         $entrega = app(EntregaService::class)->asignar($pedido, $rep, usuario: $this->operador);
 
-        $this->actingAs($userRep, 'sanctum')
+        $this->conTokenRepartidor($userRep)
             ->postJson("/api/repartidor/entregas/{$entrega->id}/estado", ['estado' => 'entregado'])
             ->assertOk();
 
@@ -212,5 +213,13 @@ class AsignacionRepartidorTest extends TestCase
             [['listo', 'en_camino'], ['en_camino', 'entregado']],
             $pedido->historialEstados()->get()->map(fn ($h) => [$h->estado_anterior->value, $h->estado_nuevo->value])->all()
         );
+    }
+
+    /** F1-11: la API exige un token con abilities (como el de la app). */
+    private function conTokenRepartidor($user): static
+    {
+        Sanctum::actingAs($user, ['entregas:leer', 'entregas:actualizar', 'ubicacion:enviar']);
+
+        return $this;
     }
 }

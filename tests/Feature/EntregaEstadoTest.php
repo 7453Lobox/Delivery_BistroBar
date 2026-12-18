@@ -281,7 +281,7 @@ class EntregaEstadoTest extends TestCase
     public function test_api_del_repartidor(): void
     {
         $entrega = $this->entrega();
-        Sanctum::actingAs($this->usuarioRepartidor);
+        Sanctum::actingAs($this->usuarioRepartidor, ['entregas:leer', 'entregas:actualizar', 'ubicacion:enviar']);
 
         $this->postJson("/api/repartidor/entregas/{$entrega->id}/estado", ['estado' => 'recogido'])
             ->assertOk()->assertJson(['ok' => true, 'estado' => 'recogido']);

@@ -65,7 +65,8 @@ return [
     |
     */
 
-    'token_prefix' => env('SANCTUM_TOKEN_PREFIX', ''),
+    // Prefijo para que los escáneres de secretos (GitHub, etc.) reconozcan una llave filtrada.
+    'token_prefix' => env('SANCTUM_TOKEN_PREFIX', 'crmd_'),
 
     /*
     |--------------------------------------------------------------------------

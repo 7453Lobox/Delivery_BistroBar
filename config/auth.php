@@ -129,6 +129,12 @@ return [
     */
     'inactividad_minutos' => (int) env('AUTH_INACTIVIDAD_MINUTOS', 30),
 
+    /*
+    | API (F1-12): días que dura el token de la app (repartidor, móvil).
+    | Las llaves de integración tienen su propio vencimiento (máx. 1 año).
+    */
+    'api_token_dias' => (int) env('API_TOKEN_DIAS', 30),
+
     'inactividad_aviso_minutos' => (int) env('AUTH_INACTIVIDAD_AVISO_MINUTOS', 2),
 
 ];

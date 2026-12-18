@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Listeners\RegistrarEventosSeguridad;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
@@ -21,6 +22,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // IP real detrás de Cloudflare (lista en config/app.php)
+        TrustProxies::at(config('app.proxies_confiables'));
+
         // Usar Bootstrap 5 para la paginación
         Paginator::useBootstrapFive();
 

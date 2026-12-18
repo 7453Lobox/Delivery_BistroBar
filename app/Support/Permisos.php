@@ -63,6 +63,7 @@ final class Permisos
         'ver configuracion' => 'Ver configuración y zonas',
         'editar configuracion' => 'Cambiar configuración y zonas',
         'ver bitacora' => 'Ver y exportar la bitácora',
+        'gestionar integraciones' => 'Crear y revocar llaves de API para integraciones',
     ];
 
     /** Rol => permisos. '*' = todos. */
@@ -82,6 +83,7 @@ final class Permisos
             'ver usuarios', 'crear usuarios', 'editar usuarios', 'eliminar usuarios',
             'ver configuracion', 'editar configuracion',
             'ver bitacora',
+            'gestionar integraciones',
         ],
 
         'operador' => [

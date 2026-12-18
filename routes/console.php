@@ -27,4 +27,7 @@ Schedule::command('queue:work --stop-when-empty --tries=3 --max-time=50')
 Schedule::command('queue:prune-failed --hours=720')->dailyAt('03:00')->onOneServer();
 
 // Bitácora (F1-21): depura registros más antiguos que BITACORA_DIAS_RETENCION (365 por defecto)
+// F1-12: borra los tokens de la API vencidos hace más de un día
+Schedule::command('sanctum:prune-expired --hours=24')->dailyAt('03:30')->onOneServer();
+
 Schedule::command('activitylog:clean')->dailyAt('02:30')->onOneServer();

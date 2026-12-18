@@ -248,6 +248,12 @@
         </a></li>
         @endcan
 
+        @can('gestionar integraciones')
+        <li><a href="{{ route('integraciones.index') }}" class="nav-link {{ request()->routeIs('integraciones.*') ? 'active' : '' }}">
+            <i class="bi bi-plug"></i><span>Integraciones (API)</span>
+        </a></li>
+        @endcan
+
         @role('super-admin')
         <li><a href="{{ route('backups.index') }}" class="nav-link {{ request()->routeIs('backups.*') ? 'active' : '' }}">
             <i class="bi bi-shield-lock"></i><span>Backup / Reset</span>

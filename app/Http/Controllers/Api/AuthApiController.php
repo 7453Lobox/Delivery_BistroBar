@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Repartidor;
 use App\Models\User;
+use App\Support\AbilitiesApi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
 use Laravel\Fortify\Fortify;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthApiController extends Controller
 {
@@ -57,7 +59,14 @@ class AuthApiController extends Controller
             ], 403);
         }
 
-        $token = $user->createToken($request->device ?? 'mobile')->plainTextToken;
+        // F1-11/F1-12: solo las abilities que permite su rol, y con vencimiento.
+        $abilities = AbilitiesApi::paraUsuario($user);
+        $vence = now()->addDays(max(1, (int) config('auth.api_token_dias', 30)));
+        $token = $user->createToken(
+            'app: '.mb_substr((string) ($request->device ?? 'mobile'), 0, 60),
+            $abilities,
+            $vence
+        )->plainTextToken;
 
         activity('seguridad')->event('inicio_sesion')->causedBy($user)->performedOn($user)
             ->withProperties(['dispositivo' => mb_substr((string) ($request->device ?? 'mobile'), 0, 60)])
@@ -66,6 +75,8 @@ class AuthApiController extends Controller
 
         return response()->json([
             'token' => $token,
+            'expira' => $vence->toIso8601String(),
+            'abilities' => $abilities,
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,
@@ -83,14 +94,34 @@ class AuthApiController extends Controller
 
     public function me(Request $request)
     {
+        $user = $request->user();
+        // Con sesión web (SPA) es un TransientToken, no un token guardado.
+        /** @var \Laravel\Sanctum\Contracts\HasAbilities|null $token */
+        $token = $user->currentAccessToken();
+        $esToken = $token instanceof PersonalAccessToken;
+
         return response()->json([
-            'user' => $request->user()->load('roles'),
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'roles' => $user->getRoleNames(),
+            ],
+            'token' => $esToken ? [
+                'nombre' => $token->name,
+                'abilities' => $token->abilities,
+                'expira' => $token->expires_at?->toIso8601String(),
+            ] : null,
         ]);
     }
 
     public function logout(Request $request)
     {
-        $request->user()->currentAccessToken()->delete();
+        /** @var \Laravel\Sanctum\Contracts\HasAbilities|null $token */
+        $token = $request->user()->currentAccessToken();
+        if ($token instanceof PersonalAccessToken) {
+            $token->delete();
+        }
 
         return response()->json(['ok' => true]);
     }

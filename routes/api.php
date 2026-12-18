@@ -7,10 +7,17 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| API Routes - CRM Delivery
+| API - CRM Delivery
 |--------------------------------------------------------------------------
-| Usar header: Authorization: Bearer <token>
-| Para registrarlo: agregar Sanctum y publicar config — ver instalar.bat
+| Cabecera: Authorization: Bearer <token>
+|
+| Seguridad (F1-10..F1-13):
+| - Límite general "api" (60/min por usuario) para todas las rutas; login
+|   con el limitador "login"; GPS con "gps".
+| - Cada ruta pide una ability del token (abilities:...) Y el permiso del
+|   usuario (can:...). Las abilities de cada token: App\Support\AbilitiesApi.
+| - Los tokens de la app vencen (API_TOKEN_DIAS); las llaves de integración
+|   se crean en /integraciones con su propio vencimiento.
 */
 
 Route::post('/login', [AuthApiController::class, 'login'])->middleware('throttle:login');
@@ -19,15 +26,23 @@ Route::middleware(['auth:sanctum', 'activo', 'exigir2fa'])->group(function () {
     Route::get('/me', [AuthApiController::class, 'me']);
     Route::post('/logout', [AuthApiController::class, 'logout']);
 
-    // Catálogo / pedidos
-    Route::get('/categorias', [CatalogoApiController::class, 'categorias']);
-    Route::get('/productos', [CatalogoApiController::class, 'productos']);
-    Route::get('/pedidos', [CatalogoApiController::class, 'pedidos']);
-    Route::get('/pedidos/{pedido}', [CatalogoApiController::class, 'pedido']);
+    // Catálogo
+    Route::middleware(['abilities:catalogo:leer', 'can:ver productos'])->group(function () {
+        Route::get('/categorias', [CatalogoApiController::class, 'categorias']);
+        Route::get('/productos', [CatalogoApiController::class, 'productos']);
+    });
+
+    // Pedidos
+    Route::middleware(['abilities:pedidos:leer', 'can:ver pedidos'])->group(function () {
+        Route::get('/pedidos', [CatalogoApiController::class, 'pedidos']);
+        Route::get('/pedidos/{pedido}', [CatalogoApiController::class, 'pedido']);
+    });
 
     // Repartidor
-    Route::get('/repartidor/entregas', [RepartidorApiController::class, 'entregas']);
-    Route::post('/repartidor/entregas/{entrega}/estado', [RepartidorApiController::class, 'actualizarEntrega']);
+    Route::get('/repartidor/entregas', [RepartidorApiController::class, 'entregas'])
+        ->middleware(['abilities:entregas:leer', 'can:ver entregas']);
+    Route::post('/repartidor/entregas/{entrega}/estado', [RepartidorApiController::class, 'actualizarEntrega'])
+        ->middleware(['abilities:entregas:actualizar', 'can:actualizar entregas']);
     Route::post('/repartidor/ubicacion', [RepartidorApiController::class, 'ubicacion'])
-        ->middleware('throttle:gps');
+        ->middleware(['abilities:ubicacion:enviar', 'can:actualizar entregas', 'throttle:gps']);
 });

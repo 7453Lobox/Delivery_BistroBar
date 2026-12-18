@@ -9,6 +9,7 @@ use App\Http\Controllers\ConfiguracionController;
 use App\Http\Controllers\CuponController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EntregaController;
+use App\Http\Controllers\IntegracionController;
 use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\PagoController;
 use App\Http\Controllers\PedidoController;
@@ -155,6 +156,16 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa']
         Route::get('/', [BitacoraController::class, 'index'])->name('index');
         Route::get('/exportar', [BitacoraController::class, 'exportar'])->name('exportar');
         Route::post('/verificar', [BitacoraController::class, 'verificar'])->name('verificar');
+    });
+
+    // F1-13: llaves de API para integraciones (pide confirmar la contraseña al entrar)
+    Route::middleware('can:gestionar integraciones')->prefix('integraciones')->name('integraciones.')->group(function () {
+        Route::get('/', [IntegracionController::class, 'index'])
+            ->middleware('password.confirm')->name('index');
+        Route::post('/', [IntegracionController::class, 'store'])
+            ->middleware('throttle:10,1')->name('store');
+        Route::delete('/{llave}', [IntegracionController::class, 'destroy'])
+            ->whereNumber('llave')->name('destroy');
     });
 
     // Backup / Restore / Reset (solo super-admin)
