@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
@@ -19,12 +20,14 @@ class PedidoItem extends Model
         'subtotal' => 'decimal:2',
     ];
 
-    public function pedido()
+    /** @return BelongsTo<Pedido, $this> */
+    public function pedido(): BelongsTo
     {
         return $this->belongsTo(Pedido::class);
     }
 
-    public function producto()
+    /** @return BelongsTo<Producto, $this> */
+    public function producto(): BelongsTo
     {
         return $this->belongsTo(Producto::class);
     }

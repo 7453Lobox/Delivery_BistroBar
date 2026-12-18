@@ -1,0 +1,16 @@
+# F4-10: análisis estático con Larastan.
+#   Local:  vendor/bin/phpstan analyse
+# phpstan-baseline.neon guarda los avisos que ya existían (casi todos de la
+# bitácora, que trabaja con modelos de cualquier tipo). La CI falla con
+# cualquier aviso NUEVO; al arreglar uno viejo, regenerar la base con
+#   vendor/bin/phpstan analyse --generate-baseline
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    paths:
+        - app
+        - routes
+    level: 5
+    tmpDir: storage/phpstan

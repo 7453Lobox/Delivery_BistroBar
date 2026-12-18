@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Enums\EstadoPedido;
 use Illuminate\Database\Eloquent\Model;
 
@@ -23,12 +24,14 @@ class PedidoEstado extends Model
         'created_at'      => 'datetime',
     ];
 
-    public function pedido()
+    /** @return BelongsTo<Pedido, $this> */
+    public function pedido(): BelongsTo
     {
         return $this->belongsTo(Pedido::class);
     }
 
-    public function usuario()
+    /** @return BelongsTo<User, $this> */
+    public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }

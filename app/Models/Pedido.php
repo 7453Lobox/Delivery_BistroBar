@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Enums\EstadoPedido;
 use App\Models\Concerns\RegistraActividad;
 use Illuminate\Database\Eloquent\Model;
@@ -37,51 +39,60 @@ class Pedido extends Model
     {
         $ultimo = static::withTrashed()->latest('id')->first();
         $numero = $ultimo ? ($ultimo->id + 1) : 1;
-        return 'PED-' . date('Ymd') . '-' . str_pad($numero, 4, '0', STR_PAD_LEFT);
+        return 'PED-' . date('Ymd') . '-' . str_pad((string) $numero, 4, '0', STR_PAD_LEFT);
     }
 
-    public function cliente()
+    /** @return BelongsTo<Cliente, $this> */
+    public function cliente(): BelongsTo
     {
         return $this->belongsTo(Cliente::class);
     }
 
-    public function zona()
+    /** @return BelongsTo<Zona, $this> */
+    public function zona(): BelongsTo
     {
         return $this->belongsTo(Zona::class);
     }
 
-    public function cupon()
+    /** @return BelongsTo<Cupon, $this> */
+    public function cupon(): BelongsTo
     {
         return $this->belongsTo(Cupon::class);
     }
 
-    public function operador()
+    /** @return BelongsTo<User, $this> */
+    public function operador(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function repartidor()
+    /** @return BelongsTo<Repartidor, $this> */
+    public function repartidor(): BelongsTo
     {
         return $this->belongsTo(Repartidor::class);
     }
 
-    public function items()
+    /** @return HasMany<PedidoItem, $this> */
+    public function items(): HasMany
     {
         return $this->hasMany(PedidoItem::class);
     }
 
-    public function entregas()
+    /** @return HasMany<Entrega, $this> */
+    public function entregas(): HasMany
     {
         return $this->hasMany(Entrega::class);
     }
 
-    public function pagos()
+    /** @return HasMany<Pago, $this> */
+    public function pagos(): HasMany
     {
         return $this->hasMany(Pago::class);
     }
 
     /** Historial de cambios de estado (F4-01), del más antiguo al más reciente. */
-    public function historialEstados()
+    /** @return HasMany<PedidoEstado, $this> */
+    public function historialEstados(): HasMany
     {
         return $this->hasMany(PedidoEstado::class)->orderBy('id');
     }

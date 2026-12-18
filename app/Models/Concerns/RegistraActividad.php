@@ -23,7 +23,7 @@ trait RegistraActividad
         $ignorar = array_merge(
             ['created_at', 'updated_at', 'deleted_at', 'password', 'remember_token',
              'two_factor_secret', 'two_factor_recovery_codes'],
-            static::$bitacoraIgnorar ?? []
+            static::opcionBitacora('bitacoraIgnorar', [])
         );
 
         $opciones = LogOptions::defaults()
@@ -31,7 +31,7 @@ trait RegistraActividad
             ->logExcept($ignorar)
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs()
-            ->useLogName(static::$bitacoraModulo ?? 'general')
+            ->useLogName(static::opcionBitacora('bitacoraModulo', 'general'))
             ->setDescriptionForEvent(fn (string $evento) => match ($evento) {
                 'created'  => 'creó',
                 'updated'  => 'modificó',
@@ -40,11 +40,18 @@ trait RegistraActividad
                 default    => $evento,
             });
 
-        if (! empty(static::$bitacoraSilenciar)) {
+        $silenciar = static::opcionBitacora('bitacoraSilenciar', []);
+        if (! empty($silenciar)) {
             // updated_at cambia siempre junto con el resto, así que se incluye
-            $opciones->dontLogIfAttributesChangedOnly(array_merge(static::$bitacoraSilenciar, ['updated_at']));
+            $opciones->dontLogIfAttributesChangedOnly(array_merge($silenciar, ['updated_at']));
         }
 
         return $opciones;
+    }
+
+    /** Lee $bitacoraModulo / $bitacoraIgnorar / $bitacoraSilenciar si el modelo los define. */
+    protected static function opcionBitacora(string $nombre, mixed $porDefecto): mixed
+    {
+        return property_exists(static::class, $nombre) ? static::${$nombre} : $porDefecto;
     }
 }

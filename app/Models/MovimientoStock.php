@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Model;
 
 class MovimientoStock extends Model
@@ -21,9 +22,21 @@ class MovimientoStock extends Model
         'costo_unitario'  => 'decimal:2',
     ];
 
-    public function producto() { return $this->belongsTo(Producto::class); }
-    public function usuario()  { return $this->belongsTo(User::class, 'user_id'); }
-    public function pedido()   { return $this->belongsTo(Pedido::class); }
+    /** @return BelongsTo<Producto, $this> */
+    public function producto(): BelongsTo
+    {
+        return $this->belongsTo(Producto::class);
+    }
+    /** @return BelongsTo<User, $this> */
+    public function usuario(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+    /** @return BelongsTo<Pedido, $this> */
+    public function pedido(): BelongsTo
+    {
+        return $this->belongsTo(Pedido::class);
+    }
 
     public function tipoTexto(): string
     {

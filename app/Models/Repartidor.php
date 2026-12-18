@@ -2,11 +2,18 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\Concerns\RegistraActividad;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
+/**
+ * Calculados en el reporte de repartidores (ReporteController):
+ * @property float|null $tiempo_promedio
+ * @property float|null $calificacion_prom
+ */
 class Repartidor extends Model
 {
     use RegistraActividad;
@@ -29,17 +36,20 @@ class Repartidor extends Model
         'calificacion' => 'decimal:2',
     ];
 
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function pedidos()
+    /** @return HasMany<Pedido, $this> */
+    public function pedidos(): HasMany
     {
         return $this->hasMany(Pedido::class);
     }
 
-    public function entregas()
+    /** @return HasMany<Entrega, $this> */
+    public function entregas(): HasMany
     {
         return $this->hasMany(Entrega::class);
     }

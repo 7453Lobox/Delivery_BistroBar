@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\Concerns\RegistraActividad;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -23,7 +24,8 @@ class Categoria extends Model
         'activo' => 'boolean',
     ];
 
-    public function productos()
+    /** @return HasMany<Producto, $this> */
+    public function productos(): HasMany
     {
         return $this->hasMany(Producto::class);
     }

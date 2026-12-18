@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\Concerns\RegistraActividad;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -32,17 +33,20 @@ class Entrega extends Model
         'calificacion'          => 'decimal:2',
     ];
 
-    public function pedido()
+    /** @return BelongsTo<Pedido, $this> */
+    public function pedido(): BelongsTo
     {
         return $this->belongsTo(Pedido::class);
     }
 
-    public function repartidor()
+    /** @return BelongsTo<Repartidor, $this> */
+    public function repartidor(): BelongsTo
     {
         return $this->belongsTo(Repartidor::class);
     }
 
-    public function asignadoPor()
+    /** @return BelongsTo<User, $this> */
+    public function asignadoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'asignado_por');
     }

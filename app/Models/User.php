@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use App\Models\Concerns\RegistraActividad;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -41,12 +43,14 @@ class User extends Authenticatable
         'two_factor_confirmed_at' => 'datetime',
     ];
 
-    public function pedidos()
+    /** @return HasMany<Pedido, $this> */
+    public function pedidos(): HasMany
     {
         return $this->hasMany(Pedido::class);
     }
 
-    public function repartidor()
+    /** @return HasOne<Repartidor, $this> */
+    public function repartidor(): HasOne
     {
         return $this->hasOne(Repartidor::class);
     }

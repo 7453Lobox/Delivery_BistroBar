@@ -16,7 +16,7 @@ class RepartidorPanelController extends Controller
     private function repartidorActual(): Repartidor
     {
         $rep = Repartidor::where('user_id', auth()->id())->first();
-        abort_unless($rep, 403, 'No hay un repartidor vinculado a tu cuenta.');
+        abort_if($rep === null, 403, 'No hay un repartidor vinculado a tu cuenta.');
         return $rep;
     }
 

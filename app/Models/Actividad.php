@@ -8,6 +8,14 @@ use Spatie\Activitylog\Models\Activity;
 /**
  * Registro de la bitácora (F1-21).
  *
+ * Columnas propias, agregadas a activity_log:
+ * @property string|null $ip
+ * @property string|null $user_agent
+ * @property string|null $origen      web | api | consola
+ * @property string|null $url
+ * @property string|null $hash
+ * @property string|null $hash_anterior
+ *
  * - Guarda desde dónde se hizo el cambio (IP, navegador, web/API/consola).
  * - Cada registro lleva una huella (hash) calculada con la del anterior:
  *   si alguien modifica o borra un registro directamente en la base de datos,

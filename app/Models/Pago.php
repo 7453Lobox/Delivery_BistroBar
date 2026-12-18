@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\Concerns\RegistraActividad;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -26,12 +27,14 @@ class Pago extends Model
         'fecha_pago' => 'datetime',
     ];
 
-    public function pedido()
+    /** @return BelongsTo<Pedido, $this> */
+    public function pedido(): BelongsTo
     {
         return $this->belongsTo(Pedido::class);
     }
 
-    public function registradoPor()
+    /** @return BelongsTo<User, $this> */
+    public function registradoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'registrado_por');
     }

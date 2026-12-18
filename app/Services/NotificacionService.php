@@ -51,7 +51,7 @@ class NotificacionService
         $nombre  = $pedido->cliente->nombre ?? 'estimado cliente';
 
         return match ($pedido->estado) {
-            'confirmado' => "Hola {$nombre}, tu pedido *{$pedido->numero}* fue *confirmado*. Total: S/ ".number_format($pedido->total,2).". ¡Lo estamos preparando! — {$empresa}",
+            'confirmado' => "Hola {$nombre}, tu pedido *{$pedido->numero}* fue *confirmado*. Total: S/ ".number_format((float) $pedido->total, 2).". ¡Lo estamos preparando! — {$empresa}",
             'preparando' => "Hola {$nombre}, estamos preparando tu pedido *{$pedido->numero}*. Pronto saldrá hacia ti. — {$empresa}",
             'listo'      => "Tu pedido *{$pedido->numero}* está listo y será asignado al repartidor. — {$empresa}",
             'en_camino'  => "¡Tu pedido *{$pedido->numero}* va en camino! 🛵 ".($pedido->repartidor ? "Repartidor: {$pedido->repartidor->nombre}." : "").

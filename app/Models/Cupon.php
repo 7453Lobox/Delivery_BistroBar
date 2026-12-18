@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\Concerns\RegistraActividad;
 use Illuminate\Database\Eloquent\Model;
 use App\Enums\EstadoPedido;
@@ -33,7 +34,8 @@ class Cupon extends Model
         'activo'            => 'boolean',
     ];
 
-    public function pedidos()
+    /** @return HasMany<Pedido, $this> */
+    public function pedidos(): HasMany
     {
         return $this->hasMany(Pedido::class);
     }

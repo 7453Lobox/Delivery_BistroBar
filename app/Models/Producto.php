@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\Concerns\RegistraActividad;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -31,12 +33,14 @@ class Producto extends Model
         'activo' => 'boolean',
     ];
 
-    public function categoria()
+    /** @return BelongsTo<Categoria, $this> */
+    public function categoria(): BelongsTo
     {
         return $this->belongsTo(Categoria::class);
     }
 
-    public function pedidoItems()
+    /** @return HasMany<PedidoItem, $this> */
+    public function pedidoItems(): HasMany
     {
         return $this->hasMany(PedidoItem::class);
     }
@@ -51,7 +55,8 @@ class Producto extends Model
 
     public function getPrecioFinalAttribute(): float
     {
-        return $this->precio_delivery ?? $this->precio;
+        // Las columnas decimal llegan como texto: el precio se devuelve como número
+        return (float) ($this->precio_delivery ?? $this->precio);
     }
 
     public function scopeDisponibles($query)

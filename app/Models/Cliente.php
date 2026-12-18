@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\Concerns\RegistraActividad;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -27,7 +28,8 @@ class Cliente extends Model
         'longitud' => 'decimal:8',
     ];
 
-    public function pedidos()
+    /** @return HasMany<Pedido, $this> */
+    public function pedidos(): HasMany
     {
         return $this->hasMany(Pedido::class);
     }
