@@ -15,22 +15,21 @@
         <span class="badge bg-{{ $pedido->estado_badge }} ms-2 fs-6">{{ $pedido->estado_texto }}</span>
     </div>
     <div class="d-flex gap-2">
-        <!-- Cambiar estado rápido -->
-        @if(!in_array($pedido->estado, ['entregado','cancelado']))
+        <!-- Cambiar estado: solo las transiciones válidas para este usuario (F4-01) -->
+        @php $siguientes = $pedido->estado_enum?->siguientesPara(auth()->user()) ?? []; @endphp
+        @if($siguientes)
         @can('update', $pedido)
         <div class="dropdown">
             <button class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
                 <i class="bi bi-arrow-repeat me-1"></i>Cambiar Estado
             </button>
             <ul class="dropdown-menu">
-                @foreach(['confirmado'=>['info','Confirmar'],'preparando'=>['primary','En Preparación'],'listo'=>['secondary','Listo para enviar'],'en_camino'=>['info','Enviar'],'entregado'=>['success','Marcar Entregado'],'cancelado'=>['danger','Cancelar Pedido']] as $est=>$conf)
-                @if($est !== $pedido->estado)
+                @foreach($siguientes as $est)
                 <li>
-                    <button class="dropdown-item" onclick="cambiarEstado('{{ $est }}')">
-                        <span class="badge bg-{{ $conf[0] }} me-2">●</span>{{ $conf[1] }}
+                    <button class="dropdown-item" onclick="cambiarEstado('{{ $est->value }}', '{{ $est->texto() }}', {{ $est->exigeMotivo() ? 'true' : 'false' }})">
+                        <span class="badge bg-{{ $est->color() }} me-2">●</span>{{ $est->accion() }}
                     </button>
                 </li>
-                @endif
                 @endforeach
             </ul>
         </div>
@@ -96,14 +95,22 @@
         <div class="card mb-3">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span><i class="bi bi-bicycle me-2 text-primary"></i>Asignación de Entrega</span>
-                @if(!in_array($pedido->estado, ['entregado','cancelado']))
+                @php
+                    // Se asigna repartidor si el pedido puede salir o ya va en camino (F4-01)
+                    $puedeAsignar = $pedido->estado === 'en_camino'
+                        || ($pedido->estado_enum?->puedePasarA(\App\Enums\EstadoPedido::EnCamino) ?? false);
+                @endphp
+                @if($puedeAsignar)
                 @can('asignar entregas')
                 <button class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#formAsignar">
                     <i class="bi bi-person-plus me-1"></i>Asignar Repartidor
                 </button>
                 @endcan
+                @elseif($pedido->estado === 'pendiente')
+                <span class="small text-muted">Confirma el pedido para poder asignar repartidor.</span>
                 @endif
             </div>
+            @if($puedeAsignar)
             <div class="collapse {{ !$pedido->repartidor ? 'show' : '' }}" id="formAsignar">
                 <div class="card-body border-top">
                     <form method="POST" action="{{ route('entregas.asignar') }}">
@@ -133,6 +140,7 @@
                     </form>
                 </div>
             </div>
+            @endif
             @if($pedido->repartidor)
             <div class="card-body">
                 <div class="d-flex align-items-center gap-3">
@@ -258,14 +266,45 @@
             </div>
         </div>
 
+        <!-- Cambios de estado (F4-01) -->
+        <div class="card mt-3">
+            <div class="card-header"><i class="bi bi-signpost-split me-2"></i>Estados del pedido</div>
+            <ul class="list-group list-group-flush small">
+                @forelse($pedido->historialEstados as $h)
+                <li class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                        <span>
+                            @if($h->estado_anterior)
+                                <span class="badge bg-{{ $h->estado_anterior->color() }}">{{ $h->estado_anterior->texto() }}</span> →
+                            @endif
+                            <span class="badge bg-{{ $h->estado_nuevo->color() }}">{{ $h->estado_nuevo->texto() }}</span>
+                        </span>
+                        <span class="text-muted text-nowrap">{{ $h->created_at->timezone(config('app.zona_horaria_visual'))->format('d/m h:i a') }}</span>
+                    </div>
+                    <div class="text-muted">{{ $h->usuario?->name ?? 'Sistema' }} · {{ $h->origen_texto }}</div>
+                    @if($h->motivo)<div class="mt-1"><strong>Motivo:</strong> {{ $h->motivo }}</div>@endif
+                </li>
+                @empty
+                <li class="list-group-item text-muted">Sin cambios de estado registrados. El historial empieza con los cambios hechos desde esta versión.</li>
+                @endforelse
+            </ul>
+        </div>
+
         @include('pedidos._historial')
     </div>
 </div>
 
 @push('scripts')
 <script>
-function cambiarEstado(estado) {
-    if (!confirm('¿Cambiar estado a ' + estado.replace('_',' ') + '?')) return;
+function cambiarEstado(estado, texto, exigeMotivo) {
+    let motivo = null;
+    if (exigeMotivo) {
+        motivo = prompt('Motivo para dejar el pedido como "' + texto + '":');
+        if (motivo === null) return;
+        if (!motivo.trim()) { alert('El motivo es obligatorio.'); return; }
+    } else if (!confirm('¿Cambiar el estado a "' + texto + '"?')) {
+        return;
+    }
     fetch('{{ route("pedidos.cambiar-estado", $pedido) }}', {
         method: 'POST',
         headers: {
@@ -273,8 +312,14 @@ function cambiarEstado(estado) {
             'X-CSRF-TOKEN': '{{ csrf_token() }}',
             'Accept': 'application/json'
         },
-        body: JSON.stringify({estado: estado})
-    }).then(r => r.json()).then(d => { if (d.success) location.reload(); });
+        body: JSON.stringify({estado: estado, motivo: motivo})
+    })
+    .then(r => r.json().then(d => ({ok: r.ok, d: d})))
+    .then(({ok, d}) => {
+        if (ok && d.success) { location.reload(); return; }
+        alert(d.message || 'No se pudo cambiar el estado.');
+    })
+    .catch(() => alert('No se pudo conectar con el servidor.'));
 }
 function notificarWhatsapp() {
     fetch('{{ route("pedidos.notificar", $pedido) }}', {headers: {'Accept':'application/json'}})

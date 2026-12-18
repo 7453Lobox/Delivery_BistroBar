@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Entrega;
 use App\Models\Repartidor;
+use App\Services\PedidoEstadoService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class RepartidorApiController extends Controller
 {
@@ -49,7 +51,7 @@ class RepartidorApiController extends Controller
         return response()->json(['data' => $items]);
     }
 
-    public function actualizarEntrega(Request $request, Entrega $entrega)
+    public function actualizarEntrega(Request $request, Entrega $entrega, PedidoEstadoService $estados)
     {
         $rep = $this->rep($request);
         abort_unless($entrega->repartidor_id === $rep->id, 403);
@@ -71,17 +73,18 @@ class RepartidorApiController extends Controller
                 $datos['lng_entrega'] = $request->lng;
             }
         }
-        $entrega->update($datos);
+        // Entrega y pedido cambian juntos; el pedido pasa por la máquina de estados (F4-01).
+        // Una transición inválida responde 422 y no guarda nada.
+        DB::transaction(function () use ($request, $entrega, $datos, $rep, $estados) {
+            $entrega->update($datos);
 
-        if ($entrega->pedido) {
-            if ($request->estado === 'en_camino') {
-                $entrega->pedido->update(['estado' => 'en_camino']);
-            } elseif ($request->estado === 'entregado') {
-                $entrega->pedido->update(['estado' => 'entregado', 'fecha_entrega' => now()]);
+            if ($entrega->pedido) {
+                $estados->sincronizarDesdeEntrega($entrega->pedido, $request->estado, $request->user(), PedidoEstadoService::ORIGEN_API);
+            }
+            if ($request->estado === 'entregado') {
                 $rep->update(['estado' => 'disponible']);
             }
-            try { app(\App\Services\NotificacionService::class)->cambioEstadoPedido($entrega->pedido); } catch (\Throwable $e) {}
-        }
+        });
 
         return response()->json(['ok' => true, 'estado' => $entrega->estado]);
     }

@@ -28,12 +28,9 @@
                             <input type="text" class="form-control" value="{{ $pedido->cliente->nombre }}" disabled>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Estado del pedido *</label>
-                            <select name="estado" class="form-select" required>
-                                @foreach(['pendiente'=>'Pendiente','confirmado'=>'Confirmado','preparando'=>'Preparando','listo'=>'Listo','en_camino'=>'En camino','entregado'=>'Entregado','cancelado'=>'Cancelado','devuelto'=>'Devuelto'] as $val=>$lab)
-                                <option value="{{ $val }}" {{ old('estado', $pedido->estado) === $val ? 'selected' : '' }}>{{ $lab }}</option>
-                                @endforeach
-                            </select>
+                            <label class="form-label fw-semibold">Estado del pedido</label>
+                            <div><span class="badge bg-{{ $pedido->estado_badge }} fs-6">{{ $pedido->estado_texto }}</span></div>
+                            <div class="form-text">El estado se cambia con el botón "Cambiar Estado" de la ficha del pedido.</div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Repartidor</label>
@@ -54,10 +51,12 @@
                             <label class="form-label fw-semibold">Notas / observaciones</label>
                             <textarea name="notas" rows="3" class="form-control">{{ old('notas', $pedido->notas) }}</textarea>
                         </div>
+                        @if($pedido->motivo_cancelacion)
                         <div class="col-12">
-                            <label class="form-label fw-semibold">Motivo de cancelación (si aplica)</label>
-                            <textarea name="motivo_cancelacion" rows="2" class="form-control">{{ old('motivo_cancelacion', $pedido->motivo_cancelacion) }}</textarea>
+                            <label class="form-label fw-semibold">Motivo de cancelación</label>
+                            <div class="p-2 bg-danger-subtle rounded small">{{ $pedido->motivo_cancelacion }}</div>
                         </div>
+                        @endif
                     </div>
                 </div>
             </div>

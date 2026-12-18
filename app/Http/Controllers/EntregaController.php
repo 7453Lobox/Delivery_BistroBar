@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\EstadoPedido;
+use App\Services\PedidoEstadoService;
+use Illuminate\Support\Facades\DB;
 use App\Models\Entrega;
 use App\Models\Pedido;
 use App\Models\Repartidor;
@@ -37,7 +40,7 @@ class EntregaController extends Controller
         return view('entregas.index', compact('entregas', 'repartidores'));
     }
 
-    public function asignar(Request $request)
+    public function asignar(Request $request, PedidoEstadoService $estados)
     {
         $request->validate([
             'pedido_id'               => 'required|exists:pedidos,id',
@@ -49,24 +52,32 @@ class EntregaController extends Controller
         $pedido      = Pedido::findOrFail($request->pedido_id);
         $repartidor  = Repartidor::findOrFail($request->repartidor_id);
 
-        $entrega = Entrega::create([
-            'pedido_id'              => $pedido->id,
-            'repartidor_id'          => $repartidor->id,
-            'asignado_por'           => auth()->id(),
-            'estado'                 => 'asignado',
-            'fecha_asignacion'       => now(),
-            'fecha_entrega_estimada' => $request->fecha_entrega_estimada ?? Carbon::now()->addMinutes(45),
-            'observaciones'          => $request->observaciones,
-        ]);
+        DB::transaction(function () use ($request, $pedido, $repartidor, $estados) {
+            // El pedido pasa a "en camino" por la máquina de estados (F4-01): un pedido
+            // pendiente se rechaza, así no se salta la confirmación ni el descuento de stock.
+            // Si ya va en camino (cambio de repartidor), el estado no se toca.
+            if ($pedido->estado !== EstadoPedido::EnCamino->value) {
+                $estados->cambiar($pedido, EstadoPedido::EnCamino);
+            }
 
-        // Actualizar pedido y repartidor
-        $pedido->update(['repartidor_id' => $repartidor->id, 'estado' => 'en_camino']);
-        $repartidor->update(['estado' => 'ocupado']);
+            Entrega::create([
+                'pedido_id'              => $pedido->id,
+                'repartidor_id'          => $repartidor->id,
+                'asignado_por'           => auth()->id(),
+                'estado'                 => 'asignado',
+                'fecha_asignacion'       => now(),
+                'fecha_entrega_estimada' => $request->fecha_entrega_estimada ?? Carbon::now()->addMinutes(45),
+                'observaciones'          => $request->observaciones,
+            ]);
+
+            $pedido->update(['repartidor_id' => $repartidor->id]);
+            $repartidor->update(['estado' => 'ocupado']);
+        });
 
         return back()->with('success', "Pedido asignado a {$repartidor->nombre_completo}.");
     }
 
-    public function actualizarEstado(Request $request, Entrega $entrega)
+    public function actualizarEstado(Request $request, Entrega $entrega, PedidoEstadoService $estados)
     {
         Gate::authorize('update', $entrega);
 
@@ -85,16 +96,24 @@ class EntregaController extends Controller
                 ? $entrega->fecha_asignacion->diffInMinutes(now())
                 : null;
             $datos['tiempo_minutos'] = $minutos;
-
-            // Actualizar pedido y repartidor
-            $entrega->pedido->update(['estado' => 'entregado', 'fecha_entrega' => now()]);
-            $entrega->repartidor->update(['estado' => 'disponible']);
-            $entrega->repartidor->increment('total_entregas');
-        } elseif (in_array($request->estado, ['fallido', 'devuelto'])) {
-            $entrega->repartidor->update(['estado' => 'disponible']);
         }
 
-        $entrega->update($datos);
+        DB::transaction(function () use ($request, $entrega, $datos, $estados) {
+            $entrega->update($datos);
+
+            // El pedido cambia por la máquina de estados (F4-01); si la transición
+            // no es válida se deshace también el cambio de la entrega.
+            if ($entrega->pedido) {
+                $estados->sincronizarDesdeEntrega($entrega->pedido, $request->estado, null, PedidoEstadoService::ORIGEN_WEB);
+            }
+
+            if ($request->estado === 'entregado') {
+                $entrega->repartidor->update(['estado' => 'disponible']);
+                $entrega->repartidor->increment('total_entregas');
+            } elseif (in_array($request->estado, ['fallido', 'devuelto'])) {
+                $entrega->repartidor->update(['estado' => 'disponible']);
+            }
+        });
 
         return back()->with('success', 'Estado de entrega actualizado.');
     }

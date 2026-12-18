@@ -60,5 +60,13 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Cambio de estado no permitido (F4-01): el mensaje ya está en español.
+        $exceptions->dontReport(\App\Exceptions\TransicionInvalida::class);
+        $exceptions->render(function (\App\Exceptions\TransicionInvalida $e, \Illuminate\Http\Request $request) {
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'ok' => false, 'message' => $e->getMessage()], 422);
+            }
+
+            return back()->with('error', $e->getMessage())->withInput();
+        });
     })->create();

@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\EstadoPedido;
 use App\Models\Pedido;
 use App\Models\User;
 
@@ -24,9 +25,10 @@ class PedidoPolicy
             || $user->hasAnyRole(['super-admin', 'admin']);
     }
 
+    /** Cancelar: solo si la máquina de estados lo permite (F4-01). */
     public function delete(User $user, Pedido $pedido): bool
     {
         return $user->can('cancelar pedidos')
-            && ! in_array($pedido->estado, ['en_camino', 'entregado', 'cancelado'], true);
+            && ($pedido->estado_enum?->puedePasarA(EstadoPedido::Cancelado) ?? false);
     }
 }

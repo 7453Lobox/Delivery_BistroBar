@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EstadoPedido;
 use App\Models\Concerns\RegistraActividad;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -69,34 +70,29 @@ class Pedido extends Model
         return $this->hasMany(Pago::class);
     }
 
+    /** Historial de cambios de estado (F4-01), del más antiguo al más reciente. */
+    public function historialEstados()
+    {
+        return $this->hasMany(PedidoEstado::class)->orderBy('id');
+    }
+
+    /**
+     * Estado como enum. La columna sigue siendo texto para no romper las
+     * comparaciones existentes; para cambiarlo usa PedidoEstadoService.
+     */
+    public function getEstadoEnumAttribute(): ?EstadoPedido
+    {
+        return EstadoPedido::tryFrom((string) $this->estado);
+    }
+
     public function getEstadoBadgeAttribute(): string
     {
-        return match($this->estado) {
-            'pendiente'   => 'warning',
-            'confirmado'  => 'info',
-            'preparando'  => 'primary',
-            'listo'       => 'secondary',
-            'en_camino'   => 'info',
-            'entregado'   => 'success',
-            'cancelado'   => 'danger',
-            'devuelto'    => 'dark',
-            default       => 'secondary',
-        };
+        return $this->estado_enum?->color() ?? 'secondary';
     }
 
     public function getEstadoTextoAttribute(): string
     {
-        return match($this->estado) {
-            'pendiente'   => 'Pendiente',
-            'confirmado'  => 'Confirmado',
-            'preparando'  => 'En Preparación',
-            'listo'       => 'Listo para recoger',
-            'en_camino'   => 'En Camino',
-            'entregado'   => 'Entregado',
-            'cancelado'   => 'Cancelado',
-            'devuelto'    => 'Devuelto',
-            default       => ucfirst($this->estado),
-        };
+        return $this->estado_enum?->texto() ?? ucfirst((string) $this->estado);
     }
 
     public function scopePorEstado($query, string $estado)

@@ -1,0 +1,175 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\EstadoPedido;
+use App\Exceptions\TransicionInvalida;
+use App\Models\Pedido;
+use App\Models\PedidoEstado;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Único punto para cambiar el estado de un pedido (F4-01).
+ *
+ * Panel de pedidos, asignación de repartidor, panel del repartidor y API pasan
+ * por aquí: se valida la transición, se bloquea la fila para que dos personas no
+ * cambien el mismo pedido a la vez y se guarda el cambio en pedido_estados.
+ */
+class PedidoEstadoService
+{
+    public const ORIGEN_WEB        = 'web';
+    public const ORIGEN_REPARTIDOR = 'repartidor';
+    public const ORIGEN_API        = 'api';
+    public const ORIGEN_SISTEMA    = 'sistema';
+
+    /** Estados de entrega que todavía no han terminado. */
+    private const ENTREGAS_ABIERTAS = ['asignado', 'recogido', 'en_camino'];
+
+    /**
+     * Cambia el estado del pedido o lanza TransicionInvalida con un mensaje legible.
+     */
+    public function cambiar(
+        Pedido $pedido,
+        EstadoPedido|string $nuevo,
+        ?string $motivo = null,
+        ?User $usuario = null,
+        string $origen = self::ORIGEN_WEB,
+    ): Pedido {
+        $nuevo   = $nuevo instanceof EstadoPedido ? $nuevo : $this->estadoDesdeTexto($nuevo);
+        $usuario ??= auth()->user();
+        $motivo  = trim((string) $motivo) ?: null;
+
+        DB::transaction(function () use ($pedido, $nuevo, $motivo, $usuario, $origen) {
+            // Estado real en la base de datos, con la fila bloqueada hasta el final.
+            $bloqueado = Pedido::whereKey($pedido->getKey())->lockForUpdate()->firstOrFail();
+            $actual    = EstadoPedido::from($bloqueado->estado);
+
+            $this->validar($actual, $nuevo, $motivo, $usuario);
+
+            $datos = ['estado' => $nuevo->value];
+            if ($nuevo === EstadoPedido::Cancelado) {
+                $datos['motivo_cancelacion'] = $motivo;
+            }
+            if ($nuevo === EstadoPedido::Entregado && ! $bloqueado->fecha_entrega) {
+                $datos['fecha_entrega'] = now();
+            }
+            $pedido->forceFill($datos)->save();
+
+            PedidoEstado::create([
+                'pedido_id'       => $pedido->id,
+                'estado_anterior' => $actual->value,
+                'estado_nuevo'    => $nuevo->value,
+                'user_id'         => $usuario?->id,
+                'origen'          => $origen,
+                'motivo'          => $motivo,
+            ]);
+
+            $this->efectos($pedido, $actual, $nuevo);
+        });
+
+        // El aviso al cliente sale solo si el cambio quedó guardado.
+        // (F4-08 lo pasará a la cola; por ahora un fallo se registra, no se oculta.)
+        DB::afterCommit(function () use ($pedido) {
+            try {
+                app(NotificacionService::class)->cambioEstadoPedido($pedido);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
+
+        return $pedido;
+    }
+
+    /**
+     * Refleja en el pedido el nuevo estado de una de sus entregas.
+     * Si el pedido ya está en el estado que corresponde, no hace nada.
+     */
+    public function sincronizarDesdeEntrega(
+        Pedido $pedido,
+        string $estadoEntrega,
+        ?User $usuario = null,
+        string $origen = self::ORIGEN_REPARTIDOR,
+    ): void {
+        $destino = match ($estadoEntrega) {
+            'recogido', 'en_camino' => EstadoPedido::EnCamino,
+            'entregado'             => EstadoPedido::Entregado,
+            default                 => null, // asignado, fallido, devuelto: el pedido no cambia aquí (F4-06)
+        };
+
+        if ($destino === null || $pedido->fresh()->estado === $destino->value) {
+            return;
+        }
+
+        $this->cambiar($pedido, $destino, null, $usuario, $origen);
+    }
+
+    /** Guarda la primera fila del historial al crear el pedido. */
+    public function registrarCreacion(Pedido $pedido, ?User $usuario = null, string $origen = self::ORIGEN_WEB): void
+    {
+        PedidoEstado::create([
+            'pedido_id'       => $pedido->id,
+            'estado_anterior' => null,
+            'estado_nuevo'    => $pedido->estado ?? EstadoPedido::Pendiente->value,
+            'user_id'         => ($usuario ?? auth()->user())?->id,
+            'origen'          => $origen,
+        ]);
+    }
+
+    private function validar(EstadoPedido $actual, EstadoPedido $nuevo, ?string $motivo, ?User $usuario): void
+    {
+        if ($actual === $nuevo) {
+            throw new TransicionInvalida("El pedido ya está en estado \"{$actual->texto()}\".");
+        }
+
+        if (! $actual->puedePasarA($nuevo)) {
+            $mensaje = "Un pedido \"{$actual->texto()}\" no puede pasar a \"{$nuevo->texto()}\".";
+
+            if ($actual->esFinal()) {
+                $mensaje .= ' Es un estado final.';
+            } elseif ($nuevo === EstadoPedido::EnCamino && $actual === EstadoPedido::Pendiente) {
+                $mensaje .= ' Confírmalo primero.';
+            } elseif (! in_array($nuevo, [EstadoPedido::Cancelado, EstadoPedido::Devuelto], true)) {
+                $mensaje .= ' Los pedidos no retroceden: si hay un error, cancélalo y crea uno nuevo.';
+            }
+
+            throw new TransicionInvalida($mensaje);
+        }
+
+        if (EstadoPedido::soloAdmin($actual, $nuevo) && ! $usuario?->hasAnyRole(EstadoPedido::ROLES_ADMIN)) {
+            throw new TransicionInvalida("Solo un administrador puede pasar un pedido \"{$actual->texto()}\" a \"{$nuevo->texto()}\".");
+        }
+
+        if ($nuevo->exigeMotivo() && $motivo === null) {
+            throw new TransicionInvalida("Indica el motivo para dejar el pedido como \"{$nuevo->texto()}\".");
+        }
+    }
+
+    /** Lo que pasa además del cambio de estado. */
+    private function efectos(Pedido $pedido, EstadoPedido $actual, EstadoPedido $nuevo): void
+    {
+        // Descontar stock al confirmar. Solo se llega a "confirmado" desde "pendiente",
+        // así que ocurre una sola vez por pedido. Validar, reservar y devolver: F4-02.
+        if ($nuevo === EstadoPedido::Confirmado) {
+            $pedido->load('items.producto');
+            StockService::descontarPedido($pedido);
+        }
+
+        if ($nuevo === EstadoPedido::Entregado) {
+            $pedido->entregas()->whereIn('estado', self::ENTREGAS_ABIERTAS)
+                ->update(['estado' => 'entregado', 'fecha_entrega_real' => now()]);
+        }
+
+        // El repartidor queda libre cuando el pedido termina.
+        if (in_array($nuevo, [EstadoPedido::Entregado, EstadoPedido::Devuelto, EstadoPedido::Cancelado], true)
+            && $pedido->repartidor && $actual !== EstadoPedido::Entregado) {
+            $pedido->repartidor->update(['estado' => 'disponible']);
+        }
+    }
+
+    private function estadoDesdeTexto(string $valor): EstadoPedido
+    {
+        return EstadoPedido::tryFrom($valor)
+            ?? throw new TransicionInvalida("El estado \"{$valor}\" no existe.");
+    }
+}

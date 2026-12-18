@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Entrega;
 use App\Models\Repartidor;
+use App\Services\PedidoEstadoService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class RepartidorPanelController extends Controller
 {
@@ -44,7 +46,7 @@ class RepartidorPanelController extends Controller
         return view('repartidor_panel.detalle', compact('entrega', 'rep'));
     }
 
-    public function actualizarEstado(Request $request, Entrega $entrega)
+    public function actualizarEstado(Request $request, Entrega $entrega, PedidoEstadoService $estados)
     {
         $rep = $this->repartidorActual();
         abort_unless($entrega->repartidor_id === $rep->id, 403);
@@ -66,18 +68,17 @@ class RepartidorPanelController extends Controller
                 $datos['lng_entrega'] = $request->lng;
             }
         }
-        $entrega->update($datos);
+        // Entrega y pedido cambian juntos; el pedido pasa por la máquina de estados (F4-01).
+        DB::transaction(function () use ($request, $entrega, $datos, $rep, $estados) {
+            $entrega->update($datos);
 
-        // Reflejar en pedido
-        if ($entrega->pedido) {
-            if ($request->estado === 'en_camino') {
-                $entrega->pedido->update(['estado' => 'en_camino']);
-            } elseif ($request->estado === 'entregado') {
-                $entrega->pedido->update(['estado' => 'entregado', 'fecha_entrega' => now()]);
+            if ($entrega->pedido) {
+                $estados->sincronizarDesdeEntrega($entrega->pedido, $request->estado, null, PedidoEstadoService::ORIGEN_REPARTIDOR);
+            }
+            if ($request->estado === 'entregado') {
                 $rep->update(['estado' => 'disponible']);
             }
-            try { app(\App\Services\NotificacionService::class)->cambioEstadoPedido($entrega->pedido); } catch (\Throwable $e) {}
-        }
+        });
 
         return back()->with('success', 'Estado actualizado.');
     }

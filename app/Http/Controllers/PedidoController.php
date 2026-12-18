@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 
+use App\Enums\EstadoPedido;
+use App\Services\PedidoEstadoService;
+use Illuminate\Validation\Rule;
 use App\Models\Pedido;
 use App\Models\Cliente;
 use App\Models\Producto;
@@ -63,7 +66,7 @@ class PedidoController extends Controller implements HasMiddleware
         return view('pedidos.create', compact('clientes', 'productos', 'repartidores'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request, PedidoEstadoService $estados)
     {
         $request->validate([
             'cliente_id'        => 'required|exists:clientes,id',
@@ -131,6 +134,8 @@ class PedidoController extends Controller implements HasMiddleware
                 PedidoItem::create($item);
             }
 
+            $estados->registrarCreacion($pedido);
+
             DB::commit();
 
             return redirect()->route('pedidos.show', $pedido)
@@ -143,7 +148,7 @@ class PedidoController extends Controller implements HasMiddleware
 
     public function show(Pedido $pedido)
     {
-        $pedido->load(['cliente', 'repartidor', 'operador', 'items.producto', 'entregas.repartidor', 'pagos']);
+        $pedido->load(['cliente', 'repartidor', 'operador', 'items.producto', 'entregas.repartidor', 'pagos', 'historialEstados.usuario']);
         $repartidores = Repartidor::disponibles()->get();
 
         // Historial desde la bitácora: el pedido, sus pagos y sus entregas
@@ -173,49 +178,32 @@ class PedidoController extends Controller implements HasMiddleware
     {
         Gate::authorize('update', $pedido);
 
-        $request->validate([
-            'estado'    => 'required|in:pendiente,confirmado,preparando,listo,en_camino,entregado,cancelado,devuelto',
-            'notas'     => 'nullable|string',
-            'motivo_cancelacion' => 'nullable|string',
-            'repartidor_id'      => 'nullable|exists:repartidores,id',
-            'fecha_programada'   => 'nullable|date',
+        // El estado ya no se edita aquí: solo con "Cambiar estado" (F4-01),
+        // que valida la transición y la guarda en el historial.
+        $datos = $request->validate([
+            'notas'            => 'nullable|string',
+            'repartidor_id'    => 'nullable|exists:repartidores,id',
+            'fecha_programada' => 'nullable|date',
         ]);
 
-        $pedido->update($request->only(['estado', 'notas', 'motivo_cancelacion', 'repartidor_id', 'fecha_programada']));
-
-        if ($request->estado === 'entregado' && !$pedido->fecha_entrega) {
-            $pedido->update(['fecha_entrega' => now()]);
-        }
+        $pedido->update($datos);
 
         return back()->with('success', 'Pedido actualizado correctamente.');
     }
 
-    public function cambiarEstado(Request $request, Pedido $pedido)
+    public function cambiarEstado(Request $request, Pedido $pedido, PedidoEstadoService $estados)
     {
         if (Gate::denies('update', $pedido)) {
             return response()->json(['success' => false, 'message' => 'No tienes permiso para cambiar el estado de este pedido.'], 403);
         }
 
-        $request->validate(['estado' => 'required|in:pendiente,confirmado,preparando,listo,en_camino,entregado,cancelado,devuelto']);
-        $estadoAnterior = $pedido->estado;
-        $pedido->update(['estado' => $request->estado]);
+        $datos = $request->validate([
+            'estado' => ['required', Rule::enum(EstadoPedido::class)],
+            'motivo' => 'nullable|string|max:500',
+        ]);
 
-        // Descontar stock al confirmar (solo una vez)
-        if ($request->estado === 'confirmado' && $estadoAnterior === 'pendiente') {
-            $pedido->load('items.producto');
-            \App\Services\StockService::descontarPedido($pedido);
-        }
-
-        if ($request->estado === 'entregado') {
-            $pedido->update(['fecha_entrega' => now()]);
-            $pedido->entregas()->where('estado', 'en_camino')->update(['estado' => 'entregado', 'fecha_entrega_real' => now()]);
-            if ($pedido->repartidor) {
-                $pedido->repartidor->update(['estado' => 'disponible']);
-            }
-        }
-
-        // Notificar al cliente del cambio de estado
-        try { app(\App\Services\NotificacionService::class)->cambioEstadoPedido($pedido); } catch (\Throwable $e) {}
+        // Si la transición no es válida lanza TransicionInvalida → 422 con el motivo.
+        $estados->cambiar($pedido, $datos['estado'], $datos['motivo'] ?? null);
 
         return response()->json(['success' => true, 'estado' => $pedido->estado_texto]);
     }
@@ -226,12 +214,18 @@ class PedidoController extends Controller implements HasMiddleware
         return response()->json($datos);
     }
 
-    public function destroy(Pedido $pedido)
+    public function destroy(Request $request, Pedido $pedido, PedidoEstadoService $estados)
     {
         if (Gate::denies('delete', $pedido)) {
             return back()->with('error', 'No tienes permiso para cancelar este pedido, o está en camino o ya terminó.');
         }
-        $pedido->update(['estado' => 'cancelado']);
+
+        $request->validate(['motivo' => 'required|string|max:500'], [
+            'motivo.required' => 'Indica el motivo de la cancelación.',
+        ]);
+
+        $estados->cambiar($pedido, EstadoPedido::Cancelado, $request->motivo);
+
         return redirect()->route('pedidos.index')->with('success', 'Pedido cancelado.');
     }
 }

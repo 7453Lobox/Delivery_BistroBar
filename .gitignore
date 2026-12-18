@@ -37,3 +37,8 @@ reparar.bat
 reparar.ps1
 reparar-todo.bat
 reparar-todo.ps1
+
+# Respaldos locales
+/_respaldo_fase0
+/_respaldo_fase1
+/_respaldo_f4_01
