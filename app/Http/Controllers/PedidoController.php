@@ -6,7 +6,9 @@ use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 
 use App\Enums\EstadoPedido;
+use App\Exceptions\StockInsuficiente;
 use App\Services\PedidoEstadoService;
+use App\Services\StockService;
 use Illuminate\Validation\Rule;
 use App\Models\Pedido;
 use App\Models\Cliente;
@@ -82,9 +84,19 @@ class PedidoController extends Controller implements HasMiddleware
         // Precios y subtotal siempre desde la base de datos, nunca desde el formulario.
         $subtotal = 0;
         $itemsData = [];
+        $cantidades = [];
 
         foreach ($request->items as $item) {
             $producto = Producto::findOrFail($item['producto_id']);
+
+            // F4-02: solo productos a la venta
+            if (! $producto->disponible || ! $producto->activo) {
+                $mensaje = "El producto \"{$producto->nombre}\" no está disponible.";
+
+                return back()->withErrors(['items' => $mensaje])->with('error', $mensaje)->withInput();
+            }
+            $cantidades[$producto->id] = ($cantidades[$producto->id] ?? 0) + (int) $item['cantidad'];
+
             $precio   = $producto->precio_final;
             $sub      = $precio * $item['cantidad'];
             $subtotal += $sub;
@@ -96,6 +108,14 @@ class PedidoController extends Controller implements HasMiddleware
                 'subtotal'       => $sub,
                 'notas'          => $item['notas'] ?? null,
             ];
+        }
+
+        // F4-02: avisar ya si no hay stock. El descuento real (con bloqueo) se hace
+        // al confirmar, porque entre crear y confirmar el stock puede cambiar.
+        if ($faltantes = StockService::faltantes($cantidades)) {
+            $mensaje = StockInsuficiente::para($faltantes)->getMessage();
+
+            return back()->withErrors(['items' => $mensaje])->with('error', $mensaje)->withInput();
         }
 
         // F0-08: el descuento no puede superar el subtotal (el total nunca queda negativo).

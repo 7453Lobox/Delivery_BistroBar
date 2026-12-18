@@ -27,16 +27,16 @@ class InventarioController extends Controller implements HasMiddleware
     {
         $productos = Producto::with('categoria')
             ->when($request->buscar, fn($q,$b) => $q->where(fn($s) => $s->where('nombre','like',"%$b%")->orWhere('codigo','like',"%$b%")))
-            ->when($request->filtro === 'bajo', fn($q) => $q->whereColumn('stock', '<=', 'stock_minimo'))
-            ->when($request->filtro === 'agotado', fn($q) => $q->where('stock', 0))
+            ->when($request->filtro === 'bajo', fn($q) => $q->where('controla_stock', true)->whereColumn('stock', '<=', 'stock_minimo'))
+            ->when($request->filtro === 'agotado', fn($q) => $q->where('controla_stock', true)->where('stock', 0))
             ->orderBy('nombre')
             ->paginate(25)
             ->withQueryString();
 
         $resumen = [
             'total_productos' => Producto::count(),
-            'stock_bajo'      => Producto::whereColumn('stock', '<=', 'stock_minimo')->where('stock', '>', 0)->count(),
-            'agotados'        => Producto::where('stock', 0)->count(),
+            'stock_bajo'      => Producto::where('controla_stock', true)->whereColumn('stock', '<=', 'stock_minimo')->where('stock', '>', 0)->count(),
+            'agotados'        => Producto::where('controla_stock', true)->where('stock', 0)->count(),
             'valor_inventario'=> Producto::selectRaw('SUM(stock * precio) as total')->value('total') ?? 0,
         ];
 
@@ -62,7 +62,11 @@ class InventarioController extends Controller implements HasMiddleware
             'costo_unitario' => 'nullable|numeric|min:0',
         ]);
 
-        StockService::registrar($producto, $request->tipo, abs($request->cantidad), [
+        // F4-02: el ajuste conserva su signo (antes abs() lo volvía siempre positivo).
+        // Entrada suma y merma resta. Si el stock quedaría negativo, StockInsuficiente.
+        $cantidad = $request->tipo === 'ajuste' ? (int) $request->cantidad : abs((int) $request->cantidad);
+
+        StockService::registrar($producto, $request->tipo, $cantidad, [
             'motivo'         => $request->motivo,
             'costo_unitario' => $request->costo_unitario,
         ]);

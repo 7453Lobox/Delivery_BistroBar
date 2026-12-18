@@ -106,8 +106,9 @@
                                     </div>
                                     <div class="col-6">
                                         <label class="form-label small fw-semibold">Cantidad *</label>
-                                        <input type="number" name="cantidad" class="form-control" required min="1" value="1">
+                                        <input type="number" name="cantidad" class="form-control" required value="1">
                                     </div>
+                                    <div class="col-12 form-text mt-0">En "Ajuste manual" usa un número negativo para restar (ej. -3).</div>
                                     <div class="col-12">
                                         <label class="form-label small fw-semibold">Costo unitario (opcional)</label>
                                         <input type="number" step="0.01" name="costo_unitario" class="form-control">

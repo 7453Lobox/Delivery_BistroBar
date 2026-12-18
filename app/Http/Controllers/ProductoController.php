@@ -7,7 +7,9 @@ use Illuminate\Routing\Controllers\Middleware;
 
 use App\Models\Producto;
 use App\Models\Categoria;
+use App\Services\StockService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class ProductoController extends Controller implements HasMiddleware
@@ -73,10 +75,22 @@ class ProductoController extends Controller implements HasMiddleware
         if ($request->hasFile('imagen')) {
             $data['imagen'] = $request->file('imagen')->store('productos', 'public');
         }
-        $data['disponible'] = $request->boolean('disponible');
-        $data['activo']     = true;
+        $data['disponible']     = $request->boolean('disponible');
+        $data['controla_stock'] = $request->boolean('controla_stock');
+        $data['activo']         = true;
 
-        $producto = Producto::create($data);
+        // F4-02: el stock inicial entra como movimiento del kárdex, no a escondidas.
+        $stockInicial  = (int) $data['stock'];
+        $data['stock'] = 0;
+
+        $producto = DB::transaction(function () use ($data, $stockInicial) {
+            $producto = Producto::create($data);
+            if ($stockInicial > 0) {
+                StockService::registrar($producto, 'entrada', $stockInicial, ['motivo' => 'Stock inicial']);
+            }
+
+            return $producto;
+        });
 
         return redirect()->route('productos.index')
             ->with('success', "Producto '{$producto->nombre}' creado exitosamente.");
@@ -121,10 +135,23 @@ class ProductoController extends Controller implements HasMiddleware
             if ($producto->imagen) Storage::disk('public')->delete($producto->imagen);
             $data['imagen'] = $request->file('imagen')->store('productos', 'public');
         }
-        $data['disponible'] = $request->boolean('disponible');
-        $data['activo']     = $request->boolean('activo');
+        $data['disponible']     = $request->boolean('disponible');
+        $data['activo']         = $request->boolean('activo');
+        $data['controla_stock'] = $request->boolean('controla_stock');
 
-        $producto->update($data);
+        // F4-02: si el usuario cambió el stock, queda como ajuste en el kárdex.
+        // Se compara con el stock que tenía la ficha al abrirse (stock_original), no
+        // con el actual: si mientras tanto hubo ventas, no se crea un ajuste falso.
+        $diferencia = (int) $data['stock'] - (int) $request->input('stock_original', $producto->stock);
+        unset($data['stock']);
+
+        DB::transaction(function () use ($producto, $data, $diferencia) {
+            $producto->update($data);
+
+            if ($diferencia !== 0) {
+                StockService::registrar($producto, 'ajuste', $diferencia, ['motivo' => 'Cambio desde la ficha del producto']);
+            }
+        });
 
         return redirect()->route('productos.index')
             ->with('success', 'Producto actualizado correctamente.');

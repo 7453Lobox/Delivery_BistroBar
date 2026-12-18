@@ -66,6 +66,7 @@ class DashboardController extends Controller
         // Productos con stock bajo / agotados (módulo inventario)
         $stockBajo = \App\Models\Producto::with('categoria')
             ->whereColumn('stock', '<=', 'stock_minimo')
+            ->where('controla_stock', true) // F4-02: los hechos al momento no avisan
             ->where('activo', true)
             ->orderBy('stock')
             ->limit(8)

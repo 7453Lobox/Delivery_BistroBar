@@ -19,12 +19,14 @@ class Producto extends Model
     protected $fillable = [
         'categoria_id', 'codigo', 'nombre', 'descripcion',
         'precio', 'precio_delivery', 'imagen', 'unidad',
-        'stock', 'disponible', 'activo',
+        'stock', 'controla_stock', 'disponible', 'activo',
     ];
 
     protected $casts = [
         'precio' => 'decimal:2',
         'precio_delivery' => 'decimal:2',
+        'stock' => 'integer',
+        'controla_stock' => 'boolean',
         'disponible' => 'boolean',
         'activo' => 'boolean',
     ];

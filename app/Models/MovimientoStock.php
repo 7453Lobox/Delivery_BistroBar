@@ -27,6 +27,11 @@ class MovimientoStock extends Model
 
     public function tipoTexto(): string
     {
+        // F4-02: una entrada ligada a un pedido es la devolución por cancelación
+        if ($this->tipo === 'entrada' && $this->pedido_id) {
+            return 'Devolución (pedido)';
+        }
+
         return [
             'entrada' => 'Entrada',
             'salida'  => 'Salida (venta)',

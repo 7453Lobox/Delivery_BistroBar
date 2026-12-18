@@ -51,8 +51,15 @@
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label fw-semibold">Stock</label>
+                            <label class="form-label fw-semibold">Stock inicial</label>
                             <input type="number" name="stock" value="{{ old('stock', 100) }}" class="form-control" min="0">
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="controla_stock" value="1" id="controlaStock" {{ old('controla_stock', true) ? 'checked' : '' }}>
+                                <label class="form-check-label" for="controlaStock">Controlar stock</label>
+                            </div>
+                            <div class="form-text">Desmárcalo para productos hechos al momento: no se validan ni se descuentan al vender.</div>
                         </div>
                         <div class="col-12">
                             <label class="form-label fw-semibold">Descripción</label>

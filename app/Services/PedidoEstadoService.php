@@ -148,11 +148,19 @@ class PedidoEstadoService
     /** Lo que pasa además del cambio de estado. */
     private function efectos(Pedido $pedido, EstadoPedido $actual, EstadoPedido $nuevo): void
     {
-        // Descontar stock al confirmar. Solo se llega a "confirmado" desde "pendiente",
-        // así que ocurre una sola vez por pedido. Validar, reservar y devolver: F4-02.
+        // Stock (F4-02). Al confirmar se descuenta (es la reserva): solo se llega a
+        // "confirmado" desde "pendiente", así que ocurre una vez. Si un producto no
+        // alcanza, StockInsuficiente deshace también el cambio de estado.
         if ($nuevo === EstadoPedido::Confirmado) {
             $pedido->load('items.producto');
             StockService::descontarPedido($pedido);
+        }
+
+        // Al cancelar se devuelve lo descontado. Un pedido devuelto por el cliente
+        // no repone stock solo: la comida suele perderse; si se puede reutilizar,
+        // se registra una entrada en Inventario.
+        if ($nuevo === EstadoPedido::Cancelado) {
+            StockService::devolverPedido($pedido, 'Cancelación');
         }
 
         if ($nuevo === EstadoPedido::Entregado) {

@@ -49,6 +49,15 @@
                         <div class="col-md-3">
                             <label class="form-label fw-semibold">Stock</label>
                             <input type="number" name="stock" value="{{ old('stock', $producto->stock) }}" class="form-control" min="0">
+                            <input type="hidden" name="stock_original" value="{{ old('stock_original', $producto->stock) }}">
+                            <div class="form-text">Si lo cambias, queda como ajuste en el kárdex.</div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="controla_stock" value="1" id="controlaStock" {{ old('controla_stock', $producto->controla_stock) ? 'checked' : '' }}>
+                                <label class="form-check-label" for="controlaStock">Controlar stock</label>
+                            </div>
+                            <div class="form-text">Desmárcalo para productos hechos al momento: no se validan ni se descuentan al vender.</div>
                         </div>
                         <div class="col-12">
                             <label class="form-label fw-semibold">Descripción</label>
