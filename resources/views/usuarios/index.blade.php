@@ -79,7 +79,7 @@
                             @endcan
                             @can('eliminar usuarios')
                             @if($usuario->id !== auth()->id())
-                            <form method="POST" action="{{ route('usuarios.destroy', $usuario) }}" class="d-inline" onsubmit="return confirm('¿Desactivar usuario?')">
+                            <form method="POST" action="{{ route('usuarios.destroy', $usuario) }}" class="d-inline" data-confirmar="¿Desactivar usuario?">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="btn btn-sm btn-outline-danger ms-1"><i class="bi bi-person-dash"></i></button>
                             </form>

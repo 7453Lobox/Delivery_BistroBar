@@ -28,7 +28,7 @@
     <div class="col-lg-4">
         <div class="card">
             <div class="card-body text-center py-4">
-                <img src="https://ui-avatars.com/api/?name={{ urlencode($cliente->nombre_completo) }}&background=0D6EFD&color=fff&size=128"
+                <img src="{{ \App\Support\Avatar::url($cliente->nombre_completo) }}"
                      class="rounded-circle mb-3" width="80" height="80" alt="">
                 <h5 class="fw-bold mb-1">{{ $cliente->nombre_completo }}</h5>
                 @php $tipoBadge = ['regular'=>'secondary','frecuente'=>'info','vip'=>'warning'][$cliente->tipo] ?? 'secondary'; @endphp

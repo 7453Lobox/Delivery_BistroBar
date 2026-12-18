@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\RegistraActividad;
+use App\Support\Avatar;
 use App\Support\Permisos;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -94,8 +95,7 @@ class User extends Authenticatable implements PasskeyUser
         if ($this->avatar) {
             return asset('storage/'.$this->avatar);
         }
-        $inicial = strtoupper(substr($this->name, 0, 1));
 
-        return 'https://ui-avatars.com/api/?name='.urlencode($this->name).'&background=0D6EFD&color=fff&size=128';
+        return Avatar::url($this->name);
     }
 }

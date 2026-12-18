@@ -53,8 +53,8 @@
                     <td class="text-center">{{ $c->usos_actuales }} / {{ $c->usos_maximos ?? '∞' }}</td>
                     <td><span class="badge bg-{{ $c->activo ? 'success' : 'secondary' }}">{{ $c->activo ? 'Activo' : 'Inactivo' }}</span></td>
                     <td class="text-end pe-3">
-                        <button class="btn btn-sm btn-outline-warning" onclick='editarCupon(@json($c))'><i class="bi bi-pencil"></i></button>
-                        <form method="POST" action="{{ route('cupones.destroy', $c) }}" class="d-inline" onsubmit="return confirm('¿Eliminar?')">
+                        <button class="btn btn-sm btn-outline-warning" data-cupon="{{ $c->toJson() }}"><i class="bi bi-pencil"></i></button>
+                        <form method="POST" action="{{ route('cupones.destroy', $c) }}" class="d-inline" data-confirmar="¿Eliminar?">
                             @csrf @method('DELETE')
                             <button class="btn btn-sm btn-outline-danger ms-1"><i class="bi bi-trash"></i></button>
                         </form>
@@ -141,7 +141,11 @@
 </div>
 
 @push('scripts')
-<script>
+<script @nonce>
+document.addEventListener('click', function (e) {
+    const btn = e.target.closest('[data-cupon]');
+    if (btn) editarCupon(JSON.parse(btn.dataset.cupon));
+});
 function editarCupon(c) {
     const f = document.getElementById('cForm');
     f.action = '/cupones/' + c.id;

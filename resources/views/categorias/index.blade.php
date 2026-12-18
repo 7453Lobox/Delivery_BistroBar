@@ -42,11 +42,11 @@
                                 <td><span class="badge bg-light text-dark border">{{ $cat->productos_count }}</span></td>
                                 <td><span class="badge bg-{{ $cat->activo ? 'success' : 'secondary' }}">{{ $cat->activo ? 'Activa' : 'Inactiva' }}</span></td>
                                 <td class="text-end pe-3">
-                                    <button class="btn btn-sm btn-outline-warning" onclick="editarCategoria({{ $cat->toJson() }})" title="Editar">
+                                    <button class="btn btn-sm btn-outline-warning" data-categoria="{{ $cat->toJson() }}" title="Editar">
                                         <i class="bi bi-pencil"></i>
                                     </button>
                                     @if($cat->productos_count === 0)
-                                    <form method="POST" action="{{ route('categorias.destroy', $cat) }}" class="d-inline" onsubmit="return confirm('¿Eliminar?')">
+                                    <form method="POST" action="{{ route('categorias.destroy', $cat) }}" class="d-inline" data-confirmar="¿Eliminar?">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-outline-danger ms-1"><i class="bi bi-trash"></i></button>
                                     </form>
@@ -106,7 +106,7 @@
                     <button type="submit" class="btn btn-primary w-100" id="btnGuardar">
                         <i class="bi bi-plus-lg me-1"></i>Crear Categoría
                     </button>
-                    <button type="button" class="btn btn-outline-secondary w-100 mt-2 d-none" id="btnCancelar" onclick="cancelarEdicion()">
+                    <button type="button" class="btn btn-outline-secondary w-100 mt-2 d-none" id="btnCancelar">
                         Cancelar edición
                     </button>
                 </form>
@@ -118,7 +118,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script @nonce>
 function editarCategoria(cat) {
     document.getElementById('formHeader').innerHTML = '<i class="bi bi-pencil me-2 text-warning"></i>Editar Categoría';
     document.getElementById('formMethod').value = 'PUT';
@@ -135,6 +135,11 @@ function editarCategoria(cat) {
     document.getElementById('btnCancelar').classList.remove('d-none');
     document.getElementById('catForm').scrollIntoView({behavior:'smooth'});
 }
+document.addEventListener('click', function (e) {
+    const btn = e.target.closest('[data-categoria]');
+    if (btn) editarCategoria(JSON.parse(btn.dataset.categoria));
+});
+document.getElementById('btnCancelar').addEventListener('click', cancelarEdicion);
 function cancelarEdicion() {
     document.getElementById('catForm').reset();
     document.getElementById('formHeader').innerHTML = '<i class="bi bi-plus-circle me-2 text-primary"></i>Nueva Categoría';

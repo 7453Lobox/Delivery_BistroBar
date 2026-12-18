@@ -9,7 +9,7 @@
 @endsection
 
 @push('styles')
-<style>
+<style @nonce>
 .producto-item { cursor: pointer; transition: all 0.2s; }
 .producto-item:hover { background: #f0f5ff; border-color: #0d6efd !important; }
 .item-row { animation: fadeIn 0.3s; }
@@ -98,7 +98,7 @@
                     <div class="row g-2 mb-3" id="listaProductos">
                         @foreach($productos as $p)
                         <div class="col-md-6 producto-card" data-nombre="{{ strtolower($p->nombre) }}" data-codigo="{{ strtolower($p->codigo) }}">
-                            <div class="producto-item border rounded-3 p-2" onclick="agregarProducto({{ $p->id }}, '{{ addslashes($p->nombre) }}', {{ $p->precio_final }})">
+                            <div class="producto-item border rounded-3 p-2" data-id="{{ $p->id }}" data-titulo="{{ $p->nombre }}" data-precio="{{ $p->precio_final }}">
                                 <div class="d-flex justify-content-between">
                                     <span class="fw-semibold small">{{ $p->nombre }}</span>
                                     <span class="text-primary fw-bold">S/ {{ number_format($p->precio_final, 2) }}</span>
@@ -164,7 +164,7 @@
                         <div class="input-group input-group-sm">
                             <input type="text" name="codigo_cupon" id="codigoCupon" value="{{ old('codigo_cupon') }}" maxlength="30"
                                 class="form-control text-uppercase @error('codigo_cupon') is-invalid @enderror" placeholder="Código" autocomplete="off">
-                            <button type="button" class="btn btn-outline-primary" id="btnCupon" onclick="aplicarCupon()">Aplicar</button>
+                            <button type="button" class="btn btn-outline-primary" id="btnCupon">Aplicar</button>
                             @error('codigo_cupon')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="small mt-1" id="cuponMensaje"></div>
@@ -225,7 +225,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script @nonce>
 let items = {};
 let itemIndex = 0;
 
@@ -247,6 +247,20 @@ document.getElementById('buscarProducto').addEventListener('input', function() {
     });
 });
 
+// F1-17: eventos enlazados aquí (la CSP estricta bloquea onclick/onchange en el HTML).
+document.getElementById('listaProductos').addEventListener('click', function (e) {
+    const item = e.target.closest('.producto-item');
+    if (item) agregarProducto(parseInt(item.dataset.id, 10), item.dataset.titulo, parseFloat(item.dataset.precio));
+});
+document.getElementById('itemsContainer').addEventListener('change', function (e) {
+    if (e.target.classList.contains('js-cantidad')) cambiarCantidad(e.target.dataset.id, e.target.value);
+});
+document.getElementById('itemsContainer').addEventListener('click', function (e) {
+    const btn = e.target.closest('.js-quitar');
+    if (btn) quitarItem(btn.dataset.id);
+});
+document.getElementById('btnCupon').addEventListener('click', () => aplicarCupon());
+
 function agregarProducto(id, nombre, precio) {
     if(items[id]) {
         items[id].cantidad++;
@@ -259,7 +273,7 @@ function agregarProducto(id, nombre, precio) {
         tr.id = 'row_' + id;
         tr.innerHTML = `
             <td class="ps-3">
-                <div class="fw-semibold small">${nombre}</div>
+                <div class="fw-semibold small js-nombre"></div>
                 <input type="hidden" name="items[${id}][producto_id]" value="${id}">
                 <input type="hidden" name="items[${id}][precio]" value="${precio}">
                 <input type="hidden" name="items[${id}][notas]" value="">
@@ -267,16 +281,17 @@ function agregarProducto(id, nombre, precio) {
             <td>S/ ${precio.toFixed(2)}</td>
             <td>
                 <input type="number" name="items[${id}][cantidad]" id="qty_${id}" value="1" min="1"
-                    class="form-control form-control-sm" style="width:65px"
-                    onchange="cambiarCantidad(${id}, this.value)">
+                    class="form-control form-control-sm js-cantidad" data-id="${id}" style="width:65px">
             </td>
             <td id="sub_${id}">S/ ${precio.toFixed(2)}</td>
             <td>
-                <button type="button" class="btn btn-sm btn-outline-danger" onclick="quitarItem(${id})">
+                <button type="button" class="btn btn-sm btn-outline-danger js-quitar" data-id="${id}">
                     <i class="bi bi-x"></i>
                 </button>
             </td>
         `;
+        // El nombre va como texto, nunca como HTML (evita XSS con nombres de producto).
+        tr.querySelector('.js-nombre').textContent = nombre;
         document.getElementById('emptyRow').style.display = 'none';
         document.getElementById('itemsContainer').appendChild(tr);
     }

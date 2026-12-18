@@ -40,8 +40,8 @@
                             <td>S/ {{ number_format($z->monto_minimo_pedido, 2) }}</td>
                             <td><span class="badge bg-{{ $z->activo ? 'success' : 'secondary' }}">{{ $z->activo ? 'Activa' : 'Inactiva' }}</span></td>
                             <td class="text-end pe-3">
-                                <button class="btn btn-sm btn-outline-warning" onclick='editarZona(@json($z))'><i class="bi bi-pencil"></i></button>
-                                <form method="POST" action="{{ route('zonas.destroy', $z) }}" class="d-inline" onsubmit="return confirm('¿Eliminar zona?')">
+                                <button class="btn btn-sm btn-outline-warning" data-zona="{{ $z->toJson() }}"><i class="bi bi-pencil"></i></button>
+                                <form method="POST" action="{{ route('zonas.destroy', $z) }}" class="d-inline" data-confirmar="¿Eliminar zona?">
                                     @csrf @method('DELETE')
                                     <button class="btn btn-sm btn-outline-danger ms-1"><i class="bi bi-trash"></i></button>
                                 </form>
@@ -94,7 +94,7 @@
                         <label class="form-check-label" for="zActivo">Activa</label>
                     </div>
                     <button type="submit" class="btn btn-primary w-100" id="zBtnGuardar"><i class="bi bi-plus-lg me-1"></i>Crear Zona</button>
-                    <button type="button" class="btn btn-outline-secondary w-100 mt-2 d-none" id="zBtnCancelar" onclick="cancelarZona()">Cancelar edición</button>
+                    <button type="button" class="btn btn-outline-secondary w-100 mt-2 d-none" id="zBtnCancelar">Cancelar edición</button>
                 </form>
             </div>
         </div>
@@ -102,7 +102,12 @@
 </div>
 
 @push('scripts')
-<script>
+<script @nonce>
+document.addEventListener('click', function (e) {
+    const btn = e.target.closest('[data-zona]');
+    if (btn) editarZona(JSON.parse(btn.dataset.zona));
+});
+document.getElementById('zBtnCancelar').addEventListener('click', cancelarZona);
 function editarZona(z) {
     const f = document.getElementById('zonaForm');
     f.action = '/zonas/' + z.id;

@@ -26,7 +26,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script @nonce>
 document.getElementById('alternar').addEventListener('click', function () {
     const codigo = document.getElementById('bloque-codigo');
     const recuperacion = document.getElementById('bloque-recuperacion');

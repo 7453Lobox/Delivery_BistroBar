@@ -67,7 +67,7 @@
 </div>
 
 @push('scripts')
-<script>
+<script @nonce>
 // Reportar ubicación GPS al servidor cada 60s mientras el panel esté abierto
 function enviarUbicacion(pos) {
     fetch('{{ route("repartidor.ubicacion") }}', {

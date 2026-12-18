@@ -85,10 +85,11 @@ return [
     'faker_locale' => env('APP_FAKER_LOCALE', 'es_CO'),
 
     /*
-    | Política de seguridad de contenido (CSP): 'reporte' solo avisa en la consola
-    | del navegador; 'estricto' bloquea. Ver App\Http\Middleware\CabecerasSeguridad.
+    | Política de seguridad de contenido (CSP): 'estricto' bloquea (F1-17); 'reporte'
+    | solo avisa en la consola del navegador (salida de emergencia si una pantalla
+    | falla). Ver App\Http\Middleware\CabecerasSeguridad.
     */
-    'csp_modo' => env('CSP_MODO', 'reporte'),
+    'csp_modo' => env('CSP_MODO', 'estricto'),
 
     /*
     | Zona horaria para MOSTRAR fechas. Las fechas se guardan en UTC ('timezone');

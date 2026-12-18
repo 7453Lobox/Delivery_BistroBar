@@ -43,7 +43,7 @@
                 <input type="text" name="buscar" value="{{ request('buscar') }}" placeholder="Buscar por nombre o código" class="form-control">
             </div>
             <div class="col-md-3">
-                <select name="filtro" class="form-select" onchange="this.form.submit()">
+                <select name="filtro" class="form-select" data-autoenviar>
                     <option value="">Todos los productos</option>
                     <option value="bajo" {{ request('filtro')==='bajo'?'selected':'' }}>Stock bajo o crítico</option>
                     <option value="agotado" {{ request('filtro')==='agotado'?'selected':'' }}>Agotados</option>

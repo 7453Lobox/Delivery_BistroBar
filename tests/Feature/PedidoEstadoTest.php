@@ -253,10 +253,10 @@ class PedidoEstadoTest extends TestCase
         $this->actingAs($operador)->get(route('pedidos.show', $pedido))
             ->assertOk()
             ->assertSee('Estados del pedido')
-            ->assertSee("cambiarEstado('preparando'", false)
-            ->assertSee("cambiarEstado('cancelado'", false)
-            ->assertDontSee("cambiarEstado('pendiente'", false)
-            ->assertDontSee("cambiarEstado('entregado'", false);
+            ->assertSee('data-estado="preparando"', false)
+            ->assertSee('data-estado="cancelado"', false)
+            ->assertDontSee('data-estado="pendiente"', false)
+            ->assertDontSee('data-estado="entregado"', false);
     }
 
     public function test_editar_pedido_ya_no_cambia_el_estado(): void

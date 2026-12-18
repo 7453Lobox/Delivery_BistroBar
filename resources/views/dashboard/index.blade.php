@@ -199,8 +199,8 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script>
+<script @nonce src="{{ asset('vendor/chartjs/chart.umd.min.js') }}"></script>
+<script @nonce>
 // Gráfica de pedidos 7 días
 const ctx1 = document.getElementById('chartPedidos').getContext('2d');
 new Chart(ctx1, {

@@ -75,8 +75,8 @@
                 <button type="submit" name="estado" value="en_camino" class="btn btn-primary btn-lg"><i class="bi bi-bicycle me-1"></i>Salí en camino</button>
                 @endif
                 @if(in_array($entrega->estado, ['asignado','recogido','en_camino']))
-                <button type="submit" name="estado" value="entregado" class="btn btn-success btn-lg" onclick="return capturarUbicacion()"><i class="bi bi-check-circle me-1"></i>Entregado al cliente</button>
-                <button type="submit" name="estado" value="fallido" class="btn btn-outline-danger" onclick="return confirm('¿Reportar entrega fallida?')"><i class="bi bi-x-circle me-1"></i>No se pudo entregar</button>
+                <button type="submit" name="estado" value="entregado" class="btn btn-success btn-lg" id="btnEntregado"><i class="bi bi-check-circle me-1"></i>Entregado al cliente</button>
+                <button type="submit" name="estado" value="fallido" class="btn btn-outline-danger" data-confirmar="¿Reportar entrega fallida?"><i class="bi bi-x-circle me-1"></i>No se pudo entregar</button>
                 @endif
             </div>
 
@@ -89,7 +89,7 @@
 </div>
 
 @push('scripts')
-<script>
+<script @nonce>
 function capturarUbicacion() {
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(p => {
@@ -99,6 +99,8 @@ function capturarUbicacion() {
     }
     return true;
 }
+// F1-17: enlazado aquí (la CSP estricta bloquea onclick en el HTML).
+document.getElementById('btnEntregado')?.addEventListener('click', capturarUbicacion);
 </script>
 @endpush
 @endsection

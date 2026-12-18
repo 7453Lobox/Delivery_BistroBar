@@ -96,7 +96,7 @@
                             <a href="{{ route('productos.edit', $p) }}" class="btn btn-sm btn-outline-warning" title="Editar"><i class="bi bi-pencil"></i></a>
                             @endcan
                             @can('eliminar productos')
-                            <form method="POST" action="{{ route('productos.destroy', $p) }}" class="d-inline" onsubmit="return confirm('¿Eliminar?')">
+                            <form method="POST" action="{{ route('productos.destroy', $p) }}" class="d-inline" data-confirmar="¿Eliminar?">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="btn btn-sm btn-outline-danger ms-1"><i class="bi bi-trash"></i></button>
                             </form>

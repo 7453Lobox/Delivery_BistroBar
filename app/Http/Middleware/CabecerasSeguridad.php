@@ -4,20 +4,32 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Cabeceras de seguridad para todas las respuestas (F1-17 y F1-18 del plan).
  *
- * La política de contenido (CSP) va en modo "solo reporte" mientras la interfaz
- * cargue Bootstrap desde un CDN y tenga JavaScript dentro de las vistas: el navegador
- * avisa en la consola lo que bloquearía, sin romper nada. Al terminar la fase 5
- * se pasa a modo estricto con CSP_MODO=estricto.
+ * Política de contenido (CSP) en modo estricto (F1-17):
+ * - Scripts: solo archivos propios (public/js, public/vendor) y bloques <script> con el
+ *   nonce de la petición (@nonce en Blade). Sin 'unsafe-inline': un onclick="..." o un
+ *   <script> inyectado no se ejecuta. Los eventos se enlazan con addEventListener
+ *   (comunes en public/js/app.js: data-confirmar, data-autoenviar, data-cargando).
+ * - Estilos: archivos propios y bloques <style> con nonce. Los atributos style="..."
+ *   siguen permitidos (style-src-attr) porque no ejecutan código y hay ~75 en las
+ *   vistas de Bootstrap; desaparecen con Tailwind en la fase 5.
+ * - Únicos externos: Cloudflare Turnstile (script e iframe del login).
+ *
+ * CSP_MODO=reporte vuelve a "solo reporte" (avisa en la consola sin bloquear) por si
+ * una pantalla falla en producción mientras se corrige.
  */
 class CabecerasSeguridad
 {
     public function handle(Request $request, Closure $next): Response
     {
+        // Nonce nuevo en cada petición; las vistas lo imprimen con @nonce.
+        $nonce = Vite::useCspNonce();
+
         $response = $next($request);
 
         $h = $response->headers;
@@ -38,11 +50,13 @@ class CabecerasSeguridad
 
         $csp = implode('; ', [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://challenges.cloudflare.com",
-            "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
-            "font-src 'self' data: https://cdn.jsdelivr.net",
-            "img-src 'self' data: blob: https://ui-avatars.com",
+            "script-src 'self' 'nonce-{$nonce}' https://challenges.cloudflare.com",
+            "style-src 'self' 'nonce-{$nonce}'",
+            "style-src-attr 'unsafe-inline'",
+            "font-src 'self' data:",
+            "img-src 'self' data: blob:",
             "connect-src 'self'",
+            "script-src-attr 'none'",
             // Turnstile (F1-03) se muestra en un iframe de Cloudflare
             'frame-src https://challenges.cloudflare.com',
             "frame-ancestors 'self'",

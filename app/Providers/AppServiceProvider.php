@@ -8,6 +8,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -33,6 +34,9 @@ class AppServiceProvider extends ServiceProvider
 
         // Búsquedas LIKE con comodines escapados (F1-16)
         Busqueda::registrarMacro();
+
+        // CSP (F1-17): <script @nonce> y <style @nonce> imprimen el nonce de la petición.
+        Blade::directive('nonce', fn () => '<?php echo \'nonce="\'.e(\\Illuminate\\Support\\Facades\\Vite::cspNonce()).\'"\'; ?>');
 
         // Bitácora: eventos de seguridad (login, intentos fallidos, doble factor...)
         Event::subscribe(RegistrarEventosSeguridad::class);

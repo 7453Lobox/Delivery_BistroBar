@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\RegistraActividad;
+use App\Support\Avatar;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -67,7 +68,7 @@ class Repartidor extends Model
             return asset('storage/'.$this->foto);
         }
 
-        return "https://ui-avatars.com/api/?name={$this->nombre}+{$this->apellido}&background=198754&color=fff&size=128";
+        return Avatar::url($this->nombre.' '.$this->apellido, Avatar::VERDE);
     }
 
     public function getVehiculoIconoAttribute(): string

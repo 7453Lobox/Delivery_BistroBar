@@ -68,7 +68,7 @@
                         <label class="form-label small fw-semibold">Descripción (opcional)</label>
                         <input type="text" name="descripcion" class="form-control" placeholder="Ej: Antes de actualizar" maxlength="120">
                     </div>
-                    <button type="submit" class="btn btn-primary w-100" onclick="this.disabled=true;this.innerHTML='<span class=\'spinner-border spinner-border-sm me-2\'></span>Generando...';this.form.submit();">
+                    <button type="submit" class="btn btn-primary w-100" data-cargando="Generando...">
                         <i class="bi bi-cloud-download me-1"></i>Crear Backup Ahora
                     </button>
                 </form>
@@ -91,7 +91,7 @@
                             </div>
                             <div class="d-flex gap-1">
                                 <a href="{{ route('backups.descargar', $f['nombre']) }}" class="btn btn-sm btn-outline-primary" title="Descargar"><i class="bi bi-download"></i></a>
-                                <form method="POST" action="{{ route('backups.eliminar', $f['nombre']) }}" class="d-inline" onsubmit="return confirm('¿Eliminar este backup?')">
+                                <form method="POST" action="{{ route('backups.eliminar', $f['nombre']) }}" class="d-inline" data-confirmar="¿Eliminar este backup?">
                                     @csrf @method('DELETE')
                                     <button class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="bi bi-trash"></i></button>
                                 </form>
@@ -194,7 +194,7 @@
                             <input type="text" name="confirmacion" class="form-control" placeholder="RESET" required pattern="RESET">
                         </div>
                         <div class="col-md-3 d-flex align-items-end">
-                            <button type="submit" class="btn btn-danger w-100" onclick="return confirm('¿Confirmas el reset? Esta acción NO se puede deshacer.')">
+                            <button type="submit" class="btn btn-danger w-100" data-confirmar="¿Confirmas el reset? Esta acción NO se puede deshacer.">
                                 <i class="bi bi-trash3 me-1"></i>Ejecutar Reset
                             </button>
                         </div>
@@ -206,7 +206,7 @@
 </div>
 
 @push('scripts')
-<script>
+<script @nonce>
 // Selección visual del nivel de reset
 document.querySelectorAll('.reset-option').forEach(card => {
     card.addEventListener('click', () => {

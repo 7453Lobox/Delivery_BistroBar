@@ -6,10 +6,10 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') - CRM Delivery</title>
     <!-- Bootstrap 5 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
     <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <style>
+    <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
+    <style @nonce>
         :root {
             --sidebar-width: 260px;
             --sidebar-bg: #1a2035;
@@ -338,8 +338,9 @@
 </main>
 
 <!-- Bootstrap 5 JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script>
+<script @nonce src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+<script @nonce src="{{ asset('js/app.js') }}"></script>
+<script @nonce>
     const sidebar      = document.getElementById('sidebar');
     const topbar       = document.getElementById('topbar');
     const mainContent  = document.getElementById('main-content');
@@ -389,7 +390,7 @@
         </div>
     </div>
 </div>
-<script>
+<script @nonce>
 (function () {
     const LIMITE = {{ (int) config('auth.inactividad_minutos') * 60 }};
     const AVISO  = {{ max(1, (int) config('auth.inactividad_aviso_minutos', 2)) * 60 }};

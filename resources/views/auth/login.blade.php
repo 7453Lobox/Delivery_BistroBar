@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Iniciar Sesión - CRM Delivery</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <style>
+    <link href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
+    <style @nonce>
         body {
             background: linear-gradient(135deg, #1a2035 0%, #2a3150 100%);
             min-height: 100vh;
@@ -85,7 +85,7 @@
                 <input type="password" name="password" id="passwordField"
                     class="form-control @error('password') is-invalid @enderror"
                     placeholder="••••••••" required>
-                <button type="button" class="btn btn-outline-secondary" onclick="togglePwd()">
+                <button type="button" class="btn btn-outline-secondary" id="btnVerPwd" aria-label="Mostrar u ocultar la contraseña">
                     <i class="bi bi-eye" id="pwdIcon"></i>
                 </button>
                 @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
@@ -123,8 +123,8 @@
     </div>
 </div>
 
-<script src="{{ asset('js/passkeys.js') }}"></script>
-<script>
+<script @nonce src="{{ asset('js/passkeys.js') }}"></script>
+<script @nonce>
 (function () {
     if (!window.CrmPasskeys || !CrmPasskeys.soportado()) return;
     const btn = document.getElementById('btnPasskey');
@@ -147,7 +147,7 @@
     });
 })();
 
-function togglePwd() {
+document.getElementById('btnVerPwd').addEventListener('click', function () {
     const f = document.getElementById('passwordField');
     const i = document.getElementById('pwdIcon');
     if (f.type === 'password') {
@@ -157,7 +157,7 @@ function togglePwd() {
         f.type = 'password';
         i.className = 'bi bi-eye';
     }
-}
+});
 </script>
 </body>
 </html>

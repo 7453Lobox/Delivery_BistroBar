@@ -277,7 +277,7 @@
                             </div>
                         </div>
                         @if($claveConfirmada)
-                        <form method="POST" action="{{ route('passkey.destroy', $pk) }}" data-confirmar="¿Eliminar la passkey «{{ $pk->name }}»? Ya no podrás entrar con ella." onsubmit="return confirm(this.dataset.confirmar)">
+                        <form method="POST" action="{{ route('passkey.destroy', $pk) }}" data-confirmar="¿Eliminar la passkey «{{ $pk->name }}»? Ya no podrás entrar con ella.">
                             @csrf @method('DELETE')
                             <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="bi bi-trash"></i></button>
                         </form>
@@ -314,8 +314,8 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/passkeys.js') }}"></script>
-<script>
+<script @nonce src="{{ asset('js/passkeys.js') }}"></script>
+<script @nonce>
 (function () {
     const form = document.getElementById('formPasskey');
     if (!window.CrmPasskeys || !CrmPasskeys.soportado()) {

@@ -26,7 +26,7 @@
             <ul class="dropdown-menu">
                 @foreach($siguientes as $est)
                 <li>
-                    <button class="dropdown-item" onclick="cambiarEstado('{{ $est->value }}', '{{ $est->texto() }}', {{ $est->exigeMotivo() ? 'true' : 'false' }})">
+                    <button type="button" class="dropdown-item" data-estado="{{ $est->value }}" data-texto="{{ $est->texto() }}" data-exige-motivo="{{ $est->exigeMotivo() ? '1' : '0' }}">
                         <span class="badge bg-{{ $est->color() }} me-2">●</span>{{ $est->accion() }}
                     </button>
                 </li>
@@ -45,7 +45,7 @@
             </ul>
         </div>
         @if($pedido->cliente && $pedido->cliente->telefono)
-        <button class="btn btn-success" onclick="notificarWhatsapp()" title="Avisar al cliente por WhatsApp">
+        <button type="button" class="btn btn-success" id="btnWhatsapp" title="Avisar al cliente por WhatsApp">
             <i class="bi bi-whatsapp me-1"></i>Notificar
         </button>
         @endif
@@ -180,7 +180,7 @@
                             <form method="POST" action="{{ route('entregas.actualizar-estado', $entrega) }}" class="d-inline">
                                 @csrf
                                 {{-- F4-06: solo los estados válidos; "Devuelto" se marca con el botón del pedido (pide motivo) --}}
-                                <select name="estado" class="form-select form-select-sm d-inline w-auto" onchange="if (this.value) this.form.submit()">
+                                <select name="estado" class="form-select form-select-sm d-inline w-auto" data-autoenviar="con-valor">
                                     <option value="">Cambiar…</option>
                                     @foreach(\App\Services\EntregaService::siguientes($entrega) as $e)
                                     <option value="{{ $e }}">{{ \App\Services\EntregaService::texto($e) }}</option>
@@ -323,7 +323,7 @@
 </div>
 
 @push('scripts')
-<script>
+<script @nonce>
 // F4-07: vuelto (solo informativo; el servidor lo vuelve a calcular)
 (function () {
     const metodo = document.getElementById('pagoMetodo');
@@ -343,6 +343,12 @@
     metodo.addEventListener('change', refrescar);
     refrescar();
 })();
+// F1-17: eventos enlazados aquí (la CSP estricta bloquea onclick en el HTML).
+document.addEventListener('click', function (e) {
+    const btn = e.target.closest('[data-estado]');
+    if (btn) cambiarEstado(btn.dataset.estado, btn.dataset.texto, btn.dataset.exigeMotivo === '1');
+});
+document.getElementById('btnWhatsapp')?.addEventListener('click', notificarWhatsapp);
 function cambiarEstado(estado, texto, exigeMotivo) {
     let motivo = null;
     if (exigeMotivo) {

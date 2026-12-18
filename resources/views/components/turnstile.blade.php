@@ -6,6 +6,6 @@
         @error('turnstile')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
     </div>
     @once
-        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+        <script @nonce src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     @endonce
 @endif

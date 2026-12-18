@@ -85,7 +85,7 @@
                             </td>
                             <td class="text-end">
                                 <form method="POST" action="{{ route('integraciones.destroy', $llave->id) }}"
-                                      data-confirmar="¿Revocar esta llave? La integración dejará de funcionar de inmediato." onsubmit="return confirm(this.dataset.confirmar)">
+                                      data-confirmar="¿Revocar esta llave? La integración dejará de funcionar de inmediato.">
                                     @csrf @method('DELETE')
                                     <button class="btn btn-sm btn-outline-danger" title="Revocar"><i class="bi bi-x-circle"></i></button>
                                 </form>
@@ -103,7 +103,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script @nonce>
 document.getElementById('btnCopiarLlave')?.addEventListener('click', async (e) => {
     const campo = document.getElementById('llaveNueva');
     try { await navigator.clipboard.writeText(campo.value); } catch (err) { campo.select(); document.execCommand('copy'); }
