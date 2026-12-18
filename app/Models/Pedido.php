@@ -6,6 +6,8 @@ use App\Enums\EstadoPedido;
 use App\Models\Concerns\PerteneceAEmpresa;
 use App\Models\Concerns\RegistraActividad;
 use App\Models\Concerns\TieneUlid;
+use App\Support\EmpresaActual;
+use App\Support\Secuencia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -45,12 +47,29 @@ class Pedido extends Model
         'fecha_entrega' => 'datetime',
     ];
 
-    public static function generarNumero(): string
+    /**
+     * F2-05: número del pedido con la secuencia de la empresa: PED-AAAAMMDD-0001.
+     * La fecha es la del día en la zona horaria de la empresa. Llamarlo dentro
+     * de la transacción que crea el pedido (la secuencia queda bloqueada hasta el final).
+     */
+    public static function generarNumero(?int $empresaId = null): string
     {
-        $ultimo = static::withTrashed()->latest('id')->first();
-        $numero = $ultimo ? ($ultimo->id + 1) : 1;
+        $empresaId ??= EmpresaActual::id();
+        $zona = ($empresaId ? Empresa::find($empresaId)?->zona_horaria : null) ?? config('app.zona_horaria_visual');
 
-        return 'PED-'.date('Ymd').'-'.str_pad((string) $numero, 4, '0', STR_PAD_LEFT);
+        return 'PED-'.now($zona)->format('Ymd').'-'
+            .str_pad((string) Secuencia::siguiente('pedidos', $empresaId), 4, '0', STR_PAD_LEFT);
+    }
+
+    protected static function booted(): void
+    {
+        // Un pedido creado sin número (API, importaciones) también recibe el de la
+        // secuencia de su empresa (PerteneceAEmpresa ya llenó empresa_id antes).
+        static::creating(function (Pedido $pedido) {
+            if (empty($pedido->numero)) {
+                $pedido->numero = static::generarNumero($pedido->empresa_id);
+            }
+        });
     }
 
     /** @return BelongsTo<Cliente, $this> */

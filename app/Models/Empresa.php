@@ -6,6 +6,7 @@ use App\Enums\EstadoEmpresa;
 use App\Models\Concerns\RegistraActividad;
 use App\Models\Concerns\TieneUlid;
 use App\Support\Paises;
+use App\Support\Secuencia;
 use Database\Factories\EmpresaFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -62,6 +63,9 @@ class Empresa extends Model
 
     protected static function booted(): void
     {
+        // F2-05: la secuencia de pedidos nace con la empresa (evita la carrera del primer pedido).
+        static::created(fn (Empresa $empresa) => Secuencia::crear('pedidos', $empresa->id));
+
         static::saving(function (Empresa $empresa) {
             $empresa->subdominio = strtolower(trim($empresa->subdominio));
             $empresa->pais = strtoupper($empresa->pais);

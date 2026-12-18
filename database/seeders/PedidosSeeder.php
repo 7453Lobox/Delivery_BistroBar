@@ -11,8 +11,10 @@ use App\Models\Producto;
 use App\Models\Repartidor;
 use App\Models\User;
 use App\Models\Zona;
+use App\Support\EmpresaActual;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class PedidosSeeder extends Seeder
 {
@@ -147,6 +149,10 @@ class PedidosSeeder extends Seeder
                 }
             }
         }
+
+        // F2-05: los pedidos nuevos siguen la numeración después de los de demostración.
+        $secuencia = DB::table('secuencias')->where('empresa_id', EmpresaActual::id())->where('clave', 'pedidos');
+        $secuencia->update(['ultimo' => max((int) (clone $secuencia)->value('ultimo'), $contador - 1)]);
 
         $this->command->info('Pedidos generados con 30 días de historial. Total: '.Pedido::count());
     }
