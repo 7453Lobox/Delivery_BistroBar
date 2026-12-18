@@ -169,7 +169,7 @@
                     <tbody>
                     @foreach($pedido->entregas as $entrega)
                     <tr>
-                        <td class="ps-3"><span class="badge bg-{{ $entrega->estado_badge }}">{{ $entrega->estado }}</span></td>
+                        <td class="ps-3"><span class="badge bg-{{ $entrega->estado_badge }}">{{ \App\Services\EntregaService::texto($entrega->estado) }}</span></td>
                         <td>{{ $entrega->repartidor?->nombre }}</td>
                         <td class="small text-muted">{{ $entrega->fecha_asignacion->format('H:i') }}</td>
                         <td class="small text-muted">{{ $entrega->fecha_entrega_real?->format('H:i') ?? '—' }}</td>
@@ -179,9 +179,11 @@
                             @can('actualizar entregas')
                             <form method="POST" action="{{ route('entregas.actualizar-estado', $entrega) }}" class="d-inline">
                                 @csrf
-                                <select name="estado" class="form-select form-select-sm d-inline w-auto" onchange="this.form.submit()">
-                                    @foreach(['recogido','en_camino','entregado','fallido','devuelto'] as $e)
-                                    <option value="{{ $e }}" {{ $entrega->estado === $e ? 'selected' : '' }}>{{ ucfirst($e) }}</option>
+                                {{-- F4-06: solo los estados válidos; "Devuelto" se marca con el botón del pedido (pide motivo) --}}
+                                <select name="estado" class="form-select form-select-sm d-inline w-auto" onchange="if (this.value) this.form.submit()">
+                                    <option value="">Cambiar…</option>
+                                    @foreach(\App\Services\EntregaService::siguientes($entrega) as $e)
+                                    <option value="{{ $e }}">{{ \App\Services\EntregaService::texto($e) }}</option>
                                     @endforeach
                                 </select>
                             </form>

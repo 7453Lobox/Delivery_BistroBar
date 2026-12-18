@@ -23,9 +23,6 @@ class PedidoEstadoService
     public const ORIGEN_API        = 'api';
     public const ORIGEN_SISTEMA    = 'sistema';
 
-    /** Estados de entrega que todavía no han terminado. */
-    private const ENTREGAS_ABIERTAS = ['asignado', 'recogido', 'en_camino'];
-
     /**
      * Cambia el estado del pedido o lanza TransicionInvalida con un mensaje legible.
      */
@@ -94,7 +91,7 @@ class PedidoEstadoService
         $destino = match ($estadoEntrega) {
             'recogido', 'en_camino' => EstadoPedido::EnCamino,
             'entregado'             => EstadoPedido::Entregado,
-            default                 => null, // asignado, fallido, devuelto: el pedido no cambia aquí (F4-06)
+            default                 => null, // asignado, fallido: el pedido no cambia; devuelto lo maneja EntregaService
         };
 
         $actual = $pedido->fresh()->estado;
@@ -175,15 +172,22 @@ class PedidoEstadoService
             app(CuponService::class)->liberar($pedido);
         }
 
-        if ($nuevo === EstadoPedido::Entregado) {
-            $pedido->entregas()->whereIn('estado', self::ENTREGAS_ABIERTAS)
-                ->update(['estado' => 'entregado', 'fecha_entrega_real' => now()]);
-        }
+        // Entregas abiertas (F4-06): se cierran con las mismas reglas que usa el
+        // repartidor (hora, tiempo, contador de entregas) y su repartidor queda
+        // libre si no tiene otras entregas abiertas.
+        $entregas = app(EntregaService::class);
+        match ($nuevo) {
+            EstadoPedido::Entregado => $entregas->cerrarAbiertas($pedido, 'entregado'),
+            EstadoPedido::Cancelado => $entregas->cerrarAbiertas($pedido, 'fallido', 'Pedido cancelado'),
+            EstadoPedido::Devuelto  => $entregas->cerrarAbiertas($pedido, 'devuelto', 'Pedido devuelto'),
+            default                 => null,
+        };
 
-        // El repartidor queda libre cuando el pedido termina.
+        // Si el pedido termina sin entregas abiertas (p. ej. cancelado), el
+        // repartidor asignado queda libre cuando no tiene otro pedido en curso.
         if (in_array($nuevo, [EstadoPedido::Entregado, EstadoPedido::Devuelto, EstadoPedido::Cancelado], true)
-            && $pedido->repartidor && $actual !== EstadoPedido::Entregado) {
-            $pedido->repartidor->update(['estado' => 'disponible']);
+            && $pedido->repartidor) {
+            $entregas->liberarSiNoTieneOtras($pedido->repartidor->fresh());
         }
     }
 

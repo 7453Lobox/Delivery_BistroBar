@@ -78,16 +78,17 @@
                         </td>
                         <td class="small text-muted">{{ $entrega->fecha_asignacion->format('H:i') }}</td>
                         <td class="small text-muted">{{ $entrega->fecha_entrega_estimada?->format('H:i') ?? '—' }}</td>
-                        <td><span class="badge bg-{{ $entrega->estado_badge }}">{{ ucfirst($entrega->estado) }}</span></td>
+                        <td><span class="badge bg-{{ $entrega->estado_badge }}">{{ \App\Services\EntregaService::texto($entrega->estado) }}</span></td>
                         <td class="pe-3">
                             @if(!in_array($entrega->estado, ['entregado','fallido','devuelto']))
                             @can('actualizar entregas')
                             <form method="POST" action="{{ route('entregas.actualizar-estado', $entrega) }}">
                                 @csrf
                                 <div class="d-flex gap-1">
-                                    <select name="estado" class="form-select form-select-sm" style="width:120px">
-                                        @foreach(['recogido','en_camino','entregado','fallido'] as $e)
-                                        <option value="{{ $e }}" {{ $entrega->estado === $e ? 'selected' : '' }}>{{ ucfirst($e) }}</option>
+                                    <select name="estado" class="form-select form-select-sm" style="width:130px" required>
+                                        <option value="">Cambiar…</option>
+                                        @foreach(\App\Services\EntregaService::siguientes($entrega) as $e)
+                                        <option value="{{ $e }}">{{ \App\Services\EntregaService::texto($e) }}</option>
                                         @endforeach
                                     </select>
                                     <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-check"></i></button>

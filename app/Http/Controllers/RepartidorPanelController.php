@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Entrega;
 use App\Models\Repartidor;
 use App\Services\PedidoEstadoService;
+use App\Services\EntregaService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class RepartidorPanelController extends Controller
 {
@@ -46,39 +46,21 @@ class RepartidorPanelController extends Controller
         return view('repartidor_panel.detalle', compact('entrega', 'rep'));
     }
 
-    public function actualizarEstado(Request $request, Entrega $entrega, PedidoEstadoService $estados)
+    public function actualizarEstado(Request $request, Entrega $entrega, EntregaService $entregas)
     {
         $rep = $this->repartidorActual();
         abort_unless($entrega->repartidor_id === $rep->id, 403);
 
         $request->validate([
-            'estado' => 'required|in:recogido,en_camino,entregado,fallido',
-            'lat'    => 'nullable|numeric',
-            'lng'    => 'nullable|numeric',
+            'estado'        => 'required|in:' . implode(',', EntregaService::PARA_REPARTIDOR),
+            'lat'           => 'nullable|numeric|between:-90,90',
+            'lng'           => 'nullable|numeric|between:-180,180',
             'observaciones' => 'nullable|string|max:300',
         ]);
 
-        $datos = ['estado' => $request->estado];
-        if ($request->observaciones) $datos['observaciones'] = $request->observaciones;
-        if ($request->estado === 'recogido' && !$entrega->fecha_recogida) $datos['fecha_recogida'] = now();
-        if ($request->estado === 'entregado') {
-            $datos['fecha_entrega_real'] = now();
-            if ($request->lat && $request->lng) {
-                $datos['lat_entrega'] = $request->lat;
-                $datos['lng_entrega'] = $request->lng;
-            }
-        }
-        // Entrega y pedido cambian juntos; el pedido pasa por la máquina de estados (F4-01).
-        DB::transaction(function () use ($request, $entrega, $datos, $rep, $estados) {
-            $entrega->update($datos);
-
-            if ($entrega->pedido) {
-                $estados->sincronizarDesdeEntrega($entrega->pedido, $request->estado, null, PedidoEstadoService::ORIGEN_REPARTIDOR);
-            }
-            if ($request->estado === 'entregado') {
-                $rep->update(['estado' => 'disponible']);
-            }
-        });
+        // F4-06: mismas reglas que el panel de entregas y la API.
+        $entregas->actualizarEstado($entrega, $request->estado, $request->only('observaciones', 'lat', 'lng'),
+            $request->user(), PedidoEstadoService::ORIGEN_REPARTIDOR);
 
         return back()->with('success', 'Estado actualizado.');
     }

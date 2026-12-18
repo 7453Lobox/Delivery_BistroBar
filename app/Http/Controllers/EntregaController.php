@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Services\EntregaService;
 use App\Services\PedidoEstadoService;
-use Illuminate\Support\Facades\DB;
 use App\Models\Entrega;
 use App\Models\Pedido;
 use App\Models\Repartidor;
@@ -64,44 +63,19 @@ class EntregaController extends Controller
         return back()->with('success', "Pedido asignado a {$repartidor->nombre_completo}.");
     }
 
-    public function actualizarEstado(Request $request, Entrega $entrega, PedidoEstadoService $estados)
+    public function actualizarEstado(Request $request, Entrega $entrega, EntregaService $entregas)
     {
         Gate::authorize('update', $entrega);
 
         $request->validate([
-            'estado'       => 'required|in:asignado,recogido,en_camino,entregado,fallido,devuelto',
-            'observaciones'=> 'nullable|string',
+            'estado'        => 'required|in:recogido,en_camino,entregado,fallido,devuelto',
+            'observaciones' => 'nullable|string|max:500',
         ]);
 
-        $datos = ['estado' => $request->estado, 'observaciones' => $request->observaciones];
+        // F4-06: mismas reglas que el panel del repartidor y la API.
+        $entregas->actualizarEstado($entrega, $request->estado, $request->only('observaciones'),
+            $request->user(), PedidoEstadoService::ORIGEN_WEB);
 
-        if ($request->estado === 'recogido') {
-            $datos['fecha_recogida'] = now();
-        } elseif ($request->estado === 'entregado') {
-            $datos['fecha_entrega_real'] = now();
-            $minutos = $entrega->fecha_asignacion
-                ? $entrega->fecha_asignacion->diffInMinutes(now())
-                : null;
-            $datos['tiempo_minutos'] = $minutos;
-        }
-
-        DB::transaction(function () use ($request, $entrega, $datos, $estados) {
-            $entrega->update($datos);
-
-            // El pedido cambia por la máquina de estados (F4-01); si la transición
-            // no es válida se deshace también el cambio de la entrega.
-            if ($entrega->pedido) {
-                $estados->sincronizarDesdeEntrega($entrega->pedido, $request->estado, null, PedidoEstadoService::ORIGEN_WEB);
-            }
-
-            if ($request->estado === 'entregado') {
-                $entrega->repartidor->update(['estado' => 'disponible']);
-                $entrega->repartidor->increment('total_entregas');
-            } elseif (in_array($request->estado, ['fallido', 'devuelto'])) {
-                $entrega->repartidor->update(['estado' => 'disponible']);
-            }
-        });
-
-        return back()->with('success', 'Estado de entrega actualizado.');
+        return back()->with('success', 'Entrega marcada como "' . EntregaService::texto($request->estado) . '".');
     }
 }
