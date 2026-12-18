@@ -190,7 +190,7 @@ class AsignacionRepartidorTest extends TestCase
         $entrega = app(EntregaService::class)->asignar($pedido, $rep, usuario: $this->operador);
 
         $this->conTokenRepartidor($userRep)
-            ->postJson("/api/repartidor/entregas/{$entrega->id}/estado", ['estado' => 'recogido'])
+            ->postJson("/api/repartidor/entregas/{$entrega->ulid}/estado", ['estado' => 'recogido'])
             ->assertOk();
 
         $this->assertSame('en_camino', $pedido->fresh()->estado);
@@ -205,7 +205,7 @@ class AsignacionRepartidorTest extends TestCase
         $entrega = app(EntregaService::class)->asignar($pedido, $rep, usuario: $this->operador);
 
         $this->conTokenRepartidor($userRep)
-            ->postJson("/api/repartidor/entregas/{$entrega->id}/estado", ['estado' => 'entregado'])
+            ->postJson("/api/repartidor/entregas/{$entrega->ulid}/estado", ['estado' => 'entregado'])
             ->assertOk();
 
         $this->assertSame('entregado', $pedido->fresh()->estado);

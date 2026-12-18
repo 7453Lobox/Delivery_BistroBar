@@ -122,7 +122,7 @@
 function editarCategoria(cat) {
     document.getElementById('formHeader').innerHTML = '<i class="bi bi-pencil me-2 text-warning"></i>Editar Categoría';
     document.getElementById('formMethod').value = 'PUT';
-    document.getElementById('catForm').action = '/categorias/' + cat.id;
+    document.getElementById('catForm').action = '/categorias/' + cat.ulid;
     document.getElementById('catId').value = cat.id;
     document.getElementById('catNombre').value = cat.nombre;
     document.getElementById('catDesc').value = cat.descripcion || '';

@@ -74,13 +74,13 @@ class AuthApiController extends Controller
             'expira' => $vence->toIso8601String(),
             'abilities' => $abilities,
             'user' => [
-                'id' => $user->id,
+                'id' => $user->ulid,
                 'name' => $user->name,
                 'email' => $user->email,
                 'roles' => $user->getRoleNames(),
             ],
             'repartidor' => $repartidor ? [
-                'id' => $repartidor->id,
+                'id' => $repartidor->ulid,
                 'nombre' => $repartidor->nombre,
                 'estado' => $repartidor->estado,
                 'telefono' => $repartidor->telefono,
@@ -98,7 +98,7 @@ class AuthApiController extends Controller
 
         return response()->json([
             'user' => [
-                'id' => $user->id,
+                'id' => $user->ulid,
                 'name' => $user->name,
                 'email' => $user->email,
                 'roles' => $user->getRoleNames(),

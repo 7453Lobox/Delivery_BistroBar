@@ -307,7 +307,7 @@ class PedidoEstadoTest extends TestCase
         ]);
 
         $this->conTokenRepartidor($userRep)
-            ->postJson("/api/repartidor/entregas/{$entrega->id}/estado", ['estado' => 'entregado'])
+            ->postJson("/api/repartidor/entregas/{$entrega->ulid}/estado", ['estado' => 'entregado'])
             ->assertStatus(422);
 
         $this->assertSame('cancelado', $pedido->fresh()->estado);
@@ -325,7 +325,7 @@ class PedidoEstadoTest extends TestCase
         ]);
 
         $this->conTokenRepartidor($userRep)
-            ->postJson("/api/repartidor/entregas/{$entrega->id}/estado", ['estado' => 'entregado'])
+            ->postJson("/api/repartidor/entregas/{$entrega->ulid}/estado", ['estado' => 'entregado'])
             ->assertOk();
 
         $this->assertSame('entregado', $pedido->fresh()->estado);

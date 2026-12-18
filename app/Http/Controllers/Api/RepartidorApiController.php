@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Entregas\EstadoEntregaRepartidorRequest;
 use App\Http\Requests\Entregas\UbicacionRequest;
+use App\Http\Resources\EntregaResource;
 use App\Models\Entrega;
 use App\Models\Repartidor;
 use App\Services\EntregaService;
 use App\Services\PedidoEstadoService;
+use App\Support\Paginacion;
 use Illuminate\Http\Request;
 
 class RepartidorApiController extends Controller
@@ -24,35 +26,20 @@ class RepartidorApiController extends Controller
     public function entregas(Request $request)
     {
         $rep = $this->rep($request);
-        $items = Entrega::with('pedido.cliente', 'pedido.items')
-            ->where('repartidor_id', $rep->id)
-            ->whereIn('estado', $request->input('estado_in', ['asignado', 'recogido', 'en_camino']))
-            ->latest('fecha_asignacion')
-            ->get()
-            ->map(fn ($e) => [
-                'id' => $e->id,
-                'estado' => $e->estado,
-                'asignada' => $e->fecha_asignacion?->toIso8601String(),
-                'pedido' => [
-                    'numero' => $e->pedido->numero,
-                    'total' => $e->pedido->total,
-                    'tipo_pago' => $e->pedido->tipo_pago,
-                    'direccion' => $e->pedido->direccion_entrega,
-                    'referencia' => $e->pedido->referencia_entrega,
-                    'cliente' => [
-                        'nombre' => $e->pedido->cliente->nombre,
-                        'telefono' => $e->pedido->cliente->telefono,
-                    ],
-                    'items' => $e->pedido->items->map(fn ($i) => [
-                        'cantidad' => $i->cantidad,
-                        'producto' => $i->nombre_producto,
-                        'subtotal' => $i->subtotal,
-                        'notas' => $i->notas,
-                    ]),
-                ],
-            ]);
 
-        return response()->json(['data' => $items]);
+        // ?estado_in[]=... solo admite estados conocidos; por defecto, las abiertas.
+        $pedidos = array_filter((array) $request->input('estado_in', []), 'is_string');
+        $estados = array_values(array_intersect($pedidos, array_keys(EntregaService::TEXTOS)))
+            ?: EntregaService::ABIERTAS;
+
+        $entregas = Entrega::with('pedido.cliente', 'pedido.items')
+            ->where('repartidor_id', $rep->id)
+            ->whereIn('estado', $estados)
+            ->latest('fecha_asignacion')
+            ->paginate(Paginacion::porPagina($request))
+            ->withQueryString();
+
+        return EntregaResource::collection($entregas);
     }
 
     public function actualizarEntrega(EstadoEntregaRepartidorRequest $request, Entrega $entrega, EntregaService $entregas)

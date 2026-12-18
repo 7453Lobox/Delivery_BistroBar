@@ -110,7 +110,7 @@ document.addEventListener('click', function (e) {
 document.getElementById('zBtnCancelar').addEventListener('click', cancelarZona);
 function editarZona(z) {
     const f = document.getElementById('zonaForm');
-    f.action = '/zonas/' + z.id;
+    f.action = '/zonas/' + z.ulid;
     document.getElementById('zMethod').value = 'PUT';
     document.getElementById('zNombre').value   = z.nombre;
     document.getElementById('zDistrito').value = z.distrito || '';

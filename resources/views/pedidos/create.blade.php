@@ -42,7 +42,7 @@
                                     data-dir="{{ $c->direccion }}"
                                     data-dist="{{ $c->distrito }}"
                                     data-tel="{{ $c->telefono }}"
-                                    {{ request('cliente_id')==$c->id || old('cliente_id')==$c->id?'selected':'' }}>
+                                    {{ request('cliente')===$c->ulid || old('cliente_id')==$c->id?'selected':'' }}>
                                     {{ $c->nombre_completo }} — {{ $c->telefono }}
                                 </option>
                                 @endforeach

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\RegistraActividad;
+use App\Models\Concerns\TieneUlid;
 use App\Support\Avatar;
 use App\Support\Permisos;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -20,6 +21,7 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable implements PasskeyUser
 {
     use RegistraActividad;
+    use TieneUlid;
 
     protected static string $bitacoraModulo = 'usuarios';
 

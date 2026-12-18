@@ -18,6 +18,13 @@ use Illuminate\Support\Facades\Route;
 |   usuario (can:...). Las abilities de cada token: App\Support\AbilitiesApi.
 | - Los tokens de la app vencen (API_TOKEN_DIAS); las llaves de integración
 |   se crean en /integraciones con su propio vencimiento.
+|
+| Formato (F1-18):
+| - Todo "id" es un ULID (26 caracteres), también en las URLs:
+|   /api/pedidos/{id}, /api/repartidor/entregas/{id}/estado. El id numérico
+|   interno nunca se publica.
+| - Los listados vienen paginados ({data, links, meta}); ?page=N y
+|   ?por_pagina=N con un máximo de 100 (App\Support\Paginacion).
 */
 
 Route::post('/login', [AuthApiController::class, 'login'])->middleware('throttle:login');

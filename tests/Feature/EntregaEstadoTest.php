@@ -283,13 +283,13 @@ class EntregaEstadoTest extends TestCase
         $entrega = $this->entrega();
         Sanctum::actingAs($this->usuarioRepartidor, ['entregas:leer', 'entregas:actualizar', 'ubicacion:enviar']);
 
-        $this->postJson("/api/repartidor/entregas/{$entrega->id}/estado", ['estado' => 'recogido'])
+        $this->postJson("/api/repartidor/entregas/{$entrega->ulid}/estado", ['estado' => 'recogido'])
             ->assertOk()->assertJson(['ok' => true, 'estado' => 'recogido']);
 
-        $this->postJson("/api/repartidor/entregas/{$entrega->id}/estado", ['estado' => 'asignado'])
+        $this->postJson("/api/repartidor/entregas/{$entrega->ulid}/estado", ['estado' => 'asignado'])
             ->assertStatus(422);
 
-        $this->postJson("/api/repartidor/entregas/{$entrega->id}/estado", ['estado' => 'entregado'])
+        $this->postJson("/api/repartidor/entregas/{$entrega->ulid}/estado", ['estado' => 'entregado'])
             ->assertOk();
         $this->assertSame('api', $entrega->pedido->historialEstados->last()->origen);
     }

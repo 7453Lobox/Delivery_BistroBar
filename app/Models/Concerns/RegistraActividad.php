@@ -21,7 +21,7 @@ trait RegistraActividad
     public function getActivitylogOptions(): LogOptions
     {
         $ignorar = array_merge(
-            ['created_at', 'updated_at', 'deleted_at', 'password', 'remember_token',
+            ['created_at', 'updated_at', 'deleted_at', 'ulid', 'password', 'remember_token',
                 'two_factor_secret', 'two_factor_recovery_codes'],
             static::opcionBitacora('bitacoraIgnorar', [])
         );

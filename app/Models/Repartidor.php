@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\RegistraActividad;
+use App\Models\Concerns\TieneUlid;
 use App\Support\Avatar;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Repartidor extends Model
 {
     use RegistraActividad;
+    use TieneUlid;
 
     protected static string $bitacoraModulo = 'repartidores';
 

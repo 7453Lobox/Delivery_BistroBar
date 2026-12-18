@@ -148,7 +148,7 @@ document.addEventListener('click', function (e) {
 });
 function editarCupon(c) {
     const f = document.getElementById('cForm');
-    f.action = '/cupones/' + c.id;
+    f.action = '/cupones/' + c.ulid;
     document.getElementById('cMethod').value = 'PUT';
     document.getElementById('cTitulo').textContent = 'Editar cupón';
     document.getElementById('cCodigo').value = c.codigo;

@@ -3,42 +3,42 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\CategoriaResource;
+use App\Http\Resources\PedidoResource;
+use App\Http\Resources\ProductoResource;
 use App\Models\Categoria;
 use App\Models\Pedido;
 use App\Models\Producto;
+use App\Support\Paginacion;
 use Illuminate\Http\Request;
 
+/**
+ * Catálogo y pedidos para la app (F1-18): ids públicos ULID, respuestas explícitas
+ * (API Resources) y listados paginados con ?por_pagina= (máximo Paginacion::MAXIMO).
+ */
 class CatalogoApiController extends Controller
 {
     public function productos(Request $request)
     {
+        $categoria = $request->query('categoria');
+
         $productos = Producto::with('categoria')
             ->where('activo', true)
             ->where('disponible', true)
-            ->when($request->categoria_id, fn ($q, $id) => $q->where('categoria_id', $id))
+            ->when(is_string($categoria) && $categoria !== '',
+                fn ($q) => $q->whereHas('categoria', fn ($c) => $c->where('ulid', $categoria)))
             ->whereBuscar(['nombre'], $request->input('buscar'))
             ->orderBy('nombre')
-            ->get()
-            ->map(fn ($p) => [
-                'id' => $p->id,
-                'codigo' => $p->codigo,
-                'nombre' => $p->nombre,
-                'precio' => $p->precio,
-                'precio_delivery' => $p->precio_delivery ?? $p->precio,
-                'unidad' => $p->unidad,
-                'imagen' => $p->imagen ? asset('storage/'.$p->imagen) : null,
-                'stock' => $p->stock,
-                'categoria' => $p->categoria?->nombre,
-            ]);
+            ->paginate(Paginacion::porPagina($request, 50))
+            ->withQueryString();
 
-        return response()->json(['data' => $productos]);
+        return ProductoResource::collection($productos);
     }
 
     public function categorias()
     {
-        return response()->json([
-            'data' => Categoria::activas()->orderBy('orden')->get(['id', 'nombre', 'icono', 'color']),
-        ]);
+        // Lista corta y acotada por naturaleza (las categorías del negocio).
+        return CategoriaResource::collection(Categoria::activas()->orderBy('orden')->limit(Paginacion::MAXIMO)->get());
     }
 
     public function pedidos(Request $request)
@@ -47,9 +47,10 @@ class CatalogoApiController extends Controller
             ->when(! $request->user()->hasAnyRole(['admin', 'super-admin']),
                 fn ($q) => $q->where('user_id', $request->user()->id))
             ->latest()
-            ->paginate(20);
+            ->paginate(Paginacion::porPagina($request))
+            ->withQueryString();
 
-        return response()->json($pedidos);
+        return PedidoResource::collection($pedidos);
     }
 
     public function pedido(Pedido $pedido, Request $request)
@@ -59,6 +60,6 @@ class CatalogoApiController extends Controller
         }
         $pedido->load(['cliente', 'items', 'repartidor', 'pagos']);
 
-        return response()->json($pedido);
+        return new PedidoResource($pedido);
     }
 }

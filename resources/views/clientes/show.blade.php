@@ -16,7 +16,7 @@
         <a href="{{ route('clientes.edit', $cliente) }}" class="btn btn-warning"><i class="bi bi-pencil me-1"></i>Editar</a>
         @endcan
         @can('crear pedidos')
-        <a href="{{ route('pedidos.create', ['cliente_id' => $cliente->id]) }}" class="btn btn-primary ms-2">
+        <a href="{{ route('pedidos.create', ['cliente' => $cliente->ulid]) }}" class="btn btn-primary ms-2">
             <i class="bi bi-plus-lg me-1"></i>Nuevo Pedido
         </a>
         @endcan

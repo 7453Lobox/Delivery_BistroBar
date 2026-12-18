@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\EstadoPedido;
 use App\Exceptions\CuponInvalido;
 use App\Models\Concerns\RegistraActividad;
+use App\Models\Concerns\TieneUlid;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Cupon extends Model
 {
     use RegistraActividad;
+    use TieneUlid;
 
     protected static string $bitacoraModulo = 'cupones';
 
