@@ -22,6 +22,7 @@ class Bitacora
         'usuarios' => 'Usuarios',
         'cupones' => 'Cupones',
         'zonas' => 'Zonas',
+        'empresas' => 'Empresas',
         'configuracion' => 'Configuración',
         'general' => 'General',
     ];
