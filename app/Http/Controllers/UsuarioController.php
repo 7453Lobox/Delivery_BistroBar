@@ -34,7 +34,7 @@ class UsuarioController extends Controller implements HasMiddleware
             $query->whereBuscar(['name', 'email'], $request->input('buscar'));
         }
         if ($request->filled('rol')) {
-            $query->role($request->rol);
+            $query->conRol((string) $request->input('rol'));
         }
 
         $usuarios = $query->latest()->paginate(20)->withQueryString();
@@ -110,6 +110,14 @@ class UsuarioController extends Controller implements HasMiddleware
         if (! $esUnoMismo) {
             $this->protegerRol($data['rol']);
             $rolAnterior = $usuario->getRoleNames()->first();
+
+            // F2-04: el super-admin es de la plataforma (equipo 0); los demás, de una empresa.
+            // Si cambia de lado, se quitan los roles del equipo viejo antes de moverlo.
+            $empresaNueva = $data['rol'] === 'super-admin' ? null : ($usuario->empresa_id ?? EmpresaActual::id());
+            if ($empresaNueva !== $usuario->empresa_id) {
+                $usuario->syncRoles([]);
+                $usuario->forceFill(['empresa_id' => $empresaNueva])->save();
+            }
             $usuario->syncRoles([$data['rol']]);
 
             if ($rolAnterior !== $data['rol']) {

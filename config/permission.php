@@ -148,7 +148,9 @@ return [
      * (view the latest version of this package's migration file)
      */
 
-    'teams' => false,
+    // F2-04: roles por empresa. El equipo de un usuario es su empresa (empresa_id) o 0 si es
+    // super-admin de la plataforma. Ver User::roles() y la migración roles_por_empresa.
+    'teams' => true,
 
     /*
      * The class to use to resolve the permissions team id

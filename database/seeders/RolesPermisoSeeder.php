@@ -46,6 +46,7 @@ class RolesPermisoSeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         );
+        $this->deLaEmpresaInicial($adminUser2);
         $adminUser2->assignRole('admin');
 
         $operadorUser = User::firstOrCreate(
@@ -58,6 +59,7 @@ class RolesPermisoSeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         );
+        $this->deLaEmpresaInicial($operadorUser);
         $operadorUser->assignRole('operador');
 
         $repartidorUser = User::firstOrCreate(
@@ -70,20 +72,21 @@ class RolesPermisoSeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         );
+        $this->deLaEmpresaInicial($repartidorUser);
         $repartidorUser->assignRole('repartidor');
-
-        // F2-03: las cuentas de prueba (menos el super-admin) son de la empresa inicial.
-        $empresa = Empresa::query()->orderBy('id')->value('id');
-        foreach ([$adminUser2, $operadorUser, $repartidorUser] as $usuario) {
-            if ($usuario->empresa_id === null) {
-                $usuario->forceFill(['empresa_id' => $empresa])->save();
-            }
-        }
 
         $this->command->info('Usuarios y roles creados:');
         $this->command->info('  - admin@crm.com / password (super-admin)');
         $this->command->info('  - gerente@crm.com / password (admin)');
         $this->command->info('  - operador@crm.com / password (operador)');
         $this->command->info('  - repartidor@crm.com / password (repartidor)');
+    }
+
+    /** F2-03/F2-04: la cuenta de prueba es de la empresa inicial (antes de darle el rol). */
+    private function deLaEmpresaInicial(User $usuario): void
+    {
+        if ($usuario->empresa_id === null) {
+            $usuario->forceFill(['empresa_id' => Empresa::query()->orderBy('id')->value('id')])->save();
+        }
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Empresa;
 use App\Models\User;
 use Database\Seeders\RolesPermisoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -33,19 +34,19 @@ function sembrarRoles(): void
 /**
  * Usuario activo con un rol. Admin y super-admin salen con el doble factor
  * ya confirmado (el sistema se lo exige), salvo que se pida lo contrario.
+ * Sin empresa indicada, es de la empresa inicial (el super-admin, de ninguna).
  */
-function usuarioConRol(string $rol, bool $con2fa = true): User
+function usuarioConRol(string $rol, bool $con2fa = true, ?Empresa $empresa = null): User
 {
-    $user = User::factory()->create(['activo' => true]);
+    $user = User::factory()->create(['activo' => true] + ($empresa ? ['empresa_id' => $empresa->id] : []));
     if ($con2fa) {
         $user->forceFill(['two_factor_confirmed_at' => now()])->save();
     }
-    $user->assignRole($rol);
-
-    // F2-03: el super-admin es de la plataforma, no de una empresa.
+    // F2-03/F2-04: el super-admin es de la plataforma (sin empresa, equipo 0).
     if ($rol === 'super-admin') {
         $user->forceFill(['empresa_id' => null])->save();
     }
+    $user->assignRole($rol);
 
     return $user;
 }

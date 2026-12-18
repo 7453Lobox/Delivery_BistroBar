@@ -7,18 +7,24 @@ use App\Models\Concerns\TieneUlid;
 use App\Support\Avatar;
 use App\Support\EmpresaActual;
 use App\Support\Permisos;
+use Closure;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -32,7 +38,11 @@ class User extends Authenticatable implements PasskeyUser
     protected static string $bitacoraModulo = 'usuarios';
 
     // PasskeyAuthenticatable: entrar con passkey (F1-07)
-    use HasApiTokens, HasFactory, HasRoles, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use HasApiTokens, HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use HasRoles {
+        assignRole as protected asignarRolSpatie;
+        givePermissionTo as protected darPermisoSpatie;
+    }
 
     protected $fillable = [
         'name',
@@ -56,6 +66,124 @@ class User extends Authenticatable implements PasskeyUser
         'activo' => 'boolean',
         'two_factor_confirmed_at' => 'datetime',
     ];
+
+    /**
+     * F2-04: equipo de permisos del usuario. Es su empresa, o 0 si no tiene
+     * (super-admin de la plataforma). Sus roles viven en ese equipo.
+     */
+    public function equipo(): int
+    {
+        return $this->empresa_id ?? 0;
+    }
+
+    /**
+     * Roles del usuario en SU equipo (F2-04).
+     *
+     * Reemplaza la relación de spatie, que filtra por un "equipo actual" global:
+     * aquí el equipo sale del propio usuario, así que hasRole(), el listado de
+     * usuarios o la bitácora dan el mismo resultado sin importar quién mire.
+     *
+     * @return MorphToMany<Role, $this>
+     */
+    public function roles(): BelongsToMany
+    {
+        $pivote = config('permission.table_names.model_has_roles');
+        $tablaRoles = config('permission.table_names.roles');
+        $llave = config('permission.column_names.model_morph_key');
+
+        $relacion = $this->morphToMany(Role::class, 'model', $pivote, $llave, 'role_id')
+            ->withPivot('team_id')
+            // Roles globales (plantillas) o propios del mismo equipo
+            ->where(fn ($q) => $q->whereNull($tablaRoles.'.team_id')->orWhereColumn($tablaRoles.'.team_id', $pivote.'.team_id'));
+
+        if ($this->exists) {
+            return $relacion->wherePivot('team_id', $this->equipo());
+        }
+
+        // Carga en lote (with('roles'), whereHas): el equipo de cada fila sale de su usuario.
+        return $relacion->whereExists(fn ($q) => $q->selectRaw('1')
+            ->from($this->getTable().' as duenio_rol')
+            ->whereColumn('duenio_rol.id', $pivote.'.'.$llave)
+            ->whereRaw('COALESCE(duenio_rol.empresa_id, 0) = '.$pivote.'.team_id'));
+    }
+
+    /**
+     * Permisos directos del usuario en SU equipo (igual que roles()).
+     *
+     * @return MorphToMany<Permission, $this>
+     */
+    public function permissions(): BelongsToMany
+    {
+        $pivote = config('permission.table_names.model_has_permissions');
+        $llave = config('permission.column_names.model_morph_key');
+
+        $relacion = $this->morphToMany(Permission::class, 'model', $pivote, $llave, 'permission_id')
+            ->withPivot('team_id');
+
+        if ($this->exists) {
+            return $relacion->wherePivot('team_id', $this->equipo());
+        }
+
+        return $relacion->whereExists(fn ($q) => $q->selectRaw('1')
+            ->from($this->getTable().' as duenio_permiso')
+            ->whereColumn('duenio_permiso.id', $pivote.'.'.$llave)
+            ->whereRaw('COALESCE(duenio_permiso.empresa_id, 0) = '.$pivote.'.team_id'));
+    }
+
+    /** Da permisos directos en el equipo del usuario. */
+    public function givePermissionTo(...$permissions): static
+    {
+        return $this->enSuEquipo(fn () => $this->darPermisoSpatie(...$permissions));
+    }
+
+    /** Asigna roles en el equipo del usuario (spatie usaría el equipo global). */
+    public function assignRole(...$roles): static
+    {
+        return $this->enSuEquipo(fn () => $this->asignarRolSpatie(...$roles));
+    }
+
+    /**
+     * Ejecuta algo con el equipo de permisos de este usuario como equipo actual de spatie.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $accion
+     * @return T
+     */
+    public function enSuEquipo(Closure $accion): mixed
+    {
+        $registro = app(PermissionRegistrar::class);
+        $antes = $registro->getPermissionsTeamId();
+        $registro->setPermissionsTeamId($this->equipo());
+
+        try {
+            return $accion();
+        } finally {
+            $registro->setPermissionsTeamId($antes);
+        }
+    }
+
+    /**
+     * Usuarios que tienen alguno de estos roles en su propio equipo (reemplaza
+     * el scope role() de spatie, que mira el equipo global).
+     *
+     * @param  Builder<User>  $query
+     * @param  string|list<string>  $roles
+     */
+    public function scopeConRol(Builder $query, string|array $roles): void
+    {
+        $pivote = config('permission.table_names.model_has_roles');
+        $tablaRoles = config('permission.table_names.roles');
+        $llave = config('permission.column_names.model_morph_key');
+
+        $query->whereExists(fn ($q) => $q->selectRaw('1')
+            ->from($pivote)
+            ->join($tablaRoles, $tablaRoles.'.id', '=', $pivote.'.role_id')
+            ->whereColumn($pivote.'.'.$llave, $query->qualifyColumn('id'))
+            ->where($pivote.'.model_type', $this->getMorphClass())
+            ->whereRaw($pivote.'.team_id = COALESCE('.$query->getQuery()->getGrammar()->wrap($query->qualifyColumn('empresa_id')).', 0)')
+            ->whereIn($tablaRoles.'.name', (array) $roles));
+    }
 
     /** @return BelongsTo<Empresa, $this> */
     public function empresa(): BelongsTo

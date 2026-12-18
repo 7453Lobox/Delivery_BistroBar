@@ -4,6 +4,7 @@ namespace App\Http\Requests\Repartidores;
 
 use App\Http\Requests\SolicitudFormulario;
 use App\Models\User;
+use App\Support\EmpresaActual;
 use App\Support\EnEmpresa;
 use Illuminate\Validation\Rule;
 use Spatie\Permission\Models\Role;
@@ -21,7 +22,8 @@ class GuardarRepartidorRequest extends SolicitudFormulario
             'user_id' => [
                 'nullable',
                 Rule::exists('model_has_roles', 'model_id')->where('model_type', User::class)
-                    ->where('role_id', Role::where('name', 'repartidor')->value('id')),
+                    ->where('role_id', Role::where('name', 'repartidor')->value('id'))
+                    ->where('team_id', EmpresaActual::id() ?? 0),
                 Rule::unique('repartidores', 'user_id')->ignore($repartidor),
                 EnEmpresa::existe('users'),
             ],

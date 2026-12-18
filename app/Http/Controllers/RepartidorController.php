@@ -48,7 +48,7 @@ class RepartidorController extends Controller implements HasMiddleware
 
     public function create()
     {
-        $usuarios = User::deEmpresaActual()->role('repartidor')->whereDoesntHave('repartidor')->get();
+        $usuarios = User::deEmpresaActual()->conRol('repartidor')->whereDoesntHave('repartidor')->get();
 
         return view('repartidores.create', compact('usuarios'));
     }
@@ -85,7 +85,7 @@ class RepartidorController extends Controller implements HasMiddleware
 
     public function edit(Repartidor $repartidor)
     {
-        $usuarios = User::deEmpresaActual()->role('repartidor')->get();
+        $usuarios = User::deEmpresaActual()->conRol('repartidor')->get();
 
         return view('repartidores.edit', compact('repartidor', 'usuarios'));
     }

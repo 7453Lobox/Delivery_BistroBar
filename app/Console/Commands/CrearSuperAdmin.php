@@ -63,6 +63,11 @@ class CrearSuperAdmin extends Command
             ]
         );
 
+        // F2-04: el super-admin es de la plataforma (sin empresa, equipo de permisos 0).
+        if ($user->empresa_id !== null) {
+            $user->syncRoles([]);
+            $user->forceFill(['empresa_id' => null])->save();
+        }
         $user->syncRoles(['super-admin']);
         $user->tokens()->delete();
 

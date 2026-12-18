@@ -26,10 +26,8 @@ beforeEach(function () {
     $this->b = Empresa::factory()->create(['nombre' => 'Empresa B']);
 
     $this->operadorA = usuarioConRol('operador');
-    $this->operadorB = usuarioConRol('operador');
-    $this->operadorB->forceFill(['empresa_id' => $this->b->id])->save();
-    $this->adminB = usuarioConRol('admin');
-    $this->adminB->forceFill(['empresa_id' => $this->b->id])->save();
+    $this->operadorB = usuarioConRol('operador', empresa: $this->b);
+    $this->adminB = usuarioConRol('admin', empresa: $this->b);
 
     $this->clienteA = EmpresaActual::con($this->a, fn () => Cliente::forceCreate(['nombre' => 'Ana', 'apellido' => 'De A', 'telefono' => '3001111111', 'direccion' => 'Calle A']));
     $this->clienteB = EmpresaActual::con($this->b, fn () => Cliente::forceCreate(['nombre' => 'Beto', 'apellido' => 'De B', 'telefono' => '3002222222', 'direccion' => 'Calle B']));
@@ -200,28 +198,23 @@ it('el reset del sistema solo borra los datos de la empresa actual', function ()
     pedidoEn($this->a, $this->clienteA, $this->operadorA);
     pedidoEn($this->b, $this->clienteB, $this->operadorB);
 
-    $super = usuarioConRol('super-admin');
-    $super->forceFill(['empresa_id' => $this->b->id])->save(); // trabaja sobre B
-
-    $this->actingAs($super)->post(route('backups.reset'), ['nivel' => 'operativo', 'confirmacion' => 'RESET'])
+    // El super-admin (sin empresa) trabaja sobre la primera empresa: la A.
+    $this->actingAs(usuarioConRol('super-admin'))->post(route('backups.reset'), ['nivel' => 'operativo', 'confirmacion' => 'RESET'])
         ->assertSessionHas('success');
 
     $todos = fn (string $modelo) => $modelo::withoutGlobalScope(EmpresaScope::class);
-    expect($todos(Pedido::class)->withTrashed()->pluck('empresa_id')->all())->toBe([$this->a->id])
-        ->and($todos(Cliente::class)->withTrashed()->pluck('empresa_id')->all())->toBe([$this->a->id]);
+    expect($todos(Pedido::class)->withTrashed()->pluck('empresa_id')->all())->toBe([$this->b->id])
+        ->and($todos(Cliente::class)->withTrashed()->pluck('empresa_id')->all())->toBe([$this->b->id]);
 });
 
 it('el reset total rehace la configuración solo de la empresa actual', function () {
     EmpresaActual::con($this->a, fn () => Configuracion::establecer('empresa_nombre', 'Negocio A'));
     EmpresaActual::con($this->b, fn () => Configuracion::establecer('empresa_nombre', 'Negocio B'));
 
-    $super = usuarioConRol('super-admin');
-    $super->forceFill(['empresa_id' => $this->b->id])->save();
-
-    $this->actingAs($super)->post(route('backups.reset'), ['nivel' => 'total', 'confirmacion' => 'RESET'])
+    $this->actingAs(usuarioConRol('super-admin'))->post(route('backups.reset'), ['nivel' => 'total', 'confirmacion' => 'RESET'])
         ->assertSessionHas('success');
 
-    expect(EmpresaActual::con($this->a, fn () => Configuracion::obtener('empresa_nombre')))->toBe('Negocio A')
-        ->and(EmpresaActual::con($this->b, fn () => Configuracion::obtener('empresa_nombre')))->toBe('CRM Delivery')
-        ->and(EmpresaActual::con($this->b, fn () => Categoria::count()))->toBeGreaterThan(0);
+    expect(EmpresaActual::con($this->b, fn () => Configuracion::obtener('empresa_nombre')))->toBe('Negocio B')
+        ->and(EmpresaActual::con($this->a, fn () => Configuracion::obtener('empresa_nombre')))->toBe('CRM Delivery')
+        ->and(EmpresaActual::con($this->a, fn () => Categoria::count()))->toBeGreaterThan(0);
 });
