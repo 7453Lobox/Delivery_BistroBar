@@ -6,7 +6,9 @@ use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 
 use App\Enums\EstadoPedido;
+use App\Exceptions\CuponInvalido;
 use App\Exceptions\StockInsuficiente;
+use App\Services\CuponService;
 use App\Services\PedidoEstadoService;
 use App\Services\StockService;
 use Illuminate\Validation\Rule;
@@ -68,7 +70,7 @@ class PedidoController extends Controller implements HasMiddleware
         return view('pedidos.create', compact('clientes', 'productos', 'repartidores'));
     }
 
-    public function store(Request $request, PedidoEstadoService $estados)
+    public function store(Request $request, PedidoEstadoService $estados, CuponService $cupones)
     {
         $request->validate([
             'cliente_id'        => 'required|exists:clientes,id',
@@ -76,6 +78,7 @@ class PedidoController extends Controller implements HasMiddleware
             'tipo_pago'         => 'required|in:efectivo,tarjeta,transferencia,yape,plin',
             'costo_delivery'    => 'required|numeric|min:0',
             'descuento'         => 'nullable|numeric|min:0',
+            'codigo_cupon'      => 'nullable|string|max:30',
             'items'             => 'required|array|min:1',
             'items.*.producto_id' => 'required|exists:productos,id',
             'items.*.cantidad'    => 'required|integer|min:1',
@@ -118,18 +121,30 @@ class PedidoController extends Controller implements HasMiddleware
             return back()->withErrors(['items' => $mensaje])->with('error', $mensaje)->withInput();
         }
 
-        // F0-08: el descuento no puede superar el subtotal (el total nunca queda negativo).
-        $descuento = round((float) ($request->descuento ?? 0), 2);
-        if ($descuento > round($subtotal, 2)) {
-            $mensaje = 'El descuento no puede ser mayor que el subtotal de los productos ('
-                . number_format($subtotal, 2) . ').';
-
-            return back()->withErrors(['descuento' => $mensaje])->with('error', $mensaje)->withInput();
-        }
-        $total = $subtotal + $request->costo_delivery - $descuento;
+        $subtotal = round($subtotal, 2);
+        $descuentoManual = round((float) ($request->descuento ?? 0), 2);
+        $codigoCupon = trim((string) $request->codigo_cupon);
 
         DB::beginTransaction();
         try {
+            // F4-04: el cupón se valida, se calcula y se cuenta aquí, en la misma
+            // transacción que crea el pedido (nunca se confía en el descuento del formulario).
+            $cupon = null;
+            $descuentoCupon = 0.0;
+            if ($codigoCupon !== '') {
+                [$cupon, $descuentoCupon] = $cupones->aplicar($codigoCupon, $subtotal, Cliente::find($request->cliente_id));
+            }
+
+            // F0-08: el descuento no puede superar el subtotal (el total nunca queda negativo).
+            $descuento = round($descuentoCupon + $descuentoManual, 2);
+            if ($descuento > $subtotal) {
+                DB::rollBack();
+                $mensaje = 'El descuento' . ($cupon ? ' (cupón + manual)' : '') . ' no puede ser mayor que el subtotal de los productos ('
+                    . number_format($subtotal, 2) . ').';
+
+                return back()->withErrors(['descuento' => $mensaje])->with('error', $mensaje)->withInput();
+            }
+            $total = $subtotal + $request->costo_delivery - $descuento;
 
             $pedido = Pedido::create([
                 'numero'             => Pedido::generarNumero(),
@@ -142,6 +157,8 @@ class PedidoController extends Controller implements HasMiddleware
                 'estado_pago'        => 'pendiente',
                 'costo_delivery'     => $request->costo_delivery,
                 'descuento'          => $descuento,
+                'cupon_id'           => $cupon?->id,
+                'codigo_cupon'       => $cupon?->codigo,
                 'subtotal'           => $subtotal,
                 'total'              => $total,
                 'notas'              => $request->notas,
@@ -159,6 +176,10 @@ class PedidoController extends Controller implements HasMiddleware
 
             return redirect()->route('pedidos.show', $pedido)
                 ->with('success', "Pedido {$pedido->numero} creado exitosamente.");
+        } catch (CuponInvalido $e) {
+            DB::rollBack();
+
+            return back()->withErrors(['codigo_cupon' => $e->getMessage()])->with('error', $e->getMessage())->withInput();
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Error al crear el pedido: ' . $e->getMessage())->withInput();

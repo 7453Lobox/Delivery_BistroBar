@@ -170,6 +170,9 @@ class PedidoEstadoService
         // se registra una entrada en Inventario.
         if ($nuevo === EstadoPedido::Cancelado) {
             StockService::devolverPedido($pedido, 'Cancelación');
+
+            // F4-04: el uso del cupón vuelve a quedar libre.
+            app(CuponService::class)->liberar($pedido);
         }
 
         if ($nuevo === EstadoPedido::Entregado) {

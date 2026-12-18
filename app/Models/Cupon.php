@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Models\Concerns\RegistraActividad;
 use Illuminate\Database\Eloquent\Model;
+use App\Enums\EstadoPedido;
+use App\Exceptions\CuponInvalido;
 use Carbon\Carbon;
 
 class Cupon extends Model
@@ -37,29 +39,38 @@ class Cupon extends Model
     }
 
     /**
-     * Validar si el cupón puede aplicarse a un subtotal y cliente.
-     * Devuelve descuento aplicable o lanza Exception con motivo.
+     * Valida si el cupón puede usarse con ese subtotal y cliente y devuelve el
+     * descuento. Si no se puede, lanza CuponInvalido con el motivo.
+     * Para aplicarlo de verdad usa App\Services\CuponService::aplicar().
      */
     public function calcularDescuento(float $subtotal, ?Cliente $cliente = null): float
     {
-        if (!$this->activo) {
-            throw new \Exception('El cupón no está activo.');
+        if (! $this->activo) {
+            throw new CuponInvalido('El cupón no está activo.');
         }
-        $hoy = Carbon::today();
-        if ($this->valido_desde && $hoy->lt($this->valido_desde)) {
-            throw new \Exception('El cupón aún no es válido.');
+
+        // Las fechas del cupón son días del negocio, no de UTC.
+        $hoy = Carbon::now(config('app.zona_horaria_visual'))->toDateString();
+        if ($this->valido_desde && $hoy < $this->valido_desde->toDateString()) {
+            throw new CuponInvalido('El cupón aún no es válido (desde el ' . $this->valido_desde->format('d/m/Y') . ').');
         }
-        if ($this->valido_hasta && $hoy->gt($this->valido_hasta)) {
-            throw new \Exception('El cupón ha expirado.');
+        if ($this->valido_hasta && $hoy > $this->valido_hasta->toDateString()) {
+            throw new CuponInvalido('El cupón venció el ' . $this->valido_hasta->format('d/m/Y') . '.');
         }
         if ($this->usos_maximos !== null && $this->usos_actuales >= $this->usos_maximos) {
-            throw new \Exception('Cupón ya alcanzó su límite de usos.');
+            throw new CuponInvalido('El cupón ya alcanzó su límite de usos.');
         }
-        if ($subtotal < (float) $this->monto_minimo) {
-            throw new \Exception("Pedido mínimo S/ {$this->monto_minimo} para usar este cupón.");
+        if (round($subtotal, 2) < (float) $this->monto_minimo) {
+            throw new CuponInvalido('Este cupón pide un subtotal mínimo de S/ ' . number_format((float) $this->monto_minimo, 2) . '.');
         }
-        if ($this->solo_primer_pedido && $cliente && $cliente->pedidos()->exists()) {
-            throw new \Exception('Cupón solo válido para primer pedido.');
+        if ($this->solo_primer_pedido) {
+            if (! $cliente) {
+                throw new CuponInvalido('Este cupón es solo para el primer pedido: elige el cliente.');
+            }
+            // Los pedidos cancelados no cuentan como "pedido anterior".
+            if ($cliente->pedidos()->where('estado', '!=', EstadoPedido::Cancelado->value)->exists()) {
+                throw new CuponInvalido('Este cupón es solo para el primer pedido del cliente.');
+            }
         }
 
         $descuento = $this->tipo === 'porcentaje'
@@ -69,6 +80,7 @@ class Cupon extends Model
         if ($this->descuento_maximo) {
             $descuento = min($descuento, (float) $this->descuento_maximo);
         }
-        return min($descuento, $subtotal);
+
+        return round(min($descuento, $subtotal), 2);
     }
 }

@@ -123,7 +123,8 @@ Route::middleware(['auth', 'auth.session', 'activo', 'exigir2fa'])->group(functi
         Route::put('/cupones/{cupon}', [CuponController::class, 'update'])->name('cupones.update');
         Route::delete('/cupones/{cupon}', [CuponController::class, 'destroy'])->name('cupones.destroy');
     });
-    Route::post('/cupones/validar', [CuponController::class, 'validar_codigo'])->name('cupones.validar');
+    Route::post('/cupones/validar', [CuponController::class, 'validar_codigo'])
+        ->middleware(['can:crear pedidos', 'throttle:30,1'])->name('cupones.validar');
 
     // Zonas de delivery
     Route::middleware('can:ver configuracion')->group(function () {

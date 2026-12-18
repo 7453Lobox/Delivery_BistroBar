@@ -136,8 +136,23 @@
                                 class="form-control form-control-sm text-end" style="width:80px" min="0">
                         </div>
                     </div>
+                    {{-- F4-04: el cupón se valida y se cuenta en el servidor al guardar; aquí solo se ve una vista previa --}}
+                    <div class="mb-2">
+                        <label class="text-muted small mb-1" for="codigoCupon">Cupón:</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" name="codigo_cupon" id="codigoCupon" value="{{ old('codigo_cupon') }}" maxlength="30"
+                                class="form-control text-uppercase @error('codigo_cupon') is-invalid @enderror" placeholder="Código" autocomplete="off">
+                            <button type="button" class="btn btn-outline-primary" id="btnCupon" onclick="aplicarCupon()">Aplicar</button>
+                            @error('codigo_cupon')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="small mt-1" id="cuponMensaje"></div>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 text-success" id="filaCupon" style="display:none !important">
+                        <span>Desc. cupón:</span>
+                        <strong id="resumenCupon">- S/ 0.00</strong>
+                    </div>
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <span class="text-muted">Descuento:</span>
+                        <span class="text-muted">Descuento manual:</span>
                         <div class="d-flex align-items-center gap-2">
                             <span>S/</span>
                             <input type="number" step="0.50" name="descuento" id="descuento" value="{{ old('descuento', 0) }}"
@@ -262,12 +277,67 @@ function quitarItem(id) {
     actualizarTotales();
 }
 
-function actualizarTotales() {
+function calcularSubtotal() {
     let subtotal = 0;
     for(const id in items) subtotal += items[id].precio * items[id].cantidad;
+    return subtotal;
+}
+
+// F4-04: vista previa del cupón. El servidor lo vuelve a validar y lo cuenta al guardar.
+let cuponDescuento = 0;
+let cuponTimer = null;
+
+function mostrarCupon(descuento, mensaje, ok) {
+    cuponDescuento = descuento;
+    const msg = document.getElementById('cuponMensaje');
+    msg.textContent = mensaje || '';
+    msg.className = 'small mt-1 ' + (ok ? 'text-success' : 'text-danger');
+    const fila = document.getElementById('filaCupon');
+    fila.style.setProperty('display', descuento > 0 ? 'flex' : 'none', 'important');
+    document.getElementById('resumenCupon').textContent = '- S/ ' + descuento.toFixed(2);
+}
+
+async function aplicarCupon() {
+    const codigo = document.getElementById('codigoCupon').value.trim();
+    if (!codigo) { mostrarCupon(0, '', true); actualizarTotales(false); return; }
+    try {
+        const resp = await fetch(@json(route('cupones.validar')), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+            },
+            body: JSON.stringify({
+                codigo: codigo,
+                subtotal: calcularSubtotal().toFixed(2),
+                cliente_id: document.getElementById('selectCliente').value || null,
+            }),
+        });
+        const data = await resp.json();
+        if (data.ok) {
+            mostrarCupon(parseFloat(data.descuento) || 0, data.mensaje, true);
+        } else {
+            mostrarCupon(0, data.mensaje || data.message || 'No se pudo validar el cupón.', false);
+        }
+    } catch (e) {
+        mostrarCupon(0, 'No se pudo validar el cupón ahora; se revisará al guardar.', false);
+    }
+    actualizarTotales(false);
+}
+
+function recalcularCupon() {
+    if (!document.getElementById('codigoCupon').value.trim()) return;
+    clearTimeout(cuponTimer);
+    cuponTimer = setTimeout(aplicarCupon, 400);
+}
+
+function actualizarTotales(revisarCupon = true) {
+    const subtotal = calcularSubtotal();
+    if (revisarCupon) recalcularCupon();
     const delivery  = parseFloat(document.getElementById('costoDelivery').value) || 0;
     const descuento = parseFloat(document.getElementById('descuento').value) || 0;
-    const total = subtotal + delivery - descuento;
+    const total = subtotal + delivery - descuento - cuponDescuento;
     const count = Object.keys(items).length;
 
     document.getElementById('resumenSubtotal').textContent = 'S/ ' + subtotal.toFixed(2);
@@ -275,7 +345,15 @@ function actualizarTotales() {
     document.getElementById('contadorItems').textContent   = count + ' item' + (count !== 1 ? 's' : '');
 }
 
-document.getElementById('costoDelivery').addEventListener('input', actualizarTotales);
-document.getElementById('descuento').addEventListener('input', actualizarTotales);
+document.getElementById('costoDelivery').addEventListener('input', () => actualizarTotales(false));
+document.getElementById('descuento').addEventListener('input', () => actualizarTotales(false));
+document.getElementById('selectCliente').addEventListener('change', recalcularCupon);
+document.getElementById('codigoCupon').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); aplicarCupon(); }
+});
+document.getElementById('codigoCupon').addEventListener('input', () => {
+    if (!document.getElementById('codigoCupon').value.trim()) { mostrarCupon(0, '', true); actualizarTotales(false); }
+});
+if (document.getElementById('codigoCupon').value.trim()) recalcularCupon();
 </script>
 @endpush

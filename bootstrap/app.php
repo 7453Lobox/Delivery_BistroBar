@@ -69,7 +69,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return back()->with('error', $e->getMessage())->withInput();
         };
-        $exceptions->dontReport([\App\Exceptions\TransicionInvalida::class, \App\Exceptions\StockInsuficiente::class]);
+        $exceptions->dontReport([\App\Exceptions\TransicionInvalida::class, \App\Exceptions\StockInsuficiente::class, \App\Exceptions\CuponInvalido::class]);
         $exceptions->render(fn (\App\Exceptions\TransicionInvalida $e, \Illuminate\Http\Request $r) => $reglaDeNegocio($e, $r));
         $exceptions->render(fn (\App\Exceptions\StockInsuficiente $e, \Illuminate\Http\Request $r) => $reglaDeNegocio($e, $r));
+        $exceptions->render(fn (\App\Exceptions\CuponInvalido $e, \Illuminate\Http\Request $r) => $reglaDeNegocio($e, $r));
     })->create();

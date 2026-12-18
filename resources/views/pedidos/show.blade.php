@@ -83,7 +83,7 @@
                         <tr><td colspan="3" class="text-end ps-3">Subtotal:</td><td class="text-end pe-3">S/ {{ number_format($pedido->subtotal, 2) }}</td></tr>
                         <tr><td colspan="3" class="text-end">Delivery:</td><td class="text-end pe-3">S/ {{ number_format($pedido->costo_delivery, 2) }}</td></tr>
                         @if($pedido->descuento > 0)
-                        <tr class="text-danger"><td colspan="3" class="text-end">Descuento:</td><td class="text-end pe-3">- S/ {{ number_format($pedido->descuento, 2) }}</td></tr>
+                        <tr class="text-danger"><td colspan="3" class="text-end">Descuento{{ $pedido->codigo_cupon ? ' (cupón ' . $pedido->codigo_cupon . ')' : '' }}:</td><td class="text-end pe-3">- S/ {{ number_format($pedido->descuento, 2) }}</td></tr>
                         @endif
                         <tr class="table-primary"><td colspan="3" class="text-end fs-5">TOTAL:</td><td class="text-end pe-3 fs-5">S/ {{ number_format($pedido->total, 2) }}</td></tr>
                     </tfoot>

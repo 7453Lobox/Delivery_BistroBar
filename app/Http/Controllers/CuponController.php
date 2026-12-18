@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\CuponInvalido;
 use App\Models\Cupon;
+use App\Services\CuponService;
 use App\Models\Cliente;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -40,35 +42,33 @@ class CuponController extends Controller
     }
 
     /**
-     * Validar cupón en tiempo real (AJAX) al crear pedido.
+     * Vista previa del cupón (AJAX) mientras se arma el pedido. No cuenta el uso:
+     * el descuento real se calcula y se cuenta al guardar el pedido (F4-04).
      */
-    public function validar_codigo(Request $request)
+    public function validar_codigo(Request $request, CuponService $cupones)
     {
         $request->validate([
-            'codigo'     => 'required|string',
+            'codigo'     => 'required|string|max:30',
             'subtotal'   => 'required|numeric|min:0',
             'cliente_id' => 'nullable|exists:clientes,id',
         ]);
 
-        $cupon = Cupon::where('codigo', strtoupper($request->codigo))->first();
-        if (!$cupon) {
-            return response()->json(['ok' => false, 'mensaje' => 'Cupón no encontrado.'], 404);
-        }
         try {
-            $descuento = $cupon->calcularDescuento(
+            [$cupon, $descuento] = $cupones->previsualizar(
+                $request->codigo,
                 (float) $request->subtotal,
                 $request->cliente_id ? Cliente::find($request->cliente_id) : null
             );
-            return response()->json([
-                'ok'        => true,
-                'cupon_id'  => $cupon->id,
-                'codigo'    => $cupon->codigo,
-                'descuento' => $descuento,
-                'mensaje'   => "Descuento aplicado: S/ ".number_format($descuento, 2),
-            ]);
-        } catch (\Exception $e) {
+        } catch (CuponInvalido $e) {
             return response()->json(['ok' => false, 'mensaje' => $e->getMessage()], 422);
         }
+
+        return response()->json([
+            'ok'        => true,
+            'codigo'    => $cupon->codigo,
+            'descuento' => $descuento,
+            'mensaje'   => 'Descuento del cupón: S/ ' . number_format($descuento, 2),
+        ]);
     }
 
     private function validar(Request $request, $id = null): array
