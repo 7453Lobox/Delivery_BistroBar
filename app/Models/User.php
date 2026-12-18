@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\RegistraActividad;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -58,6 +59,28 @@ class User extends Authenticatable
     public function getNombreRolAttribute(): string
     {
         return $this->getRoleNames()->first() ?? 'Sin rol';
+    }
+
+    /**
+     * F1-04: envía el enlace para restablecer la contraseña. Si el servidor de
+     * correo falla, se registra el error (no se oculta) pero la pantalla
+     * responde igual que siempre: un error 500 delataría que el correo existe.
+     * Para probar el SMTP: php artisan crm:probar-correo
+     */
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        try {
+            $this->notify(new ResetPassword($token));
+
+            activity('seguridad')->event('enlace_recuperacion')->causedBy($this)->performedOn($this)
+                ->log('pidió un enlace para restablecer la contraseña');
+        } catch (\Throwable $e) {
+            report($e);
+
+            activity('seguridad')->event('enlace_recuperacion_fallido')->causedBy($this)->performedOn($this)
+                ->withProperties(['error' => mb_substr($e->getMessage(), 0, 200)])
+                ->log('no se pudo enviar el enlace para restablecer la contraseña');
+        }
     }
 
     public function getAvatarUrlAttribute(): string

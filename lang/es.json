@@ -20,5 +20,6 @@
     "Server Error": "Error del servidor",
     "Too Many Requests": "Demasiadas solicitudes",
     "Page Expired": "La página expiró",
-    "Service Unavailable": "Servicio no disponible"
+    "Service Unavailable": "Servicio no disponible",
+    "Reset your password": "Restablece tu contraseña"
 }
