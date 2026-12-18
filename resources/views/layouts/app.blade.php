@@ -22,14 +22,18 @@
         /* SIDEBAR */
         #sidebar {
             width: var(--sidebar-width);
-            min-height: 100vh;
             background: var(--sidebar-bg);
             position: fixed;
-            top: 0; left: 0;
+            /* Alto exacto de la pantalla (no min-height): así el menú tiene su propia
+               barra de desplazamiento y se llega a las últimas opciones. */
+            top: 0; bottom: 0; left: 0;
             z-index: 1040;
             transition: all 0.3s;
             overflow-y: auto;
             overflow-x: hidden;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
         }
         #sidebar.collapsed { width: 70px; }
         .sidebar-brand {
