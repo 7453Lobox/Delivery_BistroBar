@@ -135,7 +135,6 @@ class PedidoController extends Controller implements HasMiddleware
                 'numero'             => Pedido::generarNumero(),
                 'cliente_id'         => $request->cliente_id,
                 'user_id'            => auth()->id(),
-                'repartidor_id'      => $request->repartidor_id ?: null,
                 'direccion_entrega'  => $request->direccion_entrega,
                 'referencia_entrega' => $request->referencia_entrega,
                 'distrito_entrega'   => $request->distrito_entrega,
@@ -198,11 +197,11 @@ class PedidoController extends Controller implements HasMiddleware
     {
         Gate::authorize('update', $pedido);
 
-        // El estado ya no se edita aquí: solo con "Cambiar estado" (F4-01),
-        // que valida la transición y la guarda en el historial.
+        // El estado ya no se edita aquí: solo con "Cambiar estado" (F4-01), que
+        // valida la transición. El repartidor tampoco: solo con "Asignar repartidor"
+        // (F4-03), que crea la entrega y exige un pedido confirmado.
         $datos = $request->validate([
             'notas'            => 'nullable|string',
-            'repartidor_id'    => 'nullable|exists:repartidores,id',
             'fecha_programada' => 'nullable|date',
         ]);
 

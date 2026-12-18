@@ -49,15 +49,7 @@
                             </select>
                             @error('cliente_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">Repartidor (opcional)</label>
-                            <select name="repartidor_id" class="form-select">
-                                <option value="">Sin asignar</option>
-                                @foreach($repartidores as $rep)
-                                <option value="{{ $rep->id }}">{{ $rep->nombre }} ({{ $rep->zona_asignada }})</option>
-                                @endforeach
-                            </select>
-                        </div>
+                        {{-- F4-03: el repartidor se asigna desde la ficha, después de confirmar el pedido --}}
                         <div class="col-12">
                             <label class="form-label fw-semibold">Dirección de Entrega *</label>
                             <input type="text" name="direccion_entrega" id="dirEntrega" value="{{ old('direccion_entrega') }}"

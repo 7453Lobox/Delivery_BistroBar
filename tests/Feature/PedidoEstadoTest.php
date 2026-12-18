@@ -282,15 +282,16 @@ class PedidoEstadoTest extends TestCase
         $this->assertDatabaseCount('entregas', 0);
     }
 
-    public function test_asignar_repartidor_a_un_pedido_listo_lo_pone_en_camino(): void
+    public function test_asignar_repartidor_a_un_pedido_listo_no_cambia_su_estado(): void
     {
+        // F4-03: el pedido pasa a "en camino" cuando el repartidor lo recoge, no al asignarlo.
         $pedido = $this->pedido('listo');
 
         $this->actingAs($this->usuario('operador'))
             ->post(route('entregas.asignar'), ['pedido_id' => $pedido->id, 'repartidor_id' => $this->repartidor()->id])
             ->assertSessionHas('success');
 
-        $this->assertSame('en_camino', $pedido->fresh()->estado);
+        $this->assertSame('listo', $pedido->fresh()->estado);
         $this->assertDatabaseCount('entregas', 1);
     }
 

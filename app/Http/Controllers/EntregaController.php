@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\EstadoPedido;
+use App\Services\EntregaService;
 use App\Services\PedidoEstadoService;
 use Illuminate\Support\Facades\DB;
 use App\Models\Entrega;
@@ -40,7 +40,7 @@ class EntregaController extends Controller
         return view('entregas.index', compact('entregas', 'repartidores'));
     }
 
-    public function asignar(Request $request, PedidoEstadoService $estados)
+    public function asignar(Request $request, EntregaService $entregas)
     {
         $request->validate([
             'pedido_id'               => 'required|exists:pedidos,id',
@@ -52,27 +52,14 @@ class EntregaController extends Controller
         $pedido      = Pedido::findOrFail($request->pedido_id);
         $repartidor  = Repartidor::findOrFail($request->repartidor_id);
 
-        DB::transaction(function () use ($request, $pedido, $repartidor, $estados) {
-            // El pedido pasa a "en camino" por la máquina de estados (F4-01): un pedido
-            // pendiente se rechaza, así no se salta la confirmación ni el descuento de stock.
-            // Si ya va en camino (cambio de repartidor), el estado no se toca.
-            if ($pedido->estado !== EstadoPedido::EnCamino->value) {
-                $estados->cambiar($pedido, EstadoPedido::EnCamino);
-            }
-
-            Entrega::create([
-                'pedido_id'              => $pedido->id,
-                'repartidor_id'          => $repartidor->id,
-                'asignado_por'           => auth()->id(),
-                'estado'                 => 'asignado',
-                'fecha_asignacion'       => now(),
-                'fecha_entrega_estimada' => $request->fecha_entrega_estimada ?? Carbon::now()->addMinutes(45),
-                'observaciones'          => $request->observaciones,
-            ]);
-
-            $pedido->update(['repartidor_id' => $repartidor->id]);
-            $repartidor->update(['estado' => 'ocupado']);
-        });
+        // F4-03: solo pedidos confirmados (el stock ya se descontó al confirmar);
+        // el pedido sigue en su estado hasta que el repartidor lo recoge.
+        $entregas->asignar(
+            $pedido,
+            $repartidor,
+            $request->filled('fecha_entrega_estimada') ? Carbon::parse($request->fecha_entrega_estimada) : null,
+            $request->observaciones,
+        );
 
         return back()->with('success', "Pedido asignado a {$repartidor->nombre_completo}.");
     }

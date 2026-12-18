@@ -97,8 +97,17 @@ class PedidoEstadoService
             default                 => null, // asignado, fallido, devuelto: el pedido no cambia aquí (F4-06)
         };
 
-        if ($destino === null || $pedido->fresh()->estado === $destino->value) {
+        $actual = $pedido->fresh()->estado;
+        if ($destino === null || $actual === $destino->value) {
             return;
+        }
+
+        // Al asignar, el pedido sigue en confirmado/preparando/listo (F4-03). Si el
+        // repartidor marca "entregado" sin haber marcado "en camino", el pedido pasa
+        // por "en camino" primero para que el historial quede completo.
+        if ($destino === EstadoPedido::Entregado && $actual !== EstadoPedido::EnCamino->value
+            && EstadoPedido::from($actual)->puedePasarA(EstadoPedido::EnCamino)) {
+            $this->cambiar($pedido, EstadoPedido::EnCamino, null, $usuario, $origen);
         }
 
         $this->cambiar($pedido, $destino, null, $usuario, $origen);

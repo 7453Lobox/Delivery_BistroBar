@@ -34,14 +34,8 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Repartidor</label>
-                            <select name="repartidor_id" class="form-select">
-                                <option value="">— Sin asignar —</option>
-                                @foreach($repartidores as $rep)
-                                <option value="{{ $rep->id }}" {{ old('repartidor_id', $pedido->repartidor_id) == $rep->id ? 'selected' : '' }}>
-                                    {{ $rep->nombre }} ({{ ucfirst($rep->estado) }})
-                                </option>
-                                @endforeach
-                            </select>
+                            <input type="text" class="form-control" value="{{ $pedido->repartidor?->nombre_completo ?? 'Sin asignar' }}" disabled>
+                            <div class="form-text">Se asigna con "Asignar Repartidor" en la ficha del pedido.</div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Fecha programada</label>
