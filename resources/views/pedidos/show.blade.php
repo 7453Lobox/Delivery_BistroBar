@@ -228,30 +228,55 @@
             <div class="card-body">
                 <div class="mb-2 small"><strong>Método:</strong> {{ ucfirst($pedido->tipo_pago) }}</div>
                 <div class="mb-2 small"><strong>Total:</strong> S/ {{ number_format($pedido->total, 2) }}</div>
-                @if($pedido->pagos->isNotEmpty())
+                @php
+                    // F4-07: lo que falta por pagar; el servidor no acepta más que esto.
+                    $saldoPago = \App\Services\PagoService::saldo($pedido);
+                    $sinCobro  = in_array($pedido->estado, ['cancelado', 'devuelto'], true);
+                @endphp
                 @foreach($pedido->pagos as $pago)
-                <div class="small text-success"><i class="bi bi-check-circle me-1"></i>Pagado S/ {{ number_format($pago->monto, 2) }} — {{ $pago->fecha_pago->format('d/m H:i') }}</div>
+                <div class="small {{ $pago->estado === 'completado' ? 'text-success' : 'text-muted' }}">
+                    <i class="bi {{ $pago->metodo_icono }} me-1"></i>S/ {{ number_format($pago->monto, 2) }} · {{ ucfirst($pago->metodo) }}
+                    @if($pago->vuelto > 0)<span class="text-muted">(vuelto S/ {{ number_format($pago->vuelto, 2) }})</span>@endif
+                    — {{ $pago->fecha_pago->timezone(config('app.zona_horaria_visual'))->format('d/m h:i a') }}
+                    @if($pago->estado !== 'completado')<span class="badge bg-secondary">{{ $pago->estado }}</span>@endif
+                </div>
                 @endforeach
+                @if($pedido->pagos->isNotEmpty() && $saldoPago > 0)
+                <div class="mt-1 small fw-semibold text-danger">Falta por pagar: S/ {{ number_format($saldoPago, 2) }}</div>
                 @endif
-                @if($pedido->estado_pago !== 'pagado')
+                @if($saldoPago > 0 && ! $sinCobro)
                 @can('registrar pagos')
                 <button class="btn btn-sm btn-success mt-2 w-100" data-bs-toggle="collapse" data-bs-target="#formPago">
                     <i class="bi bi-plus me-1"></i>Registrar Pago
                 </button>
-                <div class="collapse mt-2" id="formPago">
+                <div class="collapse mt-2 {{ $errors->has('monto') || session('error') ? 'show' : '' }}" id="formPago">
                     <form method="POST" action="{{ route('pagos.store') }}">
                         @csrf
                         <input type="hidden" name="pedido_id" value="{{ $pedido->id }}">
-                        <select name="metodo" class="form-select form-select-sm mb-2">
+                        <label class="form-label small mb-1" for="pagoMetodo">Método</label>
+                        <select name="metodo" id="pagoMetodo" class="form-select form-select-sm mb-2">
                             @foreach(['efectivo','tarjeta','transferencia','yape','plin'] as $m)
-                            <option value="{{ $m }}" {{ $pedido->tipo_pago === $m ? 'selected' : '' }}>{{ ucfirst($m) }}</option>
+                            <option value="{{ $m }}" {{ old('metodo', $pedido->tipo_pago) === $m ? 'selected' : '' }}>{{ ucfirst($m) }}</option>
                             @endforeach
                         </select>
-                        <input type="number" step="0.01" name="monto" value="{{ $pedido->total }}" class="form-control form-control-sm mb-2" placeholder="Monto" required>
+                        <label class="form-label small mb-1" for="pagoMonto">Monto (máx. S/ {{ number_format($saldoPago, 2) }})</label>
+                        <input type="number" step="0.01" min="0.01" max="{{ $saldoPago }}" name="monto" id="pagoMonto"
+                            value="{{ old('monto', number_format($saldoPago, 2, '.', '')) }}"
+                            class="form-control form-control-sm mb-2 @error('monto') is-invalid @enderror" required>
+                        <div id="grupoRecibido">
+                            <label class="form-label small mb-1" for="pagoRecibido">Recibido en efectivo (opcional)</label>
+                            <input type="number" step="0.01" min="0" name="recibido" id="pagoRecibido" value="{{ old('recibido') }}"
+                                class="form-control form-control-sm mb-1" placeholder="Para calcular el vuelto">
+                            <div class="small text-muted mb-2" id="pagoVuelto"></div>
+                        </div>
+                        <input type="text" name="referencia" value="{{ old('referencia') }}" maxlength="60"
+                            class="form-control form-control-sm mb-2" placeholder="Referencia / N° de operación (opcional)">
                         <button type="submit" class="btn btn-success btn-sm w-100">Confirmar Pago</button>
                     </form>
                 </div>
                 @endcan
+                @elseif($saldoPago > 0 && $sinCobro && $pedido->pagos->isNotEmpty())
+                <div class="small text-muted mt-2">Pedido {{ $pedido->estado }}: no se registran más pagos.</div>
                 @endif
             </div>
         </div>
@@ -299,6 +324,25 @@
 
 @push('scripts')
 <script>
+// F4-07: vuelto (solo informativo; el servidor lo vuelve a calcular)
+(function () {
+    const metodo = document.getElementById('pagoMetodo');
+    if (!metodo) return;
+    const monto = document.getElementById('pagoMonto');
+    const recibido = document.getElementById('pagoRecibido');
+    const grupo = document.getElementById('grupoRecibido');
+    const vuelto = document.getElementById('pagoVuelto');
+    function refrescar() {
+        grupo.style.display = metodo.value === 'efectivo' ? '' : 'none';
+        const m = parseFloat(monto.value) || 0, r = parseFloat(recibido.value);
+        if (metodo.value !== 'efectivo' || isNaN(r)) { vuelto.textContent = ''; return; }
+        vuelto.textContent = r >= m ? 'Vuelto: S/ ' + (r - m).toFixed(2) : 'Lo recibido es menos que el monto.';
+        vuelto.className = 'small mb-2 ' + (r >= m ? 'text-muted' : 'text-danger');
+    }
+    [metodo, monto, recibido].forEach(el => el.addEventListener('input', refrescar));
+    metodo.addEventListener('change', refrescar);
+    refrescar();
+})();
 function cambiarEstado(estado, texto, exigeMotivo) {
     let motivo = null;
     if (exigeMotivo) {

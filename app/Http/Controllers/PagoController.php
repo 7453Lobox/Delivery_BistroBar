@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Pago;
 use App\Models\Pedido;
+use App\Services\PagoService;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
@@ -31,43 +32,27 @@ class PagoController extends Controller
         return view('pagos.index', compact('pagos', 'resumen'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request, PagoService $pagos)
     {
-        $request->validate([
+        $datos = $request->validate([
             'pedido_id'         => 'required|exists:pedidos,id',
             'metodo'            => 'required|in:efectivo,tarjeta,transferencia,yape,plin,otro',
-            'monto'             => 'required|numeric|min:0.01',
-            'vuelto'            => 'nullable|numeric|min:0',
+            'monto'             => 'required|numeric|min:0.01|max:99999999',
+            'recibido'          => 'nullable|numeric|min:0|max:99999999',
             'referencia'        => 'nullable|string|max:60',
             'comprobante_tipo'  => 'nullable|in:boleta,factura,ninguno',
             'comprobante_numero'=> 'nullable|string|max:30',
-            'notas'             => 'nullable|string',
+            'notas'             => 'nullable|string|max:500',
         ]);
 
-        $pedido = Pedido::findOrFail($request->pedido_id);
+        // F4-07: en transacción, con control de sobrepago y vuelto calculado en el servidor.
+        $pago = $pagos->registrar(Pedido::findOrFail($datos['pedido_id']), $datos, $request->user());
 
-        $pago = Pago::create([
-            'pedido_id'          => $pedido->id,
-            'registrado_por'     => auth()->id(),
-            'metodo'             => $request->metodo,
-            'monto'              => $request->monto,
-            'vuelto'             => $request->vuelto ?? 0,
-            'referencia'         => $request->referencia,
-            'comprobante_tipo'   => $request->comprobante_tipo,
-            'comprobante_numero' => $request->comprobante_numero,
-            'notas'              => $request->notas,
-            'estado'             => 'completado',
-            'fecha_pago'         => now(),
-        ]);
-
-        // Actualizar estado de pago del pedido
-        $totalPagado = $pedido->pagos()->where('estado', 'completado')->sum('monto');
-        if ($totalPagado >= $pedido->total) {
-            $pedido->update(['estado_pago' => 'pagado']);
-        } elseif ($totalPagado > 0) {
-            $pedido->update(['estado_pago' => 'parcial']);
+        $mensaje = 'Pago de S/ ' . number_format((float) $pago->monto, 2) . ' registrado.';
+        if ((float) $pago->vuelto > 0) {
+            $mensaje .= ' Vuelto: S/ ' . number_format((float) $pago->vuelto, 2) . '.';
         }
 
-        return back()->with('success', 'Pago registrado correctamente.');
+        return back()->with('success', $mensaje);
     }
 }
