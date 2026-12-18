@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Productos\AjustarStockRequest;
 use App\Models\MovimientoStock;
 use App\Models\Producto;
 use App\Services\StockService;
@@ -52,22 +53,17 @@ class InventarioController extends Controller implements HasMiddleware
         return view('inventario.kardex', compact('producto', 'movimientos'));
     }
 
-    public function ajustar(Request $request, Producto $producto)
+    public function ajustar(AjustarStockRequest $request, Producto $producto)
     {
-        $request->validate([
-            'tipo' => 'required|in:entrada,ajuste,merma',
-            'cantidad' => 'required|integer|not_in:0',
-            'motivo' => 'required|string|max:200',
-            'costo_unitario' => 'nullable|numeric|min:0',
-        ]);
+        $v = $request->validated();
 
         // F4-02: el ajuste conserva su signo (antes abs() lo volvía siempre positivo).
         // Entrada suma y merma resta. Si el stock quedaría negativo, StockInsuficiente.
-        $cantidad = $request->tipo === 'ajuste' ? (int) $request->cantidad : abs((int) $request->cantidad);
+        $cantidad = $v['tipo'] === 'ajuste' ? (int) $v['cantidad'] : abs((int) $v['cantidad']);
 
-        StockService::registrar($producto, $request->tipo, $cantidad, [
-            'motivo' => $request->motivo,
-            'costo_unitario' => $request->costo_unitario,
+        StockService::registrar($producto, $v['tipo'], $cantidad, [
+            'motivo' => $v['motivo'],
+            'costo_unitario' => $v['costo_unitario'] ?? null,
         ]);
 
         return back()->with('success', 'Stock ajustado correctamente.');

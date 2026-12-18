@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Productos\GuardarCategoriaRequest;
 use App\Models\Categoria;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Str;
@@ -30,15 +30,9 @@ class CategoriaController extends Controller implements HasMiddleware
         return view('categorias.index', compact('categorias'));
     }
 
-    public function store(Request $request)
+    public function store(GuardarCategoriaRequest $request)
     {
-        $data = $request->validate([
-            'nombre' => 'required|string|max:80',
-            'descripcion' => 'nullable|string',
-            'icono' => 'nullable|string|max:50',
-            'color' => 'nullable|string|max:20',
-            'orden' => 'nullable|integer',
-        ]);
+        $data = $request->validated();
         $data['slug'] = Str::slug($data['nombre']);
         $data['activo'] = true;
 
@@ -47,16 +41,9 @@ class CategoriaController extends Controller implements HasMiddleware
         return back()->with('success', 'Categoría creada exitosamente.');
     }
 
-    public function update(Request $request, Categoria $categoria)
+    public function update(GuardarCategoriaRequest $request, Categoria $categoria)
     {
-        $data = $request->validate([
-            'nombre' => 'required|string|max:80',
-            'descripcion' => 'nullable|string',
-            'icono' => 'nullable|string|max:50',
-            'color' => 'nullable|string|max:20',
-            'orden' => 'nullable|integer',
-            'activo' => 'boolean',
-        ]);
+        $data = $request->validated();
         $data['activo'] = $request->boolean('activo');
         $categoria->update($data);
 

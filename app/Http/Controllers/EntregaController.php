@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Entregas\AsignarEntregaRequest;
+use App\Http\Requests\Entregas\EstadoEntregaRequest;
 use App\Models\Entrega;
 use App\Models\Pedido;
 use App\Models\Repartidor;
@@ -39,43 +41,33 @@ class EntregaController extends Controller
         return view('entregas.index', compact('entregas', 'repartidores'));
     }
 
-    public function asignar(Request $request, EntregaService $entregas)
+    public function asignar(AsignarEntregaRequest $request, EntregaService $entregas)
     {
-        $request->validate([
-            'pedido_id' => 'required|exists:pedidos,id',
-            'repartidor_id' => 'required|exists:repartidores,id',
-            'fecha_entrega_estimada' => 'nullable|date',
-            'observaciones' => 'nullable|string',
-        ]);
-
-        $pedido = Pedido::findOrFail($request->pedido_id);
-        $repartidor = Repartidor::findOrFail($request->repartidor_id);
+        $v = $request->validated();
+        $pedido = Pedido::findOrFail($v['pedido_id']);
+        $repartidor = Repartidor::findOrFail($v['repartidor_id']);
 
         // F4-03: solo pedidos confirmados (el stock ya se descontó al confirmar);
         // el pedido sigue en su estado hasta que el repartidor lo recoge.
         $entregas->asignar(
             $pedido,
             $repartidor,
-            $request->filled('fecha_entrega_estimada') ? Carbon::parse($request->fecha_entrega_estimada) : null,
-            $request->observaciones,
+            ! empty($v['fecha_entrega_estimada']) ? Carbon::parse($v['fecha_entrega_estimada']) : null,
+            $v['observaciones'] ?? null,
         );
 
         return back()->with('success', "Pedido asignado a {$repartidor->nombre_completo}.");
     }
 
-    public function actualizarEstado(Request $request, Entrega $entrega, EntregaService $entregas)
+    public function actualizarEstado(EstadoEntregaRequest $request, Entrega $entrega, EntregaService $entregas)
     {
         Gate::authorize('update', $entrega);
-
-        $request->validate([
-            'estado' => 'required|in:recogido,en_camino,entregado,fallido,devuelto',
-            'observaciones' => 'nullable|string|max:500',
-        ]);
+        $v = $request->validated();
 
         // F4-06: mismas reglas que el panel del repartidor y la API.
-        $entregas->actualizarEstado($entrega, $request->estado, $request->only('observaciones'),
+        $entregas->actualizarEstado($entrega, $v['estado'], array_intersect_key($v, ['observaciones' => 1]),
             $request->user(), PedidoEstadoService::ORIGEN_WEB);
 
-        return back()->with('success', 'Entrega marcada como "'.EntregaService::texto($request->estado).'".');
+        return back()->with('success', 'Entrega marcada como "'.EntregaService::texto($v['estado']).'".');
     }
 }

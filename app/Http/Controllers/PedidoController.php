@@ -5,6 +5,10 @@ namespace App\Http\Controllers;
 use App\Enums\EstadoPedido;
 use App\Exceptions\CuponInvalido;
 use App\Exceptions\StockInsuficiente;
+use App\Http\Requests\Pedidos\ActualizarPedidoRequest;
+use App\Http\Requests\Pedidos\CambiarEstadoPedidoRequest;
+use App\Http\Requests\Pedidos\CancelarPedidoRequest;
+use App\Http\Requests\Pedidos\CrearPedidoRequest;
 use App\Models\Actividad;
 use App\Models\Cliente;
 use App\Models\Entrega;
@@ -23,7 +27,6 @@ use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 
 class PedidoController extends Controller implements HasMiddleware
 {
@@ -75,28 +78,17 @@ class PedidoController extends Controller implements HasMiddleware
         return view('pedidos.create', compact('clientes', 'productos', 'repartidores', 'zonas'));
     }
 
-    public function store(Request $request, PedidoEstadoService $estados, CuponService $cupones)
+    public function store(CrearPedidoRequest $request, PedidoEstadoService $estados, CuponService $cupones)
     {
-        $request->validate([
-            'cliente_id' => 'required|exists:clientes,id',
-            'direccion_entrega' => 'required|string',
-            'tipo_pago' => 'required|in:efectivo,tarjeta,transferencia,yape,plin',
-            // F4-05: con zonas activas el costo sale de la zona; sin zonas se escribe a mano.
-            'zona_id' => [Zona::activas()->exists() ? 'required' : 'nullable', Rule::exists('zonas', 'id')->where('activo', true)],
-            'costo_delivery' => 'nullable|numeric|min:0',
-            'descuento' => 'nullable|numeric|min:0',
-            'codigo_cupon' => 'nullable|string|max:30',
-            'items' => 'required|array|min:1',
-            'items.*.producto_id' => 'required|exists:productos,id',
-            'items.*.cantidad' => 'required|integer|min:1',
-        ]);
+        // F1-14: reglas en CrearPedidoRequest; desde aquí solo se usan datos validados.
+        $v = $request->validated();
 
         // Precios y subtotal siempre desde la base de datos, nunca desde el formulario.
         $subtotal = 0;
         $itemsData = [];
         $cantidades = [];
 
-        foreach ($request->items as $item) {
+        foreach ($v['items'] as $item) {
             $producto = Producto::findOrFail($item['producto_id']);
 
             // F4-02: solo productos a la venta
@@ -131,17 +123,17 @@ class PedidoController extends Controller implements HasMiddleware
         $subtotal = round($subtotal, 2);
 
         // F4-05: costo de envío y pedido mínimo desde la zona (nunca desde el formulario).
-        $zona = $request->zona_id ? Zona::find($request->zona_id) : null;
+        $zona = ! empty($v['zona_id']) ? Zona::find($v['zona_id']) : null;
         if ($zona && $subtotal < (float) $zona->monto_minimo_pedido) {
             $mensaje = "El pedido mínimo para la zona {$zona->nombre} es S/ "
                 .number_format((float) $zona->monto_minimo_pedido, 2).' (los productos suman S/ '.number_format($subtotal, 2).').';
 
             return back()->withErrors(['zona_id' => $mensaje])->with('error', $mensaje)->withInput();
         }
-        $costoDelivery = $zona ? round((float) $zona->costo_delivery, 2) : round((float) ($request->costo_delivery ?? 0), 2);
+        $costoDelivery = $zona ? round((float) $zona->costo_delivery, 2) : round((float) ($v['costo_delivery'] ?? 0), 2);
 
-        $descuentoManual = round((float) ($request->descuento ?? 0), 2);
-        $codigoCupon = trim((string) $request->codigo_cupon);
+        $descuentoManual = round((float) ($v['descuento'] ?? 0), 2);
+        $codigoCupon = trim((string) ($v['codigo_cupon'] ?? null));
 
         DB::beginTransaction();
         try {
@@ -150,7 +142,7 @@ class PedidoController extends Controller implements HasMiddleware
             $cupon = null;
             $descuentoCupon = 0.0;
             if ($codigoCupon !== '') {
-                [$cupon, $descuentoCupon] = $cupones->aplicar($codigoCupon, $subtotal, Cliente::find($request->cliente_id));
+                [$cupon, $descuentoCupon] = $cupones->aplicar($codigoCupon, $subtotal, Cliente::find($v['cliente_id']));
             }
 
             // F0-08: el descuento no puede superar el subtotal (el total nunca queda negativo).
@@ -166,13 +158,13 @@ class PedidoController extends Controller implements HasMiddleware
 
             $pedido = Pedido::create([
                 'numero' => Pedido::generarNumero(),
-                'cliente_id' => $request->cliente_id,
+                'cliente_id' => $v['cliente_id'],
                 'user_id' => auth()->id(),
-                'direccion_entrega' => $request->direccion_entrega,
-                'referencia_entrega' => $request->referencia_entrega,
-                'distrito_entrega' => $request->distrito_entrega ?: $zona?->distrito,
+                'direccion_entrega' => $v['direccion_entrega'],
+                'referencia_entrega' => ($v['referencia_entrega'] ?? null),
+                'distrito_entrega' => ($v['distrito_entrega'] ?? null) ?: $zona?->distrito,
                 'zona_id' => $zona?->id,
-                'tipo_pago' => $request->tipo_pago,
+                'tipo_pago' => $v['tipo_pago'],
                 'estado_pago' => 'pendiente',
                 'costo_delivery' => $costoDelivery,
                 'descuento' => $descuento,
@@ -180,8 +172,8 @@ class PedidoController extends Controller implements HasMiddleware
                 'codigo_cupon' => $cupon?->codigo,
                 'subtotal' => $subtotal,
                 'total' => $total,
-                'notas' => $request->notas,
-                'fecha_programada' => $request->fecha_programada,
+                'notas' => ($v['notas'] ?? null),
+                'fecha_programada' => ($v['fecha_programada'] ?? null),
             ]);
 
             foreach ($itemsData as $item) {
@@ -236,33 +228,27 @@ class PedidoController extends Controller implements HasMiddleware
         return view('pedidos.edit', compact('pedido', 'clientes', 'productos', 'repartidores'));
     }
 
-    public function update(Request $request, Pedido $pedido)
+    public function update(ActualizarPedidoRequest $request, Pedido $pedido)
     {
         Gate::authorize('update', $pedido);
 
         // El estado ya no se edita aquí: solo con "Cambiar estado" (F4-01), que
         // valida la transición. El repartidor tampoco: solo con "Asignar repartidor"
         // (F4-03), que crea la entrega y exige un pedido confirmado.
-        $datos = $request->validate([
-            'notas' => 'nullable|string',
-            'fecha_programada' => 'nullable|date',
-        ]);
+        $datos = $request->validated();
 
         $pedido->update($datos);
 
         return back()->with('success', 'Pedido actualizado correctamente.');
     }
 
-    public function cambiarEstado(Request $request, Pedido $pedido, PedidoEstadoService $estados)
+    public function cambiarEstado(CambiarEstadoPedidoRequest $request, Pedido $pedido, PedidoEstadoService $estados)
     {
         if (Gate::denies('update', $pedido)) {
             return response()->json(['success' => false, 'message' => 'No tienes permiso para cambiar el estado de este pedido.'], 403);
         }
 
-        $datos = $request->validate([
-            'estado' => ['required', Rule::enum(EstadoPedido::class)],
-            'motivo' => 'nullable|string|max:500',
-        ]);
+        $datos = $request->validated();
 
         // Si la transición no es válida lanza TransicionInvalida → 422 con el motivo.
         $estados->cambiar($pedido, $datos['estado'], $datos['motivo'] ?? null);
@@ -277,17 +263,13 @@ class PedidoController extends Controller implements HasMiddleware
         return response()->json($datos);
     }
 
-    public function destroy(Request $request, Pedido $pedido, PedidoEstadoService $estados)
+    public function destroy(CancelarPedidoRequest $request, Pedido $pedido, PedidoEstadoService $estados)
     {
         if (Gate::denies('delete', $pedido)) {
             return back()->with('error', 'No tienes permiso para cancelar este pedido, o está en camino o ya terminó.');
         }
 
-        $request->validate(['motivo' => 'required|string|max:500'], [
-            'motivo.required' => 'Indica el motivo de la cancelación.',
-        ]);
-
-        $estados->cambiar($pedido, EstadoPedido::Cancelado, $request->motivo);
+        $estados->cambiar($pedido, EstadoPedido::Cancelado, $request->validated('motivo'));
 
         return redirect()->route('pedidos.index')->with('success', 'Pedido cancelado.');
     }

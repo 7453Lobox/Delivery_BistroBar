@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Integraciones\CrearLlaveApiRequest;
 use App\Support\AbilitiesApi;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Laravel\Sanctum\PersonalAccessToken;
 
 /**
@@ -35,16 +35,9 @@ class IntegracionController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(CrearLlaveApiRequest $request)
     {
-        $data = $request->validate([
-            'nombre' => ['required', 'string', 'max:60'],
-            'abilities' => ['required', 'array', 'min:1'],
-            'abilities.*' => ['string', Rule::in(AbilitiesApi::INTEGRACION)],
-            'dias' => ['required', 'integer', Rule::in(self::DIAS)],
-        ], [
-            'abilities.required' => 'Elige al menos un permiso para la llave.',
-        ]);
+        $data = $request->validated();
 
         $user = $request->user();
         // Una llave no puede tener más de lo que permite el rol de quien la crea.

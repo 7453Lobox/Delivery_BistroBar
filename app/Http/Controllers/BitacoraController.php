@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Bitacora\FiltrosBitacoraRequest;
 use App\Models\Actividad;
 use App\Models\User;
 use App\Support\Bitacora;
@@ -9,6 +10,7 @@ use App\Support\ExcelSimple;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -17,7 +19,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class BitacoraController extends Controller
 {
-    public function index(Request $request)
+    public function index(FiltrosBitacoraRequest $request)
     {
         $registros = $this->consulta($request)
             ->with(['causer', 'subject'])
@@ -54,11 +56,11 @@ class BitacoraController extends Controller
      * Exporta la bitácora con los mismos filtros de la pantalla.
      * Formatos: xlsx (Excel), pdf, txt y csv.
      */
-    public function exportar(Request $request)
+    public function exportar(FiltrosBitacoraRequest $request)
     {
         $formato = in_array($request->formato, ['xlsx', 'pdf', 'txt', 'csv'], true) ? $request->formato : 'xlsx';
         $limite = self::LIMITES[$formato];
-        $filtros = array_filter($request->only(['usuario', 'modulo', 'evento', 'desde', 'hasta', 'buscar', 'lote', 'alertas']));
+        $filtros = array_filter(Arr::except($request->validated(), ['formato']));
 
         $consulta = $this->consulta($request)->with(['causer', 'subject'])->latest('id')->limit($limite);
         $total = (clone $this->consulta($request))->count();

@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Entregas\EstadoEntregaRepartidorRequest;
+use App\Http\Requests\Entregas\UbicacionRequest;
 use App\Models\Entrega;
 use App\Models\Repartidor;
 use App\Services\EntregaService;
 use App\Services\PedidoEstadoService;
-use Illuminate\Http\Request;
 
 class RepartidorPanelController extends Controller
 {
@@ -48,35 +49,27 @@ class RepartidorPanelController extends Controller
         return view('repartidor_panel.detalle', compact('entrega', 'rep'));
     }
 
-    public function actualizarEstado(Request $request, Entrega $entrega, EntregaService $entregas)
+    public function actualizarEstado(EstadoEntregaRepartidorRequest $request, Entrega $entrega, EntregaService $entregas)
     {
         $rep = $this->repartidorActual();
         abort_unless($entrega->repartidor_id === $rep->id, 403);
 
-        $request->validate([
-            'estado' => 'required|in:'.implode(',', EntregaService::PARA_REPARTIDOR),
-            'lat' => 'nullable|numeric|between:-90,90',
-            'lng' => 'nullable|numeric|between:-180,180',
-            'observaciones' => 'nullable|string|max:300',
-        ]);
+        $v = $request->validated();
 
         // F4-06: mismas reglas que el panel de entregas y la API.
-        $entregas->actualizarEstado($entrega, $request->estado, $request->only('observaciones', 'lat', 'lng'),
+        $entregas->actualizarEstado($entrega, $v['estado'], array_intersect_key($v, array_flip(['observaciones', 'lat', 'lng'])),
             $request->user(), PedidoEstadoService::ORIGEN_REPARTIDOR);
 
         return back()->with('success', 'Estado actualizado.');
     }
 
-    public function ubicacion(Request $request)
+    public function ubicacion(UbicacionRequest $request)
     {
         $rep = $this->repartidorActual();
-        $request->validate([
-            'lat' => 'required|numeric',
-            'lng' => 'required|numeric',
-        ]);
+        $v = $request->validated();
         $rep->update([
-            'lat_actual' => $request->lat,
-            'lng_actual' => $request->lng,
+            'lat_actual' => $v['lat'],
+            'lng_actual' => $v['lng'],
             'ultima_ubicacion_at' => now(),
         ]);
 

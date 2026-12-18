@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Pagos\RegistrarPagoRequest;
 use App\Models\Pago;
 use App\Models\Pedido;
 use App\Services\PagoService;
@@ -39,18 +40,9 @@ class PagoController extends Controller
         return view('pagos.index', compact('pagos', 'resumen'));
     }
 
-    public function store(Request $request, PagoService $pagos)
+    public function store(RegistrarPagoRequest $request, PagoService $pagos)
     {
-        $datos = $request->validate([
-            'pedido_id' => 'required|exists:pedidos,id',
-            'metodo' => 'required|in:efectivo,tarjeta,transferencia,yape,plin,otro',
-            'monto' => 'required|numeric|min:0.01|max:99999999',
-            'recibido' => 'nullable|numeric|min:0|max:99999999',
-            'referencia' => 'nullable|string|max:60',
-            'comprobante_tipo' => 'nullable|in:boleta,factura,ninguno',
-            'comprobante_numero' => 'nullable|string|max:30',
-            'notas' => 'nullable|string|max:500',
-        ]);
+        $datos = $request->validated();
 
         // F4-07: en transacción, con control de sobrepago y vuelto calculado en el servidor.
         $pago = $pagos->registrar(Pedido::findOrFail($datos['pedido_id']), $datos, $request->user());

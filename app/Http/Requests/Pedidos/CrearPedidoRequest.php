@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Http\Requests\Pedidos;
+
+use App\Http\Requests\SolicitudFormulario;
+use App\Models\Zona;
+use Illuminate\Validation\Rule;
+
+/** Crear un pedido. Los precios, el envío y el descuento del cupón se calculan en el servidor. */
+class CrearPedidoRequest extends SolicitudFormulario
+{
+    public function rules(): array
+    {
+        return [
+            'cliente_id' => 'required|exists:clientes,id',
+            'direccion_entrega' => 'required|string|max:500',
+            'referencia_entrega' => 'nullable|string|max:255',
+            'distrito_entrega' => 'nullable|string|max:80',
+            'tipo_pago' => 'required|in:efectivo,tarjeta,transferencia,yape,plin',
+            // F4-05: con zonas activas el costo sale de la zona; sin zonas se escribe a mano.
+            'zona_id' => [Zona::activas()->exists() ? 'required' : 'nullable', Rule::exists('zonas', 'id')->where('activo', true)],
+            'costo_delivery' => 'nullable|numeric|min:0|max:99999999',
+            'descuento' => 'nullable|numeric|min:0|max:99999999',
+            'codigo_cupon' => 'nullable|string|max:30',
+            'notas' => 'nullable|string|max:2000',
+            'fecha_programada' => 'nullable|date|after_or_equal:today',
+            'items' => 'required|array|min:1|max:100',
+            'items.*.producto_id' => 'required|integer|exists:productos,id',
+            'items.*.cantidad' => 'required|integer|min:1|max:9999',
+            'items.*.notas' => 'nullable|string|max:255',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'items.required' => 'Agrega al menos un producto al pedido.',
+            'zona_id.required' => 'Elige la zona de entrega.',
+            'fecha_programada.after_or_equal' => 'La fecha programada no puede ser anterior a hoy.',
+        ];
+    }
+}

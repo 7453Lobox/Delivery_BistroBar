@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Backups\CrearBackupRequest;
+use App\Http\Requests\Backups\ResetSistemaRequest;
 use Carbon\Carbon;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -49,11 +50,8 @@ class BackupController extends Controller
     /**
      * Genera un dump SQL completo de la BD
      */
-    public function crear(Request $request)
+    public function crear(CrearBackupRequest $request)
     {
-        $request->validate([
-            'descripcion' => 'nullable|string|max:120',
-        ]);
 
         $timestamp = now()->format('Y-m-d_H-i-s');
         $filename = "backup_{$timestamp}.sql";
@@ -114,12 +112,8 @@ class BackupController extends Controller
     /**
      * Reset del sistema con 3 niveles distintos
      */
-    public function reset(Request $request)
+    public function reset(ResetSistemaRequest $request)
     {
-        $request->validate([
-            'nivel' => 'required|in:transaccional,operativo,total',
-            'confirmacion' => 'required|in:RESET',
-        ]);
 
         try {
             DB::statement('SET FOREIGN_KEY_CHECKS=0');

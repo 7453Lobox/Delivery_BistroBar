@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Repartidores\CambiarEstadoRepartidorRequest;
+use App\Http\Requests\Repartidores\GuardarRepartidorRequest;
 use App\Models\Repartidor;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -57,21 +59,10 @@ class RepartidorController extends Controller implements HasMiddleware
         return view('repartidores.create', compact('usuarios'));
     }
 
-    public function store(Request $request)
+    public function store(GuardarRepartidorRequest $request)
     {
-        $data = $request->validate([
-            'user_id' => 'nullable|exists:users,id',
-            'nombre' => 'required|string|max:100',
-            'apellido' => 'required|string|max:100',
-            'dni' => 'required|string|max:15|unique:repartidores,dni',
-            'telefono' => 'required|string|max:20',
-            'telefono_alt' => 'nullable|string|max:20',
-            'email' => 'nullable|email|max:150',
-            'tipo_vehiculo' => 'required|in:moto,bicicleta,auto,pie',
-            'placa' => 'nullable|string|max:10',
-            'zona_asignada' => 'nullable|string|max:100',
-            'foto' => 'nullable|image|max:2048',
-        ]);
+        $data = $request->validated();
+        unset($data['foto']);
 
         if ($request->hasFile('foto')) {
             $data['foto'] = $request->file('foto')->store('repartidores', 'public');
@@ -105,20 +96,10 @@ class RepartidorController extends Controller implements HasMiddleware
         return view('repartidores.edit', compact('repartidor', 'usuarios'));
     }
 
-    public function update(Request $request, Repartidor $repartidor)
+    public function update(GuardarRepartidorRequest $request, Repartidor $repartidor)
     {
-        $data = $request->validate([
-            'nombre' => 'required|string|max:100',
-            'apellido' => 'required|string|max:100',
-            'dni' => "required|string|max:15|unique:repartidores,dni,{$repartidor->id}",
-            'telefono' => 'required|string|max:20',
-            'tipo_vehiculo' => 'required|in:moto,bicicleta,auto,pie',
-            'placa' => 'nullable|string|max:10',
-            'zona_asignada' => 'nullable|string|max:100',
-            'estado' => 'required|in:disponible,ocupado,inactivo,descanso',
-            'activo' => 'boolean',
-            'foto' => 'nullable|image|max:2048',
-        ]);
+        $data = $request->validated();
+        unset($data['foto']);
 
         if ($request->hasFile('foto')) {
             if ($repartidor->foto) {
@@ -141,10 +122,9 @@ class RepartidorController extends Controller implements HasMiddleware
             ->with('success', 'Repartidor desactivado.');
     }
 
-    public function cambiarEstado(Request $request, Repartidor $repartidor)
+    public function cambiarEstado(CambiarEstadoRepartidorRequest $request, Repartidor $repartidor)
     {
-        $request->validate(['estado' => 'required|in:disponible,ocupado,inactivo,descanso']);
-        $repartidor->update(['estado' => $request->estado]);
+        $repartidor->update(['estado' => $request->validated('estado')]);
 
         return response()->json(['success' => true]);
     }

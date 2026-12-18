@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Http\Requests\Productos;
+
+use App\Http\Requests\SolicitudFormulario;
+use Illuminate\Validation\Rule;
+
+/** Crear o editar un producto. */
+class GuardarProductoRequest extends SolicitudFormulario
+{
+    public function rules(): array
+    {
+        return [
+            'categoria_id' => 'required|exists:categorias,id',
+            'codigo' => ['required', 'string', 'max:30', Rule::unique('productos', 'codigo')->ignore($this->route('producto'))],
+            'nombre' => 'required|string|max:150',
+            'descripcion' => 'nullable|string|max:2000',
+            'precio' => 'required|numeric|min:0|max:99999999',
+            'precio_delivery' => 'nullable|numeric|min:0|max:99999999',
+            'unidad' => 'required|string|max:30',
+            'stock' => 'required|integer|min:0|max:9999999',
+            'stock_original' => 'nullable|integer',
+            'disponible' => 'boolean',
+            'controla_stock' => 'boolean',
+            'activo' => 'sometimes|boolean',
+            // Solo fotos comunes (sin SVG, que puede llevar código).
+            'imagen' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ];
+    }
+}

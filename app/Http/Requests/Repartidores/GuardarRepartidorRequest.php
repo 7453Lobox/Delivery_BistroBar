@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Http\Requests\Repartidores;
+
+use App\Http\Requests\SolicitudFormulario;
+use App\Models\User;
+use Illuminate\Validation\Rule;
+use Spatie\Permission\Models\Role;
+
+/** Crear o editar un repartidor. */
+class GuardarRepartidorRequest extends SolicitudFormulario
+{
+    public function rules(): array
+    {
+        $repartidor = $this->route('repartidore') ?? $this->route('repartidor');
+        $editando = $repartidor !== null;
+
+        return [
+            // Solo un usuario con rol repartidor y que no esté vinculado a otra ficha.
+            'user_id' => [
+                'nullable',
+                Rule::exists('model_has_roles', 'model_id')->where('model_type', User::class)
+                    ->where('role_id', Role::where('name', 'repartidor')->value('id')),
+                Rule::unique('repartidores', 'user_id')->ignore($repartidor),
+            ],
+            'nombre' => 'required|string|max:100',
+            'apellido' => 'required|string|max:100',
+            'dni' => ['required', 'string', 'max:15', Rule::unique('repartidores', 'dni')->ignore($repartidor)],
+            'telefono' => 'required|string|max:20',
+            'telefono_alt' => 'nullable|string|max:20',
+            'email' => 'nullable|email|max:150',
+            'tipo_vehiculo' => 'required|in:moto,bicicleta,auto,pie',
+            'placa' => 'nullable|string|max:10',
+            'zona_asignada' => 'nullable|string|max:100',
+            'estado' => [$editando ? 'required' : 'prohibited', 'in:disponible,ocupado,inactivo,descanso'],
+            'activo' => 'sometimes|boolean',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'user_id.exists' => 'El usuario elegido no tiene el rol de repartidor.',
+            'user_id.unique' => 'Ese usuario ya está vinculado a otro repartidor.',
+        ];
+    }
+}

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\LoginApiRequest;
 use App\Models\Repartidor;
 use App\Models\User;
 use App\Support\AbilitiesApi;
@@ -11,18 +12,13 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
 use Laravel\Fortify\Fortify;
+use Laravel\Sanctum\Contracts\HasAbilities;
 use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthApiController extends Controller
 {
-    public function login(Request $request)
+    public function login(LoginApiRequest $request)
     {
-        $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
-            'device' => 'nullable|string|max:60',
-            'codigo' => 'nullable|string|max:20',
-        ]);
 
         $user = User::where('email', $request->email)->first();
 
@@ -96,7 +92,7 @@ class AuthApiController extends Controller
     {
         $user = $request->user();
         // Con sesión web (SPA) es un TransientToken, no un token guardado.
-        /** @var \Laravel\Sanctum\Contracts\HasAbilities|null $token */
+        /** @var HasAbilities|null $token */
         $token = $user->currentAccessToken();
         $esToken = $token instanceof PersonalAccessToken;
 
@@ -117,7 +113,7 @@ class AuthApiController extends Controller
 
     public function logout(Request $request)
     {
-        /** @var \Laravel\Sanctum\Contracts\HasAbilities|null $token */
+        /** @var HasAbilities|null $token */
         $token = $request->user()->currentAccessToken();
         if ($token instanceof PersonalAccessToken) {
             $token->delete();

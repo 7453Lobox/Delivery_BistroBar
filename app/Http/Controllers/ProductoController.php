@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Productos\GuardarProductoRequest;
 use App\Models\Categoria;
 use App\Models\PedidoItem;
 use App\Models\Producto;
@@ -58,20 +59,10 @@ class ProductoController extends Controller implements HasMiddleware
         return view('productos.create', compact('categorias'));
     }
 
-    public function store(Request $request)
+    public function store(GuardarProductoRequest $request)
     {
-        $data = $request->validate([
-            'categoria_id' => 'required|exists:categorias,id',
-            'codigo' => 'required|string|max:30|unique:productos,codigo',
-            'nombre' => 'required|string|max:150',
-            'descripcion' => 'nullable|string',
-            'precio' => 'required|numeric|min:0',
-            'precio_delivery' => 'nullable|numeric|min:0',
-            'unidad' => 'required|string|max:30',
-            'stock' => 'required|integer|min:0',
-            'disponible' => 'boolean',
-            'imagen' => 'nullable|image|max:2048',
-        ]);
+        $data = $request->validated();
+        unset($data['stock_original'], $data['imagen']);
 
         if ($request->hasFile('imagen')) {
             $data['imagen'] = $request->file('imagen')->store('productos', 'public');
@@ -118,21 +109,10 @@ class ProductoController extends Controller implements HasMiddleware
         return view('productos.edit', compact('producto', 'categorias'));
     }
 
-    public function update(Request $request, Producto $producto)
+    public function update(GuardarProductoRequest $request, Producto $producto)
     {
-        $data = $request->validate([
-            'categoria_id' => 'required|exists:categorias,id',
-            'codigo' => "required|string|max:30|unique:productos,codigo,{$producto->id}",
-            'nombre' => 'required|string|max:150',
-            'descripcion' => 'nullable|string',
-            'precio' => 'required|numeric|min:0',
-            'precio_delivery' => 'nullable|numeric|min:0',
-            'unidad' => 'required|string|max:30',
-            'stock' => 'required|integer|min:0',
-            'disponible' => 'boolean',
-            'activo' => 'boolean',
-            'imagen' => 'nullable|image|max:2048',
-        ]);
+        $data = $request->validated();
+        unset($data['stock_original'], $data['imagen']);
 
         if ($request->hasFile('imagen')) {
             if ($producto->imagen) {

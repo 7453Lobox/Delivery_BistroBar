@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Zonas\GuardarZonaRequest;
 use App\Models\Zona;
-use Illuminate\Http\Request;
 
 class ZonaController extends Controller
 {
@@ -14,17 +14,9 @@ class ZonaController extends Controller
         return view('zonas.index', compact('zonas'));
     }
 
-    public function store(Request $request)
+    public function store(GuardarZonaRequest $request)
     {
-        $data = $request->validate([
-            'nombre' => 'required|string|max:100',
-            'distrito' => 'nullable|string|max:100',
-            'costo_delivery' => 'required|numeric|min:0',
-            'tiempo_estimado_min' => 'required|integer|min:1|max:240',
-            'monto_minimo_pedido' => 'nullable|numeric|min:0',
-            'descripcion' => 'nullable|string',
-            'activo' => 'boolean',
-        ]);
+        $data = $request->validated();
         $data['activo'] = $request->boolean('activo', true);
         $data['monto_minimo_pedido'] = $data['monto_minimo_pedido'] ?? 0; // la columna no admite vacío
 
@@ -33,17 +25,9 @@ class ZonaController extends Controller
         return back()->with('success', 'Zona creada correctamente.');
     }
 
-    public function update(Request $request, Zona $zona)
+    public function update(GuardarZonaRequest $request, Zona $zona)
     {
-        $data = $request->validate([
-            'nombre' => 'required|string|max:100',
-            'distrito' => 'nullable|string|max:100',
-            'costo_delivery' => 'required|numeric|min:0',
-            'tiempo_estimado_min' => 'required|integer|min:1|max:240',
-            'monto_minimo_pedido' => 'nullable|numeric|min:0',
-            'descripcion' => 'nullable|string',
-            'activo' => 'boolean',
-        ]);
+        $data = $request->validated();
         $data['activo'] = $request->boolean('activo', false);
         $data['monto_minimo_pedido'] = $data['monto_minimo_pedido'] ?? 0;
 

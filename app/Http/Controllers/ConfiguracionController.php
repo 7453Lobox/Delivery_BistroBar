@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Configuracion\ActualizarConfiguracionRequest;
 use App\Models\Configuracion;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
 class ConfiguracionController extends Controller
@@ -19,15 +19,10 @@ class ConfiguracionController extends Controller
      * Solo se guardan claves que ya existen en la tabla de configuración (F1-15):
      * un campo inventado en el formulario no crea configuraciones nuevas.
      */
-    public function update(Request $request)
+    public function update(ActualizarConfiguracionRequest $request)
     {
-        $permitidas = Configuracion::pluck('clave')->all();
-
-        $request->validate(
-            collect($permitidas)->mapWithKeys(fn ($clave) => [$clave => 'nullable|string|max:1000'])->all()
-        );
-
-        foreach ($request->only($permitidas) as $clave => $valor) {
+        // Solo las claves que existen y vinieron en el formulario (validadas).
+        foreach ($request->validated() as $clave => $valor) {
             Configuracion::establecer($clave, $valor);
         }
 

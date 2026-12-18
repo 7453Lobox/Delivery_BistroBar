@@ -3,13 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Http\Middleware\CerrarSesionPorInactividad;
+use App\Http\Requests\Perfil\ActualizarPerfilRequest;
+use App\Http\Requests\Perfil\CambiarContrasenaRequest;
+use App\Http\Requests\Perfil\CerrarOtrasSesionesRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
 
 class ProfileController extends Controller
 {
@@ -28,16 +30,10 @@ class ProfileController extends Controller
     /**
      * Actualizar datos del perfil.
      */
-    public function update(Request $request)
+    public function update(ActualizarPerfilRequest $request)
     {
         $user = $request->user();
-
-        $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'telefono' => ['nullable', 'string', 'max:20'],
-        ]);
-
-        $user->fill($request->only('name', 'telefono'));
+        $user->fill($request->validated());
         $user->save();
 
         return back()->with('status', 'profile-updated');
@@ -46,15 +42,10 @@ class ProfileController extends Controller
     /**
      * Cambiar contraseña del perfil.
      */
-    public function destroy(Request $request)
+    public function destroy(CambiarContrasenaRequest $request)
     {
-        $request->validate([
-            'password' => ['required', 'current_password'],
-            'new_password' => ['required', Password::defaults(), 'confirmed'],
-        ]);
-
         $request->user()->update([
-            'password' => Hash::make($request->new_password),
+            'password' => Hash::make($request->validated('new_password')),
         ]);
 
         return back()->with('status', 'password-updated');
@@ -64,20 +55,14 @@ class ProfileController extends Controller
      * F1-02: cierra la sesión en todos los demás navegadores y equipos.
      * Pide la contraseña. Opcionalmente revoca también los tokens de la app.
      */
-    public function cerrarOtrasSesiones(Request $request)
+    public function cerrarOtrasSesiones(CerrarOtrasSesionesRequest $request)
     {
-        $request->validate([
-            'password_sesiones' => ['required', 'current_password'],
-        ], [
-            'password_sesiones.required' => 'Escribe tu contraseña para confirmar.',
-            'password_sesiones.current_password' => 'La contraseña no es correcta.',
-        ]);
 
         $user = $request->user();
 
         // Cambia la huella de la contraseña: el middleware auth.session expulsa
         // a las demás sesiones en su siguiente petición.
-        Auth::logoutOtherDevices($request->password_sesiones);
+        Auth::logoutOtherDevices($request->validated('password_sesiones'));
 
         // Con sesiones en base de datos, además se borran ya.
         $borradas = 0;

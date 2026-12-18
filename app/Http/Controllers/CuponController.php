@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\CuponInvalido;
+use App\Http\Requests\Cupones\GuardarCuponRequest;
+use App\Http\Requests\Cupones\ValidarCuponRequest;
 use App\Models\Cliente;
 use App\Models\Cupon;
 use App\Services\CuponService;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class CuponController extends Controller
 {
@@ -18,17 +18,17 @@ class CuponController extends Controller
         return view('cupones.index', compact('cupones'));
     }
 
-    public function store(Request $request)
+    public function store(GuardarCuponRequest $request)
     {
-        $data = $this->validar($request);
+        $data = $this->normalizar($request);
         Cupon::create($data);
 
         return back()->with('success', 'Cupón creado.');
     }
 
-    public function update(Request $request, Cupon $cupon)
+    public function update(GuardarCuponRequest $request, Cupon $cupon)
     {
-        $data = $this->validar($request, $cupon->id);
+        $data = $this->normalizar($request);
         $cupon->update($data);
 
         return back()->with('success', 'Cupón actualizado.');
@@ -50,13 +50,8 @@ class CuponController extends Controller
      * Vista previa del cupón (AJAX) mientras se arma el pedido. No cuenta el uso:
      * el descuento real se calcula y se cuenta al guardar el pedido (F4-04).
      */
-    public function validar_codigo(Request $request, CuponService $cupones)
+    public function validar_codigo(ValidarCuponRequest $request, CuponService $cupones)
     {
-        $request->validate([
-            'codigo' => 'required|string|max:30',
-            'subtotal' => 'required|numeric|min:0',
-            'cliente_id' => 'nullable|exists:clientes,id',
-        ]);
 
         try {
             [$cupon, $descuento] = $cupones->previsualizar(
@@ -76,21 +71,9 @@ class CuponController extends Controller
         ]);
     }
 
-    private function validar(Request $request, $id = null): array
+    private function normalizar(GuardarCuponRequest $request): array
     {
-        $data = $request->validate([
-            'codigo' => ['required', 'string', 'max:30', Rule::unique('cupones', 'codigo')->ignore($id)],
-            'descripcion' => 'nullable|string|max:200',
-            'tipo' => 'required|in:porcentaje,monto',
-            'valor' => 'required|numeric|min:0',
-            'monto_minimo' => 'nullable|numeric|min:0',
-            'descuento_maximo' => 'nullable|numeric|min:0',
-            'usos_maximos' => 'nullable|integer|min:1',
-            'valido_desde' => 'nullable|date',
-            'valido_hasta' => 'nullable|date|after_or_equal:valido_desde',
-            'solo_primer_pedido' => 'boolean',
-            'activo' => 'boolean',
-        ]);
+        $data = $request->validated();
         $data['codigo'] = strtoupper($data['codigo']);
         $data['solo_primer_pedido'] = $request->boolean('solo_primer_pedido');
         $data['activo'] = $request->boolean('activo', true);

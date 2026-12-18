@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Clientes\GuardarClienteRequest;
 use App\Models\Cliente;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -52,21 +53,9 @@ class ClienteController extends Controller implements HasMiddleware
         return view('clientes.create');
     }
 
-    public function store(Request $request)
+    public function store(GuardarClienteRequest $request)
     {
-        $data = $request->validate([
-            'nombre' => 'required|string|max:100',
-            'apellido' => 'nullable|string|max:100',
-            'email' => 'nullable|email|unique:clientes,email|max:150',
-            'telefono' => 'required|string|max:20',
-            'telefono_alt' => 'nullable|string|max:20',
-            'direccion' => 'required|string',
-            'referencia' => 'nullable|string|max:255',
-            'distrito' => 'nullable|string|max:80',
-            'ciudad' => 'nullable|string|max:80',
-            'tipo' => 'required|in:regular,frecuente,vip',
-            'notas' => 'nullable|string',
-        ]);
+        $data = $request->validated();
 
         $cliente = Cliente::create($data);
 
@@ -86,22 +75,9 @@ class ClienteController extends Controller implements HasMiddleware
         return view('clientes.edit', compact('cliente'));
     }
 
-    public function update(Request $request, Cliente $cliente)
+    public function update(GuardarClienteRequest $request, Cliente $cliente)
     {
-        $data = $request->validate([
-            'nombre' => 'required|string|max:100',
-            'apellido' => 'nullable|string|max:100',
-            'email' => "nullable|email|unique:clientes,email,{$cliente->id}|max:150",
-            'telefono' => 'required|string|max:20',
-            'telefono_alt' => 'nullable|string|max:20',
-            'direccion' => 'required|string',
-            'referencia' => 'nullable|string|max:255',
-            'distrito' => 'nullable|string|max:80',
-            'ciudad' => 'nullable|string|max:80',
-            'tipo' => 'required|in:regular,frecuente,vip',
-            'notas' => 'nullable|string',
-            'activo' => 'boolean',
-        ]);
+        $data = $request->validated();
 
         $cliente->update($data);
 

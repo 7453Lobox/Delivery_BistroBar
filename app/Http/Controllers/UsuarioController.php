@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Usuarios\GuardarUsuarioRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
 use Spatie\Permission\Models\Role;
 
 class UsuarioController extends Controller implements HasMiddleware
@@ -50,15 +50,9 @@ class UsuarioController extends Controller implements HasMiddleware
         return view('usuarios.create', compact('roles'));
     }
 
-    public function store(Request $request)
+    public function store(GuardarUsuarioRequest $request)
     {
-        $data = $request->validate([
-            'name' => 'required|string|max:100',
-            'email' => 'required|email|unique:users,email',
-            'telefono' => 'nullable|string|max:20',
-            'password' => ['required', 'confirmed', Password::defaults()],
-            'rol' => 'required|exists:roles,name',
-        ]);
+        $data = $request->validated();
 
         $this->protegerRol($data['rol']);
 
@@ -87,18 +81,11 @@ class UsuarioController extends Controller implements HasMiddleware
         return view('usuarios.edit', compact('usuario', 'roles'));
     }
 
-    public function update(Request $request, User $usuario)
+    public function update(GuardarUsuarioRequest $request, User $usuario)
     {
         $this->protegerSuperAdmin($usuario);
 
-        $data = $request->validate([
-            'name' => 'required|string|max:100',
-            'email' => "required|email|unique:users,email,{$usuario->id}",
-            'telefono' => 'nullable|string|max:20',
-            'password' => ['nullable', 'confirmed', Password::defaults()],
-            'rol' => 'required|exists:roles,name',
-            'activo' => 'boolean',
-        ]);
+        $data = $request->validated();
 
         $esUnoMismo = $usuario->id === auth()->id();
 
