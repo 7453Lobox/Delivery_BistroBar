@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\Concerns\RegistraActividad;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Pago extends Model
 {
@@ -22,8 +22,8 @@ class Pago extends Model
     ];
 
     protected $casts = [
-        'monto'      => 'decimal:2',
-        'vuelto'     => 'decimal:2',
+        'monto' => 'decimal:2',
+        'vuelto' => 'decimal:2',
         'fecha_pago' => 'datetime',
     ];
 
@@ -41,13 +41,13 @@ class Pago extends Model
 
     public function getMetodoIconoAttribute(): string
     {
-        return match($this->metodo) {
-            'efectivo'     => 'bi-cash-coin',
-            'tarjeta'      => 'bi-credit-card',
-            'transferencia'=> 'bi-bank',
-            'yape'         => 'bi-phone',
-            'plin'         => 'bi-phone-fill',
-            default        => 'bi-wallet2',
+        return match ($this->metodo) {
+            'efectivo' => 'bi-cash-coin',
+            'tarjeta' => 'bi-credit-card',
+            'transferencia' => 'bi-bank',
+            'yape' => 'bi-phone',
+            'plin' => 'bi-phone-fill',
+            default => 'bi-wallet2',
         };
     }
 }

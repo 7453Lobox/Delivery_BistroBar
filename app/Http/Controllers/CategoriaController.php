@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Routing\Controllers\HasMiddleware;
-use Illuminate\Routing\Controllers\Middleware;
-
 use App\Models\Categoria;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Str;
 
 class CategoriaController extends Controller implements HasMiddleware
@@ -27,19 +26,20 @@ class CategoriaController extends Controller implements HasMiddleware
     public function index()
     {
         $categorias = Categoria::withCount('productos')->orderBy('orden')->get();
+
         return view('categorias.index', compact('categorias'));
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
-            'nombre'      => 'required|string|max:80',
+            'nombre' => 'required|string|max:80',
             'descripcion' => 'nullable|string',
-            'icono'       => 'nullable|string|max:50',
-            'color'       => 'nullable|string|max:20',
-            'orden'       => 'nullable|integer',
+            'icono' => 'nullable|string|max:50',
+            'color' => 'nullable|string|max:20',
+            'orden' => 'nullable|integer',
         ]);
-        $data['slug']   = Str::slug($data['nombre']);
+        $data['slug'] = Str::slug($data['nombre']);
         $data['activo'] = true;
 
         Categoria::create($data);
@@ -50,12 +50,12 @@ class CategoriaController extends Controller implements HasMiddleware
     public function update(Request $request, Categoria $categoria)
     {
         $data = $request->validate([
-            'nombre'      => 'required|string|max:80',
+            'nombre' => 'required|string|max:80',
             'descripcion' => 'nullable|string',
-            'icono'       => 'nullable|string|max:50',
-            'color'       => 'nullable|string|max:20',
-            'orden'       => 'nullable|integer',
-            'activo'      => 'boolean',
+            'icono' => 'nullable|string|max:50',
+            'color' => 'nullable|string|max:20',
+            'orden' => 'nullable|integer',
+            'activo' => 'boolean',
         ]);
         $data['activo'] = $request->boolean('activo');
         $categoria->update($data);
@@ -69,6 +69,7 @@ class CategoriaController extends Controller implements HasMiddleware
             return back()->with('error', 'No se puede eliminar: la categoría tiene productos asociados.');
         }
         $categoria->delete();
+
         return back()->with('success', 'Categoría eliminada.');
     }
 }

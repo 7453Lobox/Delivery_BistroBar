@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Models\Repartidor;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -16,10 +16,10 @@ class AuthApiController extends Controller
     public function login(Request $request)
     {
         $request->validate([
-            'email'    => 'required|email',
+            'email' => 'required|email',
             'password' => 'required',
-            'device'   => 'nullable|string|max:60',
-            'codigo'   => 'nullable|string|max:20',
+            'device' => 'nullable|string|max:60',
+            'codigo' => 'nullable|string|max:20',
         ]);
 
         $user = User::where('email', $request->email)->first();
@@ -47,7 +47,7 @@ class AuthApiController extends Controller
                     ->log('código de doble factor incorrecto (API)');
 
                 return response()->json([
-                    'message'      => 'Se requiere el código de verificación en dos pasos.',
+                    'message' => 'Se requiere el código de verificación en dos pasos.',
                     'requiere_2fa' => true,
                 ], 422);
             }
@@ -66,16 +66,16 @@ class AuthApiController extends Controller
 
         return response()->json([
             'token' => $token,
-            'user'  => [
-                'id'    => $user->id,
-                'name'  => $user->name,
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
                 'email' => $user->email,
                 'roles' => $user->getRoleNames(),
             ],
             'repartidor' => $repartidor ? [
-                'id'       => $repartidor->id,
-                'nombre'   => $repartidor->nombre,
-                'estado'   => $repartidor->estado,
+                'id' => $repartidor->id,
+                'nombre' => $repartidor->nombre,
+                'estado' => $repartidor->estado,
                 'telefono' => $repartidor->telefono,
             ] : null,
         ]);
@@ -84,13 +84,14 @@ class AuthApiController extends Controller
     public function me(Request $request)
     {
         return response()->json([
-            'user'  => $request->user()->load('roles'),
+            'user' => $request->user()->load('roles'),
         ]);
     }
 
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();
+
         return response()->json(['ok' => true]);
     }
 }

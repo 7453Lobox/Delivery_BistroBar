@@ -19,8 +19,8 @@ it('manda al login a quien no ha iniciado sesión', function (string $ruta) {
 it('lleva a cada rol a su pantalla de inicio', function (string $rol, string $destino) {
     $this->actingAs(usuarioConRol($rol))->get('/inicio')->assertRedirect(route($destino));
 })->with([
-    'admin'      => ['admin', 'dashboard'],
-    'operador'   => ['operador', 'dashboard'],
+    'admin' => ['admin', 'dashboard'],
+    'operador' => ['operador', 'dashboard'],
     'repartidor' => ['repartidor', 'repartidor.index'],
 ]);
 
@@ -41,21 +41,21 @@ it('no obliga al operador a activar el doble factor', function () {
 */
 dataset('pantallas', [
     //                         ruta                     super  admin  operador  repartidor
-    'dashboard'            => ['dashboard',              200,   200,   200,      403],
-    'pedidos'              => ['pedidos.index',          200,   200,   200,      403],
-    'nuevo pedido'         => ['pedidos.create',         200,   200,   200,      403],
-    'clientes'             => ['clientes.index',         200,   200,   200,      403],
-    'productos'            => ['productos.index',        200,   200,   200,      403],
-    'inventario'           => ['inventario.index',       200,   200,   200,      403],
-    'entregas'             => ['entregas.index',         200,   200,   200,      200],
-    'pagos'                => ['pagos.index',            200,   200,   200,      403],
-    'cupones'              => ['cupones.index',          200,   200,   200,      403],
-    'reportes'             => ['reportes.index',         200,   200,   403,      403],
-    'usuarios'             => ['usuarios.index',         200,   200,   403,      403],
-    'bitácora'             => ['bitacora.index',         200,   200,   403,      403],
-    'zonas'                => ['zonas.index',            200,   403,   403,      403],
-    'configuración'        => ['configuracion.index',    200,   403,   403,      403],
-    'backups'              => ['backups.index',          200,   403,   403,      403],
+    'dashboard' => ['dashboard',              200,   200,   200,      403],
+    'pedidos' => ['pedidos.index',          200,   200,   200,      403],
+    'nuevo pedido' => ['pedidos.create',         200,   200,   200,      403],
+    'clientes' => ['clientes.index',         200,   200,   200,      403],
+    'productos' => ['productos.index',        200,   200,   200,      403],
+    'inventario' => ['inventario.index',       200,   200,   200,      403],
+    'entregas' => ['entregas.index',         200,   200,   200,      200],
+    'pagos' => ['pagos.index',            200,   200,   200,      403],
+    'cupones' => ['cupones.index',          200,   200,   200,      403],
+    'reportes' => ['reportes.index',         200,   200,   403,      403],
+    'usuarios' => ['usuarios.index',         200,   200,   403,      403],
+    'bitácora' => ['bitacora.index',         200,   200,   403,      403],
+    'zonas' => ['zonas.index',            200,   403,   403,      403],
+    'configuración' => ['configuracion.index',    200,   403,   403,      403],
+    'backups' => ['backups.index',          200,   403,   403,      403],
 ]);
 
 it('respeta los permisos de cada rol', function (string $ruta, int $super, int $admin, int $operador, int $repartidor) {

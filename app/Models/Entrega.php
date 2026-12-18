@@ -2,16 +2,17 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\Concerns\RegistraActividad;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Entrega extends Model
 {
     use RegistraActividad;
 
     protected static string $bitacoraModulo = 'entregas';
+
     protected static array $bitacoraIgnorar = ['firma_cliente'];
 
     use HasFactory;
@@ -25,12 +26,12 @@ class Entrega extends Model
     ];
 
     protected $casts = [
-        'fecha_asignacion'      => 'datetime',
-        'fecha_recogida'        => 'datetime',
-        'fecha_entrega_estimada'=> 'datetime',
-        'fecha_entrega_real'    => 'datetime',
-        'distancia_km'          => 'decimal:2',
-        'calificacion'          => 'decimal:2',
+        'fecha_asignacion' => 'datetime',
+        'fecha_recogida' => 'datetime',
+        'fecha_entrega_estimada' => 'datetime',
+        'fecha_entrega_real' => 'datetime',
+        'distancia_km' => 'decimal:2',
+        'calificacion' => 'decimal:2',
     ];
 
     /** @return BelongsTo<Pedido, $this> */
@@ -53,14 +54,14 @@ class Entrega extends Model
 
     public function getEstadoBadgeAttribute(): string
     {
-        return match($this->estado) {
-            'asignado'  => 'warning',
-            'recogido'  => 'info',
+        return match ($this->estado) {
+            'asignado' => 'warning',
+            'recogido' => 'info',
             'en_camino' => 'primary',
             'entregado' => 'success',
-            'fallido'   => 'danger',
-            'devuelto'  => 'dark',
-            default     => 'secondary',
+            'fallido' => 'danger',
+            'devuelto' => 'dark',
+            default => 'secondary',
         };
     }
 }

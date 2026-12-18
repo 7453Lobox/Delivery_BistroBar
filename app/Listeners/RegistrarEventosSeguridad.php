@@ -18,19 +18,19 @@ class RegistrarEventosSeguridad
     public function subscribe(Dispatcher $events): array
     {
         $mapa = [
-            Login::class         => 'login',
-            Logout::class        => 'logout',
-            Failed::class        => 'fallido',
+            Login::class => 'login',
+            Logout::class => 'logout',
+            Failed::class => 'fallido',
             PasswordReset::class => 'restablecida',
         ];
 
         $fortify = [
-            'Laravel\Fortify\Events\TwoFactorAuthenticationEnabled'   => 'dosfa_habilitado',
+            'Laravel\Fortify\Events\TwoFactorAuthenticationEnabled' => 'dosfa_habilitado',
             'Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed' => 'dosfa_confirmado',
-            'Laravel\Fortify\Events\TwoFactorAuthenticationDisabled'  => 'dosfa_desactivado',
-            'Laravel\Fortify\Events\RecoveryCodesGenerated'           => 'codigos_regenerados',
-            'Laravel\Fortify\Events\RecoveryCodeReplaced'             => 'codigo_recuperacion_usado',
-            'Laravel\Fortify\Events\TwoFactorAuthenticationFailed'    => 'dosfa_fallido',
+            'Laravel\Fortify\Events\TwoFactorAuthenticationDisabled' => 'dosfa_desactivado',
+            'Laravel\Fortify\Events\RecoveryCodesGenerated' => 'codigos_regenerados',
+            'Laravel\Fortify\Events\RecoveryCodeReplaced' => 'codigo_recuperacion_usado',
+            'Laravel\Fortify\Events\TwoFactorAuthenticationFailed' => 'dosfa_fallido',
         ];
 
         foreach ($fortify as $clase => $metodo) {
@@ -67,12 +67,35 @@ class RegistrarEventosSeguridad
         $this->registrar('clave_restablecida', 'restableció su contraseña', $e->user);
     }
 
-    public function dosfa_habilitado($e): void { $this->registrar('2fa_iniciado', 'empezó a activar el doble factor', $e->user); }
-    public function dosfa_confirmado($e): void { $this->registrar('2fa_activado', 'activó el doble factor', $e->user); }
-    public function dosfa_desactivado($e): void { $this->registrar('2fa_desactivado', 'desactivó el doble factor', $e->user); }
-    public function codigos_regenerados($e): void { $this->registrar('2fa_codigos', 'generó nuevos códigos de recuperación', $e->user); }
-    public function codigo_recuperacion_usado($e): void { $this->registrar('2fa_codigo_recuperacion', 'entró con un código de recuperación', $e->user); }
-    public function dosfa_fallido($e): void { $this->registrar('2fa_fallido', 'código de doble factor incorrecto', $e->user); }
+    public function dosfa_habilitado($e): void
+    {
+        $this->registrar('2fa_iniciado', 'empezó a activar el doble factor', $e->user);
+    }
+
+    public function dosfa_confirmado($e): void
+    {
+        $this->registrar('2fa_activado', 'activó el doble factor', $e->user);
+    }
+
+    public function dosfa_desactivado($e): void
+    {
+        $this->registrar('2fa_desactivado', 'desactivó el doble factor', $e->user);
+    }
+
+    public function codigos_regenerados($e): void
+    {
+        $this->registrar('2fa_codigos', 'generó nuevos códigos de recuperación', $e->user);
+    }
+
+    public function codigo_recuperacion_usado($e): void
+    {
+        $this->registrar('2fa_codigo_recuperacion', 'entró con un código de recuperación', $e->user);
+    }
+
+    public function dosfa_fallido($e): void
+    {
+        $this->registrar('2fa_fallido', 'código de doble factor incorrecto', $e->user);
+    }
 
     private function registrar(string $evento, string $descripcion, $usuario = null, array $extra = []): void
     {

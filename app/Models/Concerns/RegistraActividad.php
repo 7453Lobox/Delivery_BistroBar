@@ -22,7 +22,7 @@ trait RegistraActividad
     {
         $ignorar = array_merge(
             ['created_at', 'updated_at', 'deleted_at', 'password', 'remember_token',
-             'two_factor_secret', 'two_factor_recovery_codes'],
+                'two_factor_secret', 'two_factor_recovery_codes'],
             static::opcionBitacora('bitacoraIgnorar', [])
         );
 
@@ -33,11 +33,11 @@ trait RegistraActividad
             ->dontSubmitEmptyLogs()
             ->useLogName(static::opcionBitacora('bitacoraModulo', 'general'))
             ->setDescriptionForEvent(fn (string $evento) => match ($evento) {
-                'created'  => 'creó',
-                'updated'  => 'modificó',
-                'deleted'  => 'eliminó',
+                'created' => 'creó',
+                'updated' => 'modificó',
+                'deleted' => 'eliminó',
                 'restored' => 'restauró',
-                default    => $evento,
+                default => $evento,
             });
 
         $silenciar = static::opcionBitacora('bitacoraSilenciar', []);

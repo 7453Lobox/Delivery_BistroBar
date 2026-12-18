@@ -18,10 +18,13 @@ use Illuminate\Support\Facades\DB;
  */
 class PedidoEstadoService
 {
-    public const ORIGEN_WEB        = 'web';
+    public const ORIGEN_WEB = 'web';
+
     public const ORIGEN_REPARTIDOR = 'repartidor';
-    public const ORIGEN_API        = 'api';
-    public const ORIGEN_SISTEMA    = 'sistema';
+
+    public const ORIGEN_API = 'api';
+
+    public const ORIGEN_SISTEMA = 'sistema';
 
     /**
      * Cambia el estado del pedido o lanza TransicionInvalida con un mensaje legible.
@@ -33,14 +36,14 @@ class PedidoEstadoService
         ?User $usuario = null,
         string $origen = self::ORIGEN_WEB,
     ): Pedido {
-        $nuevo   = $nuevo instanceof EstadoPedido ? $nuevo : $this->estadoDesdeTexto($nuevo);
+        $nuevo = $nuevo instanceof EstadoPedido ? $nuevo : $this->estadoDesdeTexto($nuevo);
         $usuario ??= auth()->user();
-        $motivo  = trim((string) $motivo) ?: null;
+        $motivo = trim((string) $motivo) ?: null;
 
         DB::transaction(function () use ($pedido, $nuevo, $motivo, $usuario, $origen) {
             // Estado real en la base de datos, con la fila bloqueada hasta el final.
             $bloqueado = Pedido::whereKey($pedido->getKey())->lockForUpdate()->firstOrFail();
-            $actual    = EstadoPedido::from($bloqueado->estado);
+            $actual = EstadoPedido::from($bloqueado->estado);
 
             $this->validar($actual, $nuevo, $motivo, $usuario);
 
@@ -54,12 +57,12 @@ class PedidoEstadoService
             $pedido->forceFill($datos)->save();
 
             PedidoEstado::create([
-                'pedido_id'       => $pedido->id,
+                'pedido_id' => $pedido->id,
                 'estado_anterior' => $actual->value,
-                'estado_nuevo'    => $nuevo->value,
-                'user_id'         => $usuario?->id,
-                'origen'          => $origen,
-                'motivo'          => $motivo,
+                'estado_nuevo' => $nuevo->value,
+                'user_id' => $usuario?->id,
+                'origen' => $origen,
+                'motivo' => $motivo,
             ]);
 
             $this->efectos($pedido, $actual, $nuevo);
@@ -90,8 +93,8 @@ class PedidoEstadoService
     ): void {
         $destino = match ($estadoEntrega) {
             'recogido', 'en_camino' => EstadoPedido::EnCamino,
-            'entregado'             => EstadoPedido::Entregado,
-            default                 => null, // asignado, fallido: el pedido no cambia; devuelto lo maneja EntregaService
+            'entregado' => EstadoPedido::Entregado,
+            default => null, // asignado, fallido: el pedido no cambia; devuelto lo maneja EntregaService
         };
 
         $actual = $pedido->fresh()->estado;
@@ -114,11 +117,11 @@ class PedidoEstadoService
     public function registrarCreacion(Pedido $pedido, ?User $usuario = null, string $origen = self::ORIGEN_WEB): void
     {
         PedidoEstado::create([
-            'pedido_id'       => $pedido->id,
+            'pedido_id' => $pedido->id,
             'estado_anterior' => null,
-            'estado_nuevo'    => $pedido->estado ?? EstadoPedido::Pendiente->value,
-            'user_id'         => ($usuario ?? auth()->user())?->id,
-            'origen'          => $origen,
+            'estado_nuevo' => $pedido->estado ?? EstadoPedido::Pendiente->value,
+            'user_id' => ($usuario ?? auth()->user())?->id,
+            'origen' => $origen,
         ]);
     }
 
@@ -179,8 +182,8 @@ class PedidoEstadoService
         match ($nuevo) {
             EstadoPedido::Entregado => $entregas->cerrarAbiertas($pedido, 'entregado'),
             EstadoPedido::Cancelado => $entregas->cerrarAbiertas($pedido, 'fallido', 'Pedido cancelado'),
-            EstadoPedido::Devuelto  => $entregas->cerrarAbiertas($pedido, 'devuelto', 'Pedido devuelto'),
-            default                 => null,
+            EstadoPedido::Devuelto => $entregas->cerrarAbiertas($pedido, 'devuelto', 'Pedido devuelto'),
+            default => null,
         };
 
         // Si el pedido termina sin entregas abiertas (p. ej. cancelado), el

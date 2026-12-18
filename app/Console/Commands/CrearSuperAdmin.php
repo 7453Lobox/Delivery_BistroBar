@@ -40,7 +40,7 @@ class CrearSuperAdmin extends Command
         $validador = Validator::make(
             ['email' => $email, 'password' => $password, 'password_confirmation' => $confirmacion],
             [
-                'email'    => ['required', 'email'],
+                'email' => ['required', 'email'],
                 'password' => ['required', 'confirmed', Password::min(12)->letters()->numbers()],
             ]
         );
@@ -56,9 +56,9 @@ class CrearSuperAdmin extends Command
         $user = User::updateOrCreate(
             ['email' => $email],
             [
-                'name'              => $nombre,
-                'password'          => Hash::make($password),
-                'activo'            => true,
+                'name' => $nombre,
+                'password' => Hash::make($password),
+                'activo' => true,
                 'email_verified_at' => now(),
             ]
         );

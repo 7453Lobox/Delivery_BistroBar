@@ -48,14 +48,14 @@ class PedidoEstadoTest extends TestCase
     private function pedido(string $estado = 'pendiente', int $stock = 10, int $cantidad = 2): Pedido
     {
         $cliente = Cliente::forceCreate(['nombre' => 'Ana', 'telefono' => '3001234567', 'direccion' => 'Calle 1']);
-        $categoria = Categoria::forceCreate(['nombre' => 'Platos', 'slug' => 'platos-' . uniqid()]);
+        $categoria = Categoria::forceCreate(['nombre' => 'Platos', 'slug' => 'platos-'.uniqid()]);
         $producto = Producto::forceCreate([
-            'categoria_id' => $categoria->id, 'codigo' => 'P-' . uniqid(), 'nombre' => 'Hamburguesa',
+            'categoria_id' => $categoria->id, 'codigo' => 'P-'.uniqid(), 'nombre' => 'Hamburguesa',
             'precio' => 10, 'stock' => $stock,
         ]);
 
         $pedido = Pedido::forceCreate([
-            'numero' => 'PED-' . uniqid(), 'cliente_id' => $cliente->id, 'user_id' => $this->usuario('operador')->id,
+            'numero' => 'PED-'.uniqid(), 'cliente_id' => $cliente->id, 'user_id' => $this->usuario('operador')->id,
             'direccion_entrega' => 'Calle 1', 'estado' => $estado,
             'subtotal' => 10 * $cantidad, 'total' => 10 * $cantidad,
         ]);
@@ -106,7 +106,7 @@ class PedidoEstadoTest extends TestCase
     #[DataProvider('transicionesValidas')]
     public function test_transicion_valida_cambia_el_estado_y_queda_en_el_historial(string $desde, string $hacia): void
     {
-        $admin  = $this->usuario('admin');
+        $admin = $this->usuario('admin');
         $pedido = $this->pedido($desde);
 
         $this->servicio->cambiar($pedido, $hacia, 'motivo de prueba', $admin);
@@ -122,13 +122,13 @@ class PedidoEstadoTest extends TestCase
         return [
             'entregado no vuelve a pendiente' => ['entregado', 'pendiente'],
             'entregado no vuelve a en camino' => ['entregado', 'en_camino'],
-            'cancelado es final'              => ['cancelado', 'confirmado'],
-            'devuelto es final'               => ['devuelto', 'entregado'],
-            'pendiente no salta a en camino'  => ['pendiente', 'en_camino'],
-            'pendiente no salta a entregado'  => ['pendiente', 'entregado'],
-            'no se retrocede'                 => ['listo', 'preparando'],
-            'en camino no se cancela'         => ['en_camino', 'cancelado'],
-            'mismo estado'                    => ['confirmado', 'confirmado'],
+            'cancelado es final' => ['cancelado', 'confirmado'],
+            'devuelto es final' => ['devuelto', 'entregado'],
+            'pendiente no salta a en camino' => ['pendiente', 'en_camino'],
+            'pendiente no salta a entregado' => ['pendiente', 'entregado'],
+            'no se retrocede' => ['listo', 'preparando'],
+            'en camino no se cancela' => ['en_camino', 'cancelado'],
+            'mismo estado' => ['confirmado', 'confirmado'],
         ];
     }
 
@@ -201,7 +201,7 @@ class PedidoEstadoTest extends TestCase
 
     public function test_el_stock_se_descuenta_una_sola_vez_al_confirmar(): void
     {
-        $pedido   = $this->pedido('pendiente', stock: 10, cantidad: 3);
+        $pedido = $this->pedido('pendiente', stock: 10, cantidad: 3);
         $operador = $this->usuario('operador');
         $producto = $pedido->items()->first()->producto;
 
@@ -246,7 +246,7 @@ class PedidoEstadoTest extends TestCase
     public function test_la_ficha_muestra_solo_las_transiciones_validas_y_el_historial(): void
     {
         $operador = $this->usuario('operador');
-        $pedido   = $this->pedido('pendiente');
+        $pedido = $this->pedido('pendiente');
         $this->servicio->cambiar($pedido, 'confirmado', null, $operador);
 
         $this->actingAs($operador)->get(route('pedidos.show', $pedido))
@@ -298,8 +298,8 @@ class PedidoEstadoTest extends TestCase
     public function test_la_api_del_repartidor_no_entrega_un_pedido_cancelado(): void
     {
         $userRep = $this->usuario('repartidor');
-        $rep     = $this->repartidor($userRep);
-        $pedido  = $this->pedido('cancelado');
+        $rep = $this->repartidor($userRep);
+        $pedido = $this->pedido('cancelado');
         $entrega = Entrega::forceCreate([
             'pedido_id' => $pedido->id, 'repartidor_id' => $rep->id, 'asignado_por' => $userRep->id,
             'estado' => 'en_camino', 'fecha_asignacion' => now(),
@@ -316,8 +316,8 @@ class PedidoEstadoTest extends TestCase
     public function test_la_api_del_repartidor_entrega_un_pedido_en_camino(): void
     {
         $userRep = $this->usuario('repartidor');
-        $rep     = $this->repartidor($userRep);
-        $pedido  = $this->pedido('en_camino');
+        $rep = $this->repartidor($userRep);
+        $pedido = $this->pedido('en_camino');
         $entrega = Entrega::forceCreate([
             'pedido_id' => $pedido->id, 'repartidor_id' => $rep->id, 'asignado_por' => $userRep->id,
             'estado' => 'en_camino', 'fecha_asignacion' => now(),

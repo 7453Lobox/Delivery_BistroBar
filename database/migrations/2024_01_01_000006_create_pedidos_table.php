@@ -25,7 +25,7 @@ return new class extends Migration
                 'en_camino',
                 'entregado',
                 'cancelado',
-                'devuelto'
+                'devuelto',
             ])->default('pendiente');
             $table->enum('tipo_pago', ['efectivo', 'tarjeta', 'transferencia', 'yape', 'plin'])->default('efectivo');
             $table->enum('estado_pago', ['pendiente', 'pagado', 'parcial'])->default('pendiente');

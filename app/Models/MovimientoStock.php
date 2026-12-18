@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MovimientoStock extends Model
 {
@@ -16,10 +16,10 @@ class MovimientoStock extends Model
     ];
 
     protected $casts = [
-        'cantidad'        => 'integer',
-        'stock_anterior'  => 'integer',
-        'stock_nuevo'     => 'integer',
-        'costo_unitario'  => 'decimal:2',
+        'cantidad' => 'integer',
+        'stock_anterior' => 'integer',
+        'stock_nuevo' => 'integer',
+        'costo_unitario' => 'decimal:2',
     ];
 
     /** @return BelongsTo<Producto, $this> */
@@ -27,11 +27,13 @@ class MovimientoStock extends Model
     {
         return $this->belongsTo(Producto::class);
     }
+
     /** @return BelongsTo<User, $this> */
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
     /** @return BelongsTo<Pedido, $this> */
     public function pedido(): BelongsTo
     {
@@ -47,9 +49,9 @@ class MovimientoStock extends Model
 
         return [
             'entrada' => 'Entrada',
-            'salida'  => 'Salida (venta)',
-            'ajuste'  => 'Ajuste manual',
-            'merma'   => 'Merma',
+            'salida' => 'Salida (venta)',
+            'ajuste' => 'Ajuste manual',
+            'merma' => 'Merma',
         ][$this->tipo] ?? $this->tipo;
     }
 
@@ -57,9 +59,9 @@ class MovimientoStock extends Model
     {
         return [
             'entrada' => 'success',
-            'salida'  => 'primary',
-            'ajuste'  => 'warning',
-            'merma'   => 'danger',
+            'salida' => 'primary',
+            'ajuste' => 'warning',
+            'merma' => 'danger',
         ][$this->tipo] ?? 'secondary';
     }
 }

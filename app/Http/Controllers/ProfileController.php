@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 
@@ -27,7 +26,7 @@ class ProfileController extends Controller
         $user = $request->user();
 
         $request->validate([
-            'name'     => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
             'telefono' => ['nullable', 'string', 'max:20'],
         ]);
 
@@ -43,8 +42,8 @@ class ProfileController extends Controller
     public function destroy(Request $request)
     {
         $request->validate([
-            'password'              => ['required', 'current_password'],
-            'new_password'          => ['required', Password::defaults(), 'confirmed'],
+            'password' => ['required', 'current_password'],
+            'new_password' => ['required', Password::defaults(), 'confirmed'],
         ]);
 
         $request->user()->update([

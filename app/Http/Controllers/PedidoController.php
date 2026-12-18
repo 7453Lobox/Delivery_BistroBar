@@ -2,25 +2,28 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Routing\Controllers\HasMiddleware;
-use Illuminate\Routing\Controllers\Middleware;
-
 use App\Enums\EstadoPedido;
 use App\Exceptions\CuponInvalido;
 use App\Exceptions\StockInsuficiente;
-use App\Services\CuponService;
-use App\Services\PedidoEstadoService;
-use App\Services\StockService;
-use Illuminate\Validation\Rule;
-use App\Models\Pedido;
+use App\Models\Actividad;
 use App\Models\Cliente;
+use App\Models\Entrega;
+use App\Models\Pago;
+use App\Models\Pedido;
+use App\Models\PedidoItem;
 use App\Models\Producto;
 use App\Models\Repartidor;
-use App\Models\PedidoItem;
 use App\Models\Zona;
+use App\Services\CuponService;
+use App\Services\NotificacionService;
+use App\Services\PedidoEstadoService;
+use App\Services\StockService;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class PedidoController extends Controller implements HasMiddleware
 {
@@ -43,7 +46,7 @@ class PedidoController extends Controller implements HasMiddleware
             $b = $request->buscar;
             $query->where(function ($q) use ($b) {
                 $q->where('numero', 'like', "%{$b}%")
-                  ->orWhereHas('cliente', fn($c) => $c->where('nombre', 'like', "%{$b}%")->orWhere('telefono', 'like', "%{$b}%"));
+                    ->orWhereHas('cliente', fn ($c) => $c->where('nombre', 'like', "%{$b}%")->orWhere('telefono', 'like', "%{$b}%"));
             });
         }
         if ($request->filled('estado')) {
@@ -56,7 +59,7 @@ class PedidoController extends Controller implements HasMiddleware
             $query->where('repartidor_id', $request->repartidor_id);
         }
 
-        $pedidos      = $query->latest()->paginate(20)->withQueryString();
+        $pedidos = $query->latest()->paginate(20)->withQueryString();
         $repartidores = Repartidor::activos()->get();
 
         return view('pedidos.index', compact('pedidos', 'repartidores'));
@@ -64,10 +67,10 @@ class PedidoController extends Controller implements HasMiddleware
 
     public function create()
     {
-        $clientes     = Cliente::activos()->orderBy('nombre')->get();
-        $productos    = Producto::disponibles()->with('categoria')->orderBy('nombre')->get();
+        $clientes = Cliente::activos()->orderBy('nombre')->get();
+        $productos = Producto::disponibles()->with('categoria')->orderBy('nombre')->get();
         $repartidores = Repartidor::disponibles()->get();
-        $zonas        = Zona::activas()->get();
+        $zonas = Zona::activas()->get();
 
         return view('pedidos.create', compact('clientes', 'productos', 'repartidores', 'zonas'));
     }
@@ -75,17 +78,17 @@ class PedidoController extends Controller implements HasMiddleware
     public function store(Request $request, PedidoEstadoService $estados, CuponService $cupones)
     {
         $request->validate([
-            'cliente_id'        => 'required|exists:clientes,id',
+            'cliente_id' => 'required|exists:clientes,id',
             'direccion_entrega' => 'required|string',
-            'tipo_pago'         => 'required|in:efectivo,tarjeta,transferencia,yape,plin',
+            'tipo_pago' => 'required|in:efectivo,tarjeta,transferencia,yape,plin',
             // F4-05: con zonas activas el costo sale de la zona; sin zonas se escribe a mano.
-            'zona_id'           => [Zona::activas()->exists() ? 'required' : 'nullable', Rule::exists('zonas', 'id')->where('activo', true)],
-            'costo_delivery'    => 'nullable|numeric|min:0',
-            'descuento'         => 'nullable|numeric|min:0',
-            'codigo_cupon'      => 'nullable|string|max:30',
-            'items'             => 'required|array|min:1',
+            'zona_id' => [Zona::activas()->exists() ? 'required' : 'nullable', Rule::exists('zonas', 'id')->where('activo', true)],
+            'costo_delivery' => 'nullable|numeric|min:0',
+            'descuento' => 'nullable|numeric|min:0',
+            'codigo_cupon' => 'nullable|string|max:30',
+            'items' => 'required|array|min:1',
             'items.*.producto_id' => 'required|exists:productos,id',
-            'items.*.cantidad'    => 'required|integer|min:1',
+            'items.*.cantidad' => 'required|integer|min:1',
         ]);
 
         // Precios y subtotal siempre desde la base de datos, nunca desde el formulario.
@@ -104,16 +107,16 @@ class PedidoController extends Controller implements HasMiddleware
             }
             $cantidades[$producto->id] = ($cantidades[$producto->id] ?? 0) + (int) $item['cantidad'];
 
-            $precio   = $producto->precio_final;
-            $sub      = $precio * $item['cantidad'];
+            $precio = $producto->precio_final;
+            $sub = $precio * $item['cantidad'];
             $subtotal += $sub;
             $itemsData[] = [
-                'producto_id'    => $producto->id,
-                'nombre_producto'=> $producto->nombre,
-                'precio_unitario'=> $precio,
-                'cantidad'       => $item['cantidad'],
-                'subtotal'       => $sub,
-                'notas'          => $item['notas'] ?? null,
+                'producto_id' => $producto->id,
+                'nombre_producto' => $producto->nombre,
+                'precio_unitario' => $precio,
+                'cantidad' => $item['cantidad'],
+                'subtotal' => $sub,
+                'notas' => $item['notas'] ?? null,
             ];
         }
 
@@ -131,7 +134,7 @@ class PedidoController extends Controller implements HasMiddleware
         $zona = $request->zona_id ? Zona::find($request->zona_id) : null;
         if ($zona && $subtotal < (float) $zona->monto_minimo_pedido) {
             $mensaje = "El pedido mínimo para la zona {$zona->nombre} es S/ "
-                . number_format((float) $zona->monto_minimo_pedido, 2) . ' (los productos suman S/ ' . number_format($subtotal, 2) . ').';
+                .number_format((float) $zona->monto_minimo_pedido, 2).' (los productos suman S/ '.number_format($subtotal, 2).').';
 
             return back()->withErrors(['zona_id' => $mensaje])->with('error', $mensaje)->withInput();
         }
@@ -154,31 +157,31 @@ class PedidoController extends Controller implements HasMiddleware
             $descuento = round($descuentoCupon + $descuentoManual, 2);
             if ($descuento > $subtotal) {
                 DB::rollBack();
-                $mensaje = 'El descuento' . ($cupon ? ' (cupón + manual)' : '') . ' no puede ser mayor que el subtotal de los productos ('
-                    . number_format($subtotal, 2) . ').';
+                $mensaje = 'El descuento'.($cupon ? ' (cupón + manual)' : '').' no puede ser mayor que el subtotal de los productos ('
+                    .number_format($subtotal, 2).').';
 
                 return back()->withErrors(['descuento' => $mensaje])->with('error', $mensaje)->withInput();
             }
             $total = $subtotal + $costoDelivery - $descuento;
 
             $pedido = Pedido::create([
-                'numero'             => Pedido::generarNumero(),
-                'cliente_id'         => $request->cliente_id,
-                'user_id'            => auth()->id(),
-                'direccion_entrega'  => $request->direccion_entrega,
+                'numero' => Pedido::generarNumero(),
+                'cliente_id' => $request->cliente_id,
+                'user_id' => auth()->id(),
+                'direccion_entrega' => $request->direccion_entrega,
                 'referencia_entrega' => $request->referencia_entrega,
-                'distrito_entrega'   => $request->distrito_entrega ?: $zona?->distrito,
-                'zona_id'            => $zona?->id,
-                'tipo_pago'          => $request->tipo_pago,
-                'estado_pago'        => 'pendiente',
-                'costo_delivery'     => $costoDelivery,
-                'descuento'          => $descuento,
-                'cupon_id'           => $cupon?->id,
-                'codigo_cupon'       => $cupon?->codigo,
-                'subtotal'           => $subtotal,
-                'total'              => $total,
-                'notas'              => $request->notas,
-                'fecha_programada'   => $request->fecha_programada,
+                'distrito_entrega' => $request->distrito_entrega ?: $zona?->distrito,
+                'zona_id' => $zona?->id,
+                'tipo_pago' => $request->tipo_pago,
+                'estado_pago' => 'pendiente',
+                'costo_delivery' => $costoDelivery,
+                'descuento' => $descuento,
+                'cupon_id' => $cupon?->id,
+                'codigo_cupon' => $cupon?->codigo,
+                'subtotal' => $subtotal,
+                'total' => $total,
+                'notas' => $request->notas,
+                'fecha_programada' => $request->fecha_programada,
             ]);
 
             foreach ($itemsData as $item) {
@@ -210,11 +213,11 @@ class PedidoController extends Controller implements HasMiddleware
         $repartidores = Repartidor::disponibles()->get();
 
         // Historial desde la bitácora: el pedido, sus pagos y sus entregas
-        $historial = \App\Models\Actividad::with(['causer', 'subject'])
+        $historial = Actividad::with(['causer', 'subject'])
             ->where(function ($q) use ($pedido) {
                 $q->where(fn ($w) => $w->where('subject_type', Pedido::class)->where('subject_id', $pedido->id))
-                  ->orWhere(fn ($w) => $w->where('subject_type', \App\Models\Pago::class)->whereIn('subject_id', $pedido->pagos->pluck('id')))
-                  ->orWhere(fn ($w) => $w->where('subject_type', \App\Models\Entrega::class)->whereIn('subject_id', $pedido->entregas->pluck('id')));
+                    ->orWhere(fn ($w) => $w->where('subject_type', Pago::class)->whereIn('subject_id', $pedido->pagos->pluck('id')))
+                    ->orWhere(fn ($w) => $w->where('subject_type', Entrega::class)->whereIn('subject_id', $pedido->entregas->pluck('id')));
             })
             ->latest('id')->limit(50)->get();
 
@@ -226,9 +229,10 @@ class PedidoController extends Controller implements HasMiddleware
         if (Gate::denies('update', $pedido)) {
             return back()->with('error', 'No tienes permiso para editar este pedido o ya está cerrado.');
         }
-        $clientes     = Cliente::activos()->orderBy('nombre')->get();
-        $productos    = Producto::disponibles()->with('categoria')->get();
+        $clientes = Cliente::activos()->orderBy('nombre')->get();
+        $productos = Producto::disponibles()->with('categoria')->get();
         $repartidores = Repartidor::where('activo', true)->get();
+
         return view('pedidos.edit', compact('pedido', 'clientes', 'productos', 'repartidores'));
     }
 
@@ -240,7 +244,7 @@ class PedidoController extends Controller implements HasMiddleware
         // valida la transición. El repartidor tampoco: solo con "Asignar repartidor"
         // (F4-03), que crea la entrega y exige un pedido confirmado.
         $datos = $request->validate([
-            'notas'            => 'nullable|string',
+            'notas' => 'nullable|string',
             'fecha_programada' => 'nullable|date',
         ]);
 
@@ -268,7 +272,8 @@ class PedidoController extends Controller implements HasMiddleware
 
     public function notificarWhatsapp(Pedido $pedido)
     {
-        $datos = app(\App\Services\NotificacionService::class)->whatsappPedido($pedido);
+        $datos = app(NotificacionService::class)->whatsappPedido($pedido);
+
         return response()->json($datos);
     }
 

@@ -12,39 +12,39 @@ use Illuminate\Support\Facades\Route;
 class Bitacora
 {
     public const MODULOS = [
-        'seguridad'     => 'Seguridad',
-        'pedidos'       => 'Pedidos',
-        'pagos'         => 'Pagos',
-        'entregas'      => 'Entregas',
-        'productos'     => 'Productos',
-        'clientes'      => 'Clientes',
-        'repartidores'  => 'Repartidores',
-        'usuarios'      => 'Usuarios',
-        'cupones'       => 'Cupones',
-        'zonas'         => 'Zonas',
+        'seguridad' => 'Seguridad',
+        'pedidos' => 'Pedidos',
+        'pagos' => 'Pagos',
+        'entregas' => 'Entregas',
+        'productos' => 'Productos',
+        'clientes' => 'Clientes',
+        'repartidores' => 'Repartidores',
+        'usuarios' => 'Usuarios',
+        'cupones' => 'Cupones',
+        'zonas' => 'Zonas',
         'configuracion' => 'Configuración',
-        'general'       => 'General',
+        'general' => 'General',
     ];
 
     public const EVENTOS = [
-        'created'                 => ['Creación', 'success'],
-        'updated'                 => ['Cambio', 'primary'],
-        'deleted'                 => ['Eliminación', 'danger'],
-        'restored'                => ['Restauración', 'info'],
-        'rol_cambiado'            => ['Cambio de rol', 'warning'],
-        'inicio_sesion'           => ['Inicio de sesión', 'secondary'],
-        'cierre_sesion'           => ['Cierre de sesión', 'secondary'],
-        'login_fallido'           => ['Login fallido', 'danger'],
-        'login_bloqueado'         => ['Bloqueo por intentos', 'danger'],
-        'clave_restablecida'      => ['Contraseña restablecida', 'warning'],
-        '2fa_iniciado'            => ['2FA en configuración', 'info'],
-        '2fa_activado'            => ['2FA activado', 'success'],
-        '2fa_desactivado'         => ['2FA desactivado', 'danger'],
-        '2fa_codigos'             => ['Códigos 2FA regenerados', 'warning'],
+        'created' => ['Creación', 'success'],
+        'updated' => ['Cambio', 'primary'],
+        'deleted' => ['Eliminación', 'danger'],
+        'restored' => ['Restauración', 'info'],
+        'rol_cambiado' => ['Cambio de rol', 'warning'],
+        'inicio_sesion' => ['Inicio de sesión', 'secondary'],
+        'cierre_sesion' => ['Cierre de sesión', 'secondary'],
+        'login_fallido' => ['Login fallido', 'danger'],
+        'login_bloqueado' => ['Bloqueo por intentos', 'danger'],
+        'clave_restablecida' => ['Contraseña restablecida', 'warning'],
+        '2fa_iniciado' => ['2FA en configuración', 'info'],
+        '2fa_activado' => ['2FA activado', 'success'],
+        '2fa_desactivado' => ['2FA desactivado', 'danger'],
+        '2fa_codigos' => ['Códigos 2FA regenerados', 'warning'],
         '2fa_codigo_recuperacion' => ['Entró con código de recuperación', 'warning'],
-        '2fa_fallido'             => ['Código 2FA incorrecto', 'danger'],
-        'bitacora_exportada'      => ['Bitácora exportada', 'info'],
-        'bitacora_verificada'     => ['Bitácora verificada', 'info'],
+        '2fa_fallido' => ['Código 2FA incorrecto', 'danger'],
+        'bitacora_exportada' => ['Bitácora exportada', 'info'],
+        'bitacora_verificada' => ['Bitácora verificada', 'info'],
     ];
 
     /** Eventos que se muestran resaltados como alertas de seguridad. */
@@ -89,11 +89,11 @@ class Bitacora
     public static function valor(mixed $v): string
     {
         return match (true) {
-            is_null($v)  => '—',
-            is_bool($v)  => $v ? 'Sí' : 'No',
+            is_null($v) => '—',
+            is_bool($v) => $v ? 'Sí' : 'No',
             is_array($v) && $v === [] => '—',
             is_array($v) => json_encode($v, JSON_UNESCAPED_UNICODE),
-            default      => mb_strimwidth((string) $v, 0, 120, '…'),
+            default => mb_strimwidth((string) $v, 0, 120, '…'),
         };
     }
 
@@ -112,18 +112,18 @@ class Bitacora
         }
 
         return match ($tipo) {
-            'Pedido'        => "Pedido {$s->numero}",
-            'User'          => "Usuario {$s->name}",
-            'Producto'      => "Producto {$s->nombre}",
-            'Cliente'       => "Cliente {$s->nombre}",
-            'Repartidor'    => "Repartidor {$s->nombre}",
-            'Categoria'     => "Categoría {$s->nombre}",
-            'Cupon'         => "Cupón {$s->codigo}",
-            'Zona'          => "Zona {$s->nombre}",
+            'Pedido' => "Pedido {$s->numero}",
+            'User' => "Usuario {$s->name}",
+            'Producto' => "Producto {$s->nombre}",
+            'Cliente' => "Cliente {$s->nombre}",
+            'Repartidor' => "Repartidor {$s->nombre}",
+            'Categoria' => "Categoría {$s->nombre}",
+            'Cupon' => "Cupón {$s->codigo}",
+            'Zona' => "Zona {$s->nombre}",
             'Configuracion' => "Configuración «{$s->clave}»",
-            'Pago'          => 'Pago #'.$s->id.($s->pedido ? " del pedido {$s->pedido->numero}" : ''),
-            'Entrega'       => 'Entrega #'.$s->id.($s->pedido ? " del pedido {$s->pedido->numero}" : ''),
-            default         => "{$tipo} #{$a->subject_id}",
+            'Pago' => 'Pago #'.$s->id.($s->pedido ? " del pedido {$s->pedido->numero}" : ''),
+            'Entrega' => 'Entrega #'.$s->id.($s->pedido ? " del pedido {$s->pedido->numero}" : ''),
+            default => "{$tipo} #{$a->subject_id}",
         };
     }
 
@@ -136,13 +136,13 @@ class Bitacora
         }
 
         $ruta = match (class_basename($a->subject_type)) {
-            'Pedido'     => ['pedidos.show', $s],
-            'Producto'   => ['productos.show', $s],
-            'Cliente'    => ['clientes.show', $s],
+            'Pedido' => ['pedidos.show', $s],
+            'Producto' => ['productos.show', $s],
+            'Cliente' => ['clientes.show', $s],
             'Repartidor' => ['repartidores.show', $s],
-            'User'       => ['usuarios.edit', $s],
+            'User' => ['usuarios.edit', $s],
             'Pago', 'Entrega' => $s->pedido ? ['pedidos.show', $s->pedido] : null,
-            default      => null,
+            default => null,
         };
 
         return $ruta && Route::has($ruta[0]) ? route($ruta[0], $ruta[1]) : null;
@@ -181,20 +181,20 @@ class Bitacora
         }
 
         $nav = match (true) {
-            str_contains($ua, 'Edg/')     => 'Edge',
-            str_contains($ua, 'OPR/')     => 'Opera',
-            str_contains($ua, 'Chrome/')  => 'Chrome',
+            str_contains($ua, 'Edg/') => 'Edge',
+            str_contains($ua, 'OPR/') => 'Opera',
+            str_contains($ua, 'Chrome/') => 'Chrome',
             str_contains($ua, 'Firefox/') => 'Firefox',
-            str_contains($ua, 'Safari/')  => 'Safari',
-            default                       => 'Otro',
+            str_contains($ua, 'Safari/') => 'Safari',
+            default => 'Otro',
         };
         $so = match (true) {
-            str_contains($ua, 'Windows')   => 'Windows',
-            str_contains($ua, 'Android')   => 'Android',
+            str_contains($ua, 'Windows') => 'Windows',
+            str_contains($ua, 'Android') => 'Android',
             str_contains($ua, 'iPhone'), str_contains($ua, 'iPad') => 'iOS',
-            str_contains($ua, 'Mac OS')    => 'macOS',
-            str_contains($ua, 'Linux')     => 'Linux',
-            default                        => '',
+            str_contains($ua, 'Mac OS') => 'macOS',
+            str_contains($ua, 'Linux') => 'Linux',
+            default => '',
         };
 
         return trim("{$nav} · {$so}", ' ·');

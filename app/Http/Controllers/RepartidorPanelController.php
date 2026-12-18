@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Entrega;
 use App\Models\Repartidor;
-use App\Services\PedidoEstadoService;
 use App\Services\EntregaService;
+use App\Services\PedidoEstadoService;
 use Illuminate\Http\Request;
 
 class RepartidorPanelController extends Controller
@@ -17,6 +17,7 @@ class RepartidorPanelController extends Controller
     {
         $rep = Repartidor::where('user_id', auth()->id())->first();
         abort_if($rep === null, 403, 'No hay un repartidor vinculado a tu cuenta.');
+
         return $rep;
     }
 
@@ -24,15 +25,15 @@ class RepartidorPanelController extends Controller
     {
         $rep = $this->repartidorActual();
 
-        $entregas = Entrega::with('pedido.cliente','pedido.items')
+        $entregas = Entrega::with('pedido.cliente', 'pedido.items')
             ->where('repartidor_id', $rep->id)
-            ->whereIn('estado', ['asignado','recogido','en_camino'])
+            ->whereIn('estado', ['asignado', 'recogido', 'en_camino'])
             ->latest('fecha_asignacion')
             ->get();
 
         $hoy = Entrega::where('repartidor_id', $rep->id)
             ->whereDate('fecha_asignacion', today())
-            ->where('estado','entregado')
+            ->where('estado', 'entregado')
             ->count();
 
         return view('repartidor_panel.index', compact('rep', 'entregas', 'hoy'));
@@ -42,7 +43,8 @@ class RepartidorPanelController extends Controller
     {
         $rep = $this->repartidorActual();
         abort_unless($entrega->repartidor_id === $rep->id, 403);
-        $entrega->load('pedido.cliente','pedido.items.producto','pedido.pagos');
+        $entrega->load('pedido.cliente', 'pedido.items.producto', 'pedido.pagos');
+
         return view('repartidor_panel.detalle', compact('entrega', 'rep'));
     }
 
@@ -52,9 +54,9 @@ class RepartidorPanelController extends Controller
         abort_unless($entrega->repartidor_id === $rep->id, 403);
 
         $request->validate([
-            'estado'        => 'required|in:' . implode(',', EntregaService::PARA_REPARTIDOR),
-            'lat'           => 'nullable|numeric|between:-90,90',
-            'lng'           => 'nullable|numeric|between:-180,180',
+            'estado' => 'required|in:'.implode(',', EntregaService::PARA_REPARTIDOR),
+            'lat' => 'nullable|numeric|between:-90,90',
+            'lng' => 'nullable|numeric|between:-180,180',
             'observaciones' => 'nullable|string|max:300',
         ]);
 
@@ -73,10 +75,11 @@ class RepartidorPanelController extends Controller
             'lng' => 'required|numeric',
         ]);
         $rep->update([
-            'lat_actual'           => $request->lat,
-            'lng_actual'           => $request->lng,
-            'ultima_ubicacion_at'  => now(),
+            'lat_actual' => $request->lat,
+            'lng_actual' => $request->lng,
+            'ultima_ubicacion_at' => now(),
         ]);
+
         return response()->json(['ok' => true]);
     }
 }

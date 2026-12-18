@@ -33,7 +33,7 @@ class PagoTest extends TestCase
         $cliente = Cliente::forceCreate(['nombre' => 'Ana', 'telefono' => '3001234567', 'direccion' => 'Calle 1']);
 
         return Pedido::forceCreate([
-            'numero' => 'PED-' . uniqid(), 'cliente_id' => $cliente->id, 'user_id' => $this->operador->id,
+            'numero' => 'PED-'.uniqid(), 'cliente_id' => $cliente->id, 'user_id' => $this->operador->id,
             'direccion_entrega' => 'Calle 1', 'estado' => $estado, 'estado_pago' => 'pendiente',
             'subtotal' => $total, 'total' => $total,
         ]);

@@ -2,36 +2,37 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Models\Concerns\RegistraActividad;
-use Illuminate\Database\Eloquent\Model;
 use App\Enums\EstadoPedido;
 use App\Exceptions\CuponInvalido;
+use App\Models\Concerns\RegistraActividad;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Cupon extends Model
 {
     use RegistraActividad;
 
     protected static string $bitacoraModulo = 'cupones';
+
     protected static array $bitacoraSilenciar = ['usos_actuales'];
 
     protected $table = 'cupones';
 
     protected $fillable = [
-        'codigo','descripcion','tipo','valor','monto_minimo','descuento_maximo',
-        'usos_maximos','usos_actuales','valido_desde','valido_hasta',
-        'solo_primer_pedido','activo',
+        'codigo', 'descripcion', 'tipo', 'valor', 'monto_minimo', 'descuento_maximo',
+        'usos_maximos', 'usos_actuales', 'valido_desde', 'valido_hasta',
+        'solo_primer_pedido', 'activo',
     ];
 
     protected $casts = [
-        'valor'             => 'decimal:2',
-        'monto_minimo'      => 'decimal:2',
-        'descuento_maximo'  => 'decimal:2',
-        'valido_desde'      => 'date',
-        'valido_hasta'      => 'date',
-        'solo_primer_pedido'=> 'boolean',
-        'activo'            => 'boolean',
+        'valor' => 'decimal:2',
+        'monto_minimo' => 'decimal:2',
+        'descuento_maximo' => 'decimal:2',
+        'valido_desde' => 'date',
+        'valido_hasta' => 'date',
+        'solo_primer_pedido' => 'boolean',
+        'activo' => 'boolean',
     ];
 
     /** @return HasMany<Pedido, $this> */
@@ -54,16 +55,16 @@ class Cupon extends Model
         // Las fechas del cupón son días del negocio, no de UTC.
         $hoy = Carbon::now(config('app.zona_horaria_visual'))->toDateString();
         if ($this->valido_desde && $hoy < $this->valido_desde->toDateString()) {
-            throw new CuponInvalido('El cupón aún no es válido (desde el ' . $this->valido_desde->format('d/m/Y') . ').');
+            throw new CuponInvalido('El cupón aún no es válido (desde el '.$this->valido_desde->format('d/m/Y').').');
         }
         if ($this->valido_hasta && $hoy > $this->valido_hasta->toDateString()) {
-            throw new CuponInvalido('El cupón venció el ' . $this->valido_hasta->format('d/m/Y') . '.');
+            throw new CuponInvalido('El cupón venció el '.$this->valido_hasta->format('d/m/Y').'.');
         }
         if ($this->usos_maximos !== null && $this->usos_actuales >= $this->usos_maximos) {
             throw new CuponInvalido('El cupón ya alcanzó su límite de usos.');
         }
         if (round($subtotal, 2) < (float) $this->monto_minimo) {
-            throw new CuponInvalido('Este cupón pide un subtotal mínimo de S/ ' . number_format((float) $this->monto_minimo, 2) . '.');
+            throw new CuponInvalido('Este cupón pide un subtotal mínimo de S/ '.number_format((float) $this->monto_minimo, 2).'.');
         }
         if ($this->solo_primer_pedido) {
             if (! $cliente) {

@@ -24,7 +24,7 @@ beforeEach(function () {
         'precio' => 20, 'stock' => 10, 'disponible' => true, 'activo' => true,
     ]);
     $this->cliente = Cliente::forceCreate(['nombre' => 'Ana', 'telefono' => '3001234567', 'direccion' => 'Calle 1']);
-    $this->zona    = Zona::forceCreate([
+    $this->zona = Zona::forceCreate([
         'nombre' => 'Norte', 'distrito' => 'Chapinero', 'costo_delivery' => 5,
         'tiempo_estimado_min' => 30, 'monto_minimo_pedido' => 30, 'activo' => true,
     ]);

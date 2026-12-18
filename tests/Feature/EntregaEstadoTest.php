@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Exceptions\TransicionInvalida;
 use App\Models\Categoria;
 use App\Models\Cliente;
 use App\Models\Entrega;
@@ -26,8 +27,11 @@ class EntregaEstadoTest extends TestCase
     use RefreshDatabase;
 
     private Producto $producto;
+
     private User $operador;
+
     private User $usuarioRepartidor;
+
     private Repartidor $repartidor;
 
     protected function setUp(): void
@@ -53,7 +57,7 @@ class EntregaEstadoTest extends TestCase
     private function nuevoRepartidor(array $extra = []): Repartidor
     {
         return Repartidor::forceCreate(array_merge([
-            'nombre' => 'Luis', 'apellido' => 'Pérez ' . uniqid(), 'dni' => (string) random_int(10000000, 99999999),
+            'nombre' => 'Luis', 'apellido' => 'Pérez '.uniqid(), 'dni' => (string) random_int(10000000, 99999999),
             'telefono' => '3009876543', 'estado' => 'disponible', 'activo' => true, 'total_entregas' => 0,
         ], $extra));
     }
@@ -62,8 +66,8 @@ class EntregaEstadoTest extends TestCase
     private function entrega(?Repartidor $repartidor = null): Entrega
     {
         $cliente = Cliente::forceCreate(['nombre' => 'Ana', 'telefono' => '3001234567', 'direccion' => 'Calle 1']);
-        $pedido  = Pedido::forceCreate([
-            'numero' => 'PED-' . uniqid(), 'cliente_id' => $cliente->id, 'user_id' => $this->operador->id,
+        $pedido = Pedido::forceCreate([
+            'numero' => 'PED-'.uniqid(), 'cliente_id' => $cliente->id, 'user_id' => $this->operador->id,
             'direccion_entrega' => 'Calle 1', 'estado' => 'pendiente', 'subtotal' => 20, 'total' => 20,
         ]);
         PedidoItem::forceCreate([
@@ -120,12 +124,12 @@ class EntregaEstadoTest extends TestCase
         try {
             $this->servicio()->actualizarEstado($entrega, 'recogido', [], $this->operador);
             $this->fail('Se permitió retroceder la entrega');
-        } catch (\App\Exceptions\TransicionInvalida $e) {
+        } catch (TransicionInvalida $e) {
             $this->assertStringContainsString('no puede pasar', $e->getMessage());
         }
 
         $this->servicio()->actualizarEstado($entrega, 'entregado', [], $this->operador);
-        $this->expectException(\App\Exceptions\TransicionInvalida::class);
+        $this->expectException(TransicionInvalida::class);
         $this->servicio()->actualizarEstado($entrega, 'fallido', [], $this->operador);
     }
 
@@ -136,7 +140,7 @@ class EntregaEstadoTest extends TestCase
 
         try {
             $this->servicio()->actualizarEstado($entrega, 'entregado', [], $this->operador);
-        } catch (\App\Exceptions\TransicionInvalida) {
+        } catch (TransicionInvalida) {
         }
 
         $this->assertSame(1, $this->repartidor->fresh()->total_entregas);
@@ -173,7 +177,7 @@ class EntregaEstadoTest extends TestCase
         $entrega = $this->entrega();
         $this->servicio()->actualizarEstado($entrega, 'en_camino', [], $this->usuarioRepartidor, PedidoEstadoService::ORIGEN_REPARTIDOR);
 
-        $this->expectException(\App\Exceptions\TransicionInvalida::class);
+        $this->expectException(TransicionInvalida::class);
         $this->servicio()->actualizarEstado($entrega, 'devuelto', ['observaciones' => 'No abrió'], $this->usuarioRepartidor, PedidoEstadoService::ORIGEN_API);
     }
 
@@ -185,7 +189,7 @@ class EntregaEstadoTest extends TestCase
         try {
             $this->servicio()->actualizarEstado($entrega, 'devuelto', [], $this->operador);
             $this->fail('Se permitió devolver sin motivo');
-        } catch (\App\Exceptions\TransicionInvalida $e) {
+        } catch (TransicionInvalida $e) {
             $this->assertSame('en_camino', $entrega->fresh()->estado);
         }
 
@@ -230,7 +234,7 @@ class EntregaEstadoTest extends TestCase
     public function test_panel_de_entregas(): void
     {
         $entrega = $this->entrega();
-        $admin   = $this->admin();
+        $admin = $this->admin();
 
         $this->actingAs($admin)
             ->post(route('entregas.actualizar-estado', $entrega), ['estado' => 'en_camino'])

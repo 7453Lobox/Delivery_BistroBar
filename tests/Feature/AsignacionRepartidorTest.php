@@ -25,6 +25,7 @@ class AsignacionRepartidorTest extends TestCase
     use RefreshDatabase;
 
     private Producto $producto;
+
     private User $operador;
 
     protected function setUp(): void
@@ -44,8 +45,8 @@ class AsignacionRepartidorTest extends TestCase
     private function pedido(string $estado = 'pendiente', int $cantidad = 2): Pedido
     {
         $cliente = Cliente::forceCreate(['nombre' => 'Ana', 'telefono' => '3001234567', 'direccion' => 'Calle 1']);
-        $pedido  = Pedido::forceCreate([
-            'numero' => 'PED-' . uniqid(), 'cliente_id' => $cliente->id, 'user_id' => $this->operador->id,
+        $pedido = Pedido::forceCreate([
+            'numero' => 'PED-'.uniqid(), 'cliente_id' => $cliente->id, 'user_id' => $this->operador->id,
             'direccion_entrega' => 'Calle 1', 'estado' => $estado, 'subtotal' => 20, 'total' => 20,
         ]);
         PedidoItem::forceCreate([
@@ -59,7 +60,7 @@ class AsignacionRepartidorTest extends TestCase
     private function repartidor(array $extra = []): Repartidor
     {
         return Repartidor::forceCreate(array_merge([
-            'nombre' => 'Luis', 'apellido' => 'Pérez ' . uniqid(), 'dni' => (string) random_int(10000000, 99999999),
+            'nombre' => 'Luis', 'apellido' => 'Pérez '.uniqid(), 'dni' => (string) random_int(10000000, 99999999),
             'telefono' => '3009876543', 'estado' => 'disponible', 'activo' => true,
         ], $extra));
     }
@@ -115,7 +116,7 @@ class AsignacionRepartidorTest extends TestCase
 
     public function test_reasignar_cierra_la_entrega_anterior_y_libera_al_repartidor(): void
     {
-        $pedido  = $this->pedido('listo');
+        $pedido = $this->pedido('listo');
         $primero = $this->repartidor();
         $segundo = $this->repartidor();
 
@@ -132,8 +133,8 @@ class AsignacionRepartidorTest extends TestCase
     public function test_reasignar_no_libera_a_un_repartidor_con_otras_entregas(): void
     {
         $primero = $this->repartidor();
-        $otro    = $this->pedido('listo');
-        $pedido  = $this->pedido('listo');
+        $otro = $this->pedido('listo');
+        $pedido = $this->pedido('listo');
 
         $this->asignar($otro, $primero);
         $this->asignar($pedido, $primero);
@@ -145,7 +146,7 @@ class AsignacionRepartidorTest extends TestCase
     public function test_asignar_dos_veces_al_mismo_repartidor_se_rechaza(): void
     {
         $pedido = $this->pedido('listo');
-        $rep    = $this->repartidor();
+        $rep = $this->repartidor();
 
         $this->asignar($pedido, $rep);
 
@@ -183,7 +184,7 @@ class AsignacionRepartidorTest extends TestCase
     {
         $userRep = User::factory()->create(['activo' => true]);
         $userRep->assignRole('repartidor');
-        $rep    = $this->repartidor(['user_id' => $userRep->id]);
+        $rep = $this->repartidor(['user_id' => $userRep->id]);
         $pedido = $this->pedido('listo');
         $entrega = app(EntregaService::class)->asignar($pedido, $rep, usuario: $this->operador);
 
@@ -198,8 +199,8 @@ class AsignacionRepartidorTest extends TestCase
     {
         $userRep = User::factory()->create(['activo' => true]);
         $userRep->assignRole('repartidor');
-        $rep     = $this->repartidor(['user_id' => $userRep->id]);
-        $pedido  = $this->pedido('listo');
+        $rep = $this->repartidor(['user_id' => $userRep->id]);
+        $pedido = $this->pedido('listo');
         $entrega = app(EntregaService::class)->asignar($pedido, $rep, usuario: $this->operador);
 
         $this->actingAs($userRep, 'sanctum')

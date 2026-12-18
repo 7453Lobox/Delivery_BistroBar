@@ -1,8 +1,20 @@
 <?php
 
+use App\Exceptions\CuponInvalido;
+use App\Exceptions\PagoInvalido;
+use App\Exceptions\StockInsuficiente;
+use App\Exceptions\TransicionInvalida;
+use App\Http\Middleware\AgruparBitacora;
+use App\Http\Middleware\AsegurarUsuarioActivo;
+use App\Http\Middleware\CabecerasSeguridad;
+use App\Http\Middleware\ExigirDobleFactor;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Spatie\Permission\Middleware\PermissionMiddleware;
+use Spatie\Permission\Middleware\RoleMiddleware;
+use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -32,46 +44,46 @@ return Application::configure(basePath: dirname(__DIR__))
                 ],
                 explode(',', (string) env('PROXIES_CONFIABLES', ''))
             )),
-            headers: \Illuminate\Http\Request::HEADER_X_FORWARDED_FOR
-                | \Illuminate\Http\Request::HEADER_X_FORWARDED_HOST
-                | \Illuminate\Http\Request::HEADER_X_FORWARDED_PORT
-                | \Illuminate\Http\Request::HEADER_X_FORWARDED_PROTO
+            headers: Request::HEADER_X_FORWARDED_FOR
+                | Request::HEADER_X_FORWARDED_HOST
+                | Request::HEADER_X_FORWARDED_PORT
+                | Request::HEADER_X_FORWARDED_PROTO
         );
 
         // Cabeceras de seguridad en todas las respuestas
-        $middleware->append(\App\Http\Middleware\CabecerasSeguridad::class);
+        $middleware->append(CabecerasSeguridad::class);
 
         // Bitácora: agrupa los cambios de una misma petición
-        $middleware->web(append: [\App\Http\Middleware\AgruparBitacora::class]);
-        $middleware->api(append: [\App\Http\Middleware\AgruparBitacora::class]);
+        $middleware->web(append: [AgruparBitacora::class]);
+        $middleware->api(append: [AgruparBitacora::class]);
 
         // Límite general de la API (limitador 'api' en AppServiceProvider)
         $middleware->throttleApi();
 
         // Alias del paquete spatie/laravel-permission
         $middleware->alias([
-            'role'              => \Spatie\Permission\Middleware\RoleMiddleware::class,
-            'permission'        => \Spatie\Permission\Middleware\PermissionMiddleware::class,
-            'role_or_permission'=> \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
+            'role' => RoleMiddleware::class,
+            'permission' => PermissionMiddleware::class,
+            'role_or_permission' => RoleOrPermissionMiddleware::class,
             // Expulsa usuarios desactivados con sesión o token abiertos
-            'activo'            => \App\Http\Middleware\AsegurarUsuarioActivo::class,
+            'activo' => AsegurarUsuarioActivo::class,
             // Obliga a super-admin y admin a tener doble factor
-            'exigir2fa'         => \App\Http\Middleware\ExigirDobleFactor::class,
+            'exigir2fa' => ExigirDobleFactor::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Reglas de negocio rechazadas: cambio de estado no permitido (F4-01) o
         // stock insuficiente (F4-02). El mensaje ya está en español.
-        $reglaDeNegocio = function (\DomainException $e, \Illuminate\Http\Request $request) {
+        $reglaDeNegocio = function (DomainException $e, Request $request) {
             if ($request->expectsJson()) {
                 return response()->json(['success' => false, 'ok' => false, 'message' => $e->getMessage()], 422);
             }
 
             return back()->with('error', $e->getMessage())->withInput();
         };
-        $exceptions->dontReport([\App\Exceptions\TransicionInvalida::class, \App\Exceptions\StockInsuficiente::class, \App\Exceptions\CuponInvalido::class, \App\Exceptions\PagoInvalido::class]);
-        $exceptions->render(fn (\App\Exceptions\TransicionInvalida $e, \Illuminate\Http\Request $r) => $reglaDeNegocio($e, $r));
-        $exceptions->render(fn (\App\Exceptions\StockInsuficiente $e, \Illuminate\Http\Request $r) => $reglaDeNegocio($e, $r));
-        $exceptions->render(fn (\App\Exceptions\CuponInvalido $e, \Illuminate\Http\Request $r) => $reglaDeNegocio($e, $r));
-        $exceptions->render(fn (\App\Exceptions\PagoInvalido $e, \Illuminate\Http\Request $r) => $reglaDeNegocio($e, $r));
+        $exceptions->dontReport([TransicionInvalida::class, StockInsuficiente::class, CuponInvalido::class, PagoInvalido::class]);
+        $exceptions->render(fn (TransicionInvalida $e, Request $r) => $reglaDeNegocio($e, $r));
+        $exceptions->render(fn (StockInsuficiente $e, Request $r) => $reglaDeNegocio($e, $r));
+        $exceptions->render(fn (CuponInvalido $e, Request $r) => $reglaDeNegocio($e, $r));
+        $exceptions->render(fn (PagoInvalido $e, Request $r) => $reglaDeNegocio($e, $r));
     })->create();

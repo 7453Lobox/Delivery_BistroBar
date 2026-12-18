@@ -28,14 +28,14 @@ class StockService
     public static function registrar(Producto $producto, string $tipo, int $cantidad, array $extra = []): MovimientoStock
     {
         return DB::transaction(function () use ($producto, $tipo, $cantidad, $extra) {
-            $bloqueado     = Producto::whereKey($producto->getKey())->lockForUpdate()->firstOrFail();
+            $bloqueado = Producto::whereKey($producto->getKey())->lockForUpdate()->firstOrFail();
             $stockAnterior = (int) $bloqueado->stock;
 
             $delta = match ($tipo) {
-                'entrada'         => abs($cantidad),
+                'entrada' => abs($cantidad),
                 'salida', 'merma' => -abs($cantidad),
-                'ajuste'          => $cantidad,
-                default           => throw new \InvalidArgumentException("Tipo de movimiento desconocido: {$tipo}"),
+                'ajuste' => $cantidad,
+                default => throw new \InvalidArgumentException("Tipo de movimiento desconocido: {$tipo}"),
             };
 
             $stockNuevo = $stockAnterior + $delta;
@@ -49,15 +49,15 @@ class StockService
             $producto->setRawAttributes($bloqueado->getAttributes(), true);
 
             return MovimientoStock::create([
-                'producto_id'    => $bloqueado->id,
-                'user_id'        => auth()->id(),
-                'pedido_id'      => $extra['pedido_id'] ?? null,
-                'tipo'           => $tipo,
-                'cantidad'       => $delta,
+                'producto_id' => $bloqueado->id,
+                'user_id' => auth()->id(),
+                'pedido_id' => $extra['pedido_id'] ?? null,
+                'tipo' => $tipo,
+                'cantidad' => $delta,
                 'stock_anterior' => $stockAnterior,
-                'stock_nuevo'    => $stockNuevo,
+                'stock_nuevo' => $stockNuevo,
                 'costo_unitario' => $extra['costo_unitario'] ?? null,
-                'motivo'         => $extra['motivo'] ?? null,
+                'motivo' => $extra['motivo'] ?? null,
             ]);
         });
     }
@@ -106,7 +106,7 @@ class StockService
             foreach (Producto::whereIn('id', array_keys($cantidades))->orderBy('id')->get() as $producto) {
                 self::registrar($producto, 'salida', $cantidades[$producto->id], [
                     'pedido_id' => $pedido->id,
-                    'motivo'    => "Venta pedido {$pedido->numero}",
+                    'motivo' => "Venta pedido {$pedido->numero}",
                 ]);
             }
         });
@@ -133,7 +133,7 @@ class StockService
                 if ($producto) {
                     self::registrar($producto, 'entrada', -$neto, [
                         'pedido_id' => $pedido->id,
-                        'motivo'    => "{$motivo} pedido {$pedido->numero}",
+                        'motivo' => "{$motivo} pedido {$pedido->numero}",
                     ]);
                 }
             }

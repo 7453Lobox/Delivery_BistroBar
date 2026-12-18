@@ -20,6 +20,7 @@ class Configuracion extends Model
     {
         return Cache::remember("config_{$clave}", 3600, function () use ($clave, $default) {
             $config = static::where('clave', $clave)->first();
+
             return $config ? $config->valor : $default;
         });
     }

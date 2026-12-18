@@ -25,7 +25,7 @@ class CuponService
     public function aplicar(string $codigo, float $subtotal, ?Cliente $cliente = null): array
     {
         $cupon = Cupon::where('codigo', self::normalizar($codigo))->lockForUpdate()->first()
-            ?? throw new CuponInvalido('El cupón "' . self::normalizar($codigo) . '" no existe.');
+            ?? throw new CuponInvalido('El cupón "'.self::normalizar($codigo).'" no existe.');
 
         $descuento = $cupon->calcularDescuento($subtotal, $cliente);
         $cupon->increment('usos_actuales');
@@ -41,7 +41,7 @@ class CuponService
     public function previsualizar(string $codigo, float $subtotal, ?Cliente $cliente = null): array
     {
         $cupon = Cupon::where('codigo', self::normalizar($codigo))->first()
-            ?? throw new CuponInvalido('El cupón "' . self::normalizar($codigo) . '" no existe.');
+            ?? throw new CuponInvalido('El cupón "'.self::normalizar($codigo).'" no existe.');
 
         return [$cupon, $cupon->calcularDescuento($subtotal, $cliente)];
     }

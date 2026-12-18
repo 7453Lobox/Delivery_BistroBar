@@ -2,10 +2,10 @@
 
 namespace App\Providers;
 
+use App\Listeners\RegistrarEventosSeguridad;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
-use App\Listeners\RegistrarEventosSeguridad;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -50,7 +50,7 @@ class AppServiceProvider extends ServiceProvider
 
             $respuesta = function (Request $request, array $headers) {
                 $segundos = (int) ($headers['Retry-After'] ?? 60);
-                $mensaje  = "Demasiados intentos. Vuelve a intentarlo en {$segundos} segundos.";
+                $mensaje = "Demasiados intentos. Vuelve a intentarlo en {$segundos} segundos.";
 
                 activity('seguridad')->event('login_bloqueado')
                     ->withProperties(['correo' => mb_substr((string) $request->input('email'), 0, 120)])

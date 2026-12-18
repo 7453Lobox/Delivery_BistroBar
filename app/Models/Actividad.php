@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Activity;
 
@@ -9,9 +10,10 @@ use Spatie\Activitylog\Models\Activity;
  * Registro de la bitácora (F1-21).
  *
  * Columnas propias, agregadas a activity_log:
+ *
  * @property string|null $ip
  * @property string|null $user_agent
- * @property string|null $origen      web | api | consola
+ * @property string|null $origen web | api | consola
  * @property string|null $url
  * @property string|null $hash
  * @property string|null $hash_anterior
@@ -31,10 +33,10 @@ class Actividad extends Activity
         static::creating(function (Actividad $a) {
             $request = app()->runningInConsole() ? null : request();
 
-            $a->ip         = $request?->ip();
+            $a->ip = $request?->ip();
             $a->user_agent = $request ? mb_substr((string) $request->userAgent(), 0, 255) : null;
-            $a->origen     = $request ? ($request->is('api/*') ? 'api' : 'web') : 'consola';
-            $a->url        = $request ? mb_substr($request->method().' '.$request->path(), 0, 255) : null;
+            $a->origen = $request ? ($request->is('api/*') ? 'api' : 'web') : 'consola';
+            $a->url = $request ? mb_substr($request->method().' '.$request->path(), 0, 255) : null;
 
             // Hora fijada antes de calcular la huella
             $a->created_at = $a->created_at ?? now();
@@ -55,7 +57,7 @@ class Actividad extends Activity
     public function calcularHash(): string
     {
         $props = $this->properties;
-        $props = $props instanceof \Illuminate\Support\Collection ? $props->toArray() : (array) $props;
+        $props = $props instanceof Collection ? $props->toArray() : (array) $props;
 
         return hash('sha256', json_encode([
             $this->hash_anterior,
@@ -81,11 +83,11 @@ class Actividad extends Activity
         ksort($datos);
         foreach ($datos as $k => $v) {
             $datos[$k] = match (true) {
-                is_array($v)  => $this->ordenar($v),
-                is_bool($v)   => $v ? '1' : '0',
-                is_null($v)   => null,
-                is_float($v)  => rtrim(rtrim(number_format($v, 6, '.', ''), '0'), '.'),
-                default       => (string) $v,
+                is_array($v) => $this->ordenar($v),
+                is_bool($v) => $v ? '1' : '0',
+                is_null($v) => null,
+                is_float($v) => rtrim(rtrim(number_format($v, 6, '.', ''), '0'), '.'),
+                default => (string) $v,
             };
         }
 

@@ -23,16 +23,18 @@ class CuponTest extends TestCase
     use RefreshDatabase;
 
     private Cliente $cliente;
+
     private Producto $producto;
+
     private User $operador;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed(RolesPermisoSeeder::class);
-        $categoria       = Categoria::forceCreate(['nombre' => 'Platos', 'slug' => 'platos']);
-        $this->cliente   = Cliente::forceCreate(['nombre' => 'Ana', 'telefono' => '3001234567', 'direccion' => 'Calle 1']);
-        $this->producto  = Producto::forceCreate([
+        $categoria = Categoria::forceCreate(['nombre' => 'Platos', 'slug' => 'platos']);
+        $this->cliente = Cliente::forceCreate(['nombre' => 'Ana', 'telefono' => '3001234567', 'direccion' => 'Calle 1']);
+        $this->producto = Producto::forceCreate([
             'categoria_id' => $categoria->id, 'codigo' => 'P-1', 'nombre' => 'Hamburguesa',
             'precio' => 25, 'stock' => 100, 'disponible' => true, 'activo' => true,
         ]);
@@ -209,7 +211,7 @@ class CuponTest extends TestCase
         $cupon = $this->cupon();
         $this->crearPedido(['codigo_cupon' => 'PROMO10'])->assertSessionHasNoErrors();
         $estados = app(PedidoEstadoService::class);
-        $pedido  = Pedido::firstOrFail();
+        $pedido = Pedido::firstOrFail();
 
         foreach (['confirmado', 'en_camino', 'entregado'] as $estado) {
             $estados->cambiar($pedido->fresh(), $estado, null, $this->operador);

@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Zona;
+use Illuminate\Database\Seeder;
 
 class ZonasSeeder extends Seeder
 {

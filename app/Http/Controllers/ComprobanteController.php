@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Pedido;
 use App\Models\Configuracion;
+use App\Models\Pedido;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
 
 class ComprobanteController extends Controller
 {
@@ -39,7 +40,7 @@ class ComprobanteController extends Controller
     /**
      * Reporte ventas por rango de fechas en PDF.
      */
-    public function reporteVentas(\Illuminate\Http\Request $request)
+    public function reporteVentas(Request $request)
     {
         $desde = $request->input('desde', now()->startOfMonth()->toDateString());
         $hasta = $request->input('hasta', now()->toDateString());
@@ -53,22 +54,23 @@ class ComprobanteController extends Controller
         $empresa = $this->datosEmpresa();
         $totales = [
             'pedidos' => $pedidos->count(),
-            'monto'   => $pedidos->sum('total'),
+            'monto' => $pedidos->sum('total'),
         ];
 
         $pdf = Pdf::loadView('comprobantes.reporte_ventas', compact('pedidos', 'empresa', 'desde', 'hasta', 'totales'));
+
         return $pdf->stream("ventas-{$desde}-{$hasta}.pdf");
     }
 
     private function datosEmpresa(): array
     {
         return [
-            'nombre'    => Configuracion::obtener('empresa_nombre', 'Mi Delivery'),
-            'ruc'       => Configuracion::obtener('empresa_ruc', ''),
+            'nombre' => Configuracion::obtener('empresa_nombre', 'Mi Delivery'),
+            'ruc' => Configuracion::obtener('empresa_ruc', ''),
             'direccion' => Configuracion::obtener('empresa_direccion', ''),
-            'telefono'  => Configuracion::obtener('empresa_telefono', ''),
-            'email'     => Configuracion::obtener('empresa_email', ''),
-            'logo'      => Configuracion::obtener('empresa_logo', ''),
+            'telefono' => Configuracion::obtener('empresa_telefono', ''),
+            'email' => Configuracion::obtener('empresa_email', ''),
+            'logo' => Configuracion::obtener('empresa_logo', ''),
         ];
     }
 }

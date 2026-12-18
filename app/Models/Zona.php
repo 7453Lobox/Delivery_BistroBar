@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\Concerns\RegistraActividad;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Zona extends Model
 {
@@ -21,9 +21,9 @@ class Zona extends Model
     ];
 
     protected $casts = [
-        'costo_delivery'      => 'decimal:2',
+        'costo_delivery' => 'decimal:2',
         'monto_minimo_pedido' => 'decimal:2',
-        'activo'              => 'boolean',
+        'activo' => 'boolean',
     ];
 
     /** @return HasMany<Pedido, $this> */

@@ -2,9 +2,9 @@
 
 namespace App\Actions\Fortify;
 
+use App\Mail\CorreoTexto;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
-use App\Mail\CorreoTexto;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -33,7 +33,7 @@ class ResetUserPassword implements ResetsUserPasswords
         ])->validate();
 
         $user->forceFill([
-            'password'       => Hash::make($input['password']),
+            'password' => Hash::make($input['password']),
             'remember_token' => Str::random(60),
         ])->save();
 

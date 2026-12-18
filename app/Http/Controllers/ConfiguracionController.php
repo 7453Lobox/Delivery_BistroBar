@@ -11,6 +11,7 @@ class ConfiguracionController extends Controller
     public function index()
     {
         $configs = Configuracion::all()->groupBy('grupo');
+
         return view('configuracion.index', compact('configs'));
     }
 

@@ -19,7 +19,7 @@ class ExcelSimple
      */
     public static function crear(string $ruta, string $hoja, array $encabezados, iterable $filas, array $anchos = []): void
     {
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         if ($zip->open($ruta, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
             throw new RuntimeException('No se pudo crear el archivo Excel.');
         }

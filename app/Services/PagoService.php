@@ -57,10 +57,10 @@ class PagoService
                 throw new PagoInvalido('El pedido ya está pagado por completo.');
             }
             if ($monto > $saldo) {
-                $mensaje = 'El monto (S/ ' . self::texto($monto) . ') supera lo que falta por pagar (S/ ' . self::texto($saldo) . ').';
+                $mensaje = 'El monto (S/ '.self::texto($monto).') supera lo que falta por pagar (S/ '.self::texto($saldo).').';
                 if ($datos['metodo'] === 'efectivo') {
-                    $mensaje .= ' Si el cliente pagó con más, registra S/ ' . self::texto($saldo)
-                        . ' y escribe lo recibido: el vuelto se calcula solo.';
+                    $mensaje .= ' Si el cliente pagó con más, registra S/ '.self::texto($saldo)
+                        .' y escribe lo recibido: el vuelto se calcula solo.';
                 }
                 throw new PagoInvalido($mensaje);
             }
@@ -70,23 +70,23 @@ class PagoService
             if ($datos['metodo'] === 'efectivo' && is_numeric($datos['recibido'] ?? null)) {
                 $recibido = self::centavos((float) $datos['recibido']);
                 if ($recibido < $monto) {
-                    throw new PagoInvalido('Lo recibido (S/ ' . self::texto($recibido) . ') es menos que el monto del pago (S/ ' . self::texto($monto) . ').');
+                    throw new PagoInvalido('Lo recibido (S/ '.self::texto($recibido).') es menos que el monto del pago (S/ '.self::texto($monto).').');
                 }
                 $vuelto = $recibido - $monto;
             }
 
             $pago = Pago::create([
-                'pedido_id'          => $pedido->id,
-                'registrado_por'     => $usuario?->id,
-                'metodo'             => $datos['metodo'],
-                'monto'              => $monto / 100,
-                'vuelto'             => $vuelto / 100,
-                'referencia'         => $datos['referencia'] ?? null,
-                'comprobante_tipo'   => $datos['comprobante_tipo'] ?? null,
+                'pedido_id' => $pedido->id,
+                'registrado_por' => $usuario?->id,
+                'metodo' => $datos['metodo'],
+                'monto' => $monto / 100,
+                'vuelto' => $vuelto / 100,
+                'referencia' => $datos['referencia'] ?? null,
+                'comprobante_tipo' => $datos['comprobante_tipo'] ?? null,
                 'comprobante_numero' => $datos['comprobante_numero'] ?? null,
-                'notas'              => $datos['notas'] ?? null,
-                'estado'             => 'completado',
-                'fecha_pago'         => now(),
+                'notas' => $datos['notas'] ?? null,
+                'estado' => 'completado',
+                'fecha_pago' => now(),
             ]);
 
             $this->actualizarEstadoPago($pedido);
@@ -98,13 +98,13 @@ class PagoService
     /** pendiente / parcial / pagado según lo cobrado. */
     public function actualizarEstadoPago(Pedido $pedido): void
     {
-        $saldo  = self::centavos(self::saldo($pedido));
+        $saldo = self::centavos(self::saldo($pedido));
         $pagado = self::centavos((float) $pedido->pagos()->where('estado', 'completado')->sum('monto'));
 
         $estado = match (true) {
             $saldo === 0 && $pagado > 0 => 'pagado',
-            $pagado > 0                 => 'parcial',
-            default                     => 'pendiente',
+            $pagado > 0 => 'parcial',
+            default => 'pendiente',
         };
 
         if ($pedido->estado_pago !== $estado) {

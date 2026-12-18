@@ -9,9 +9,9 @@ use App\Enums\EstadoPedido;
 it('nunca deja retroceder un pedido', function (EstadoPedido $desde, EstadoPedido $hacia) {
     expect($desde->puedePasarA($hacia))->toBeFalse();
 })->with([
-    'entregado → pendiente'  => [EstadoPedido::Entregado, EstadoPedido::Pendiente],
+    'entregado → pendiente' => [EstadoPedido::Entregado, EstadoPedido::Pendiente],
     'en camino → preparando' => [EstadoPedido::EnCamino, EstadoPedido::Preparando],
-    'listo → confirmado'     => [EstadoPedido::Listo, EstadoPedido::Confirmado],
+    'listo → confirmado' => [EstadoPedido::Listo, EstadoPedido::Confirmado],
     'confirmado → pendiente' => [EstadoPedido::Confirmado, EstadoPedido::Pendiente],
 ]);
 

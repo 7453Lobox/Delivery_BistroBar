@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Entrega;
 use App\Models\Repartidor;
-use App\Services\PedidoEstadoService;
 use App\Services\EntregaService;
+use App\Services\PedidoEstadoService;
 use Illuminate\Http\Request;
 
 class RepartidorApiController extends Controller
@@ -15,39 +15,41 @@ class RepartidorApiController extends Controller
     {
         $rep = Repartidor::where('user_id', $request->user()->id)->first();
         abort_if($rep === null, 403, 'Tu usuario no está vinculado a un repartidor.');
+
         return $rep;
     }
 
     public function entregas(Request $request)
     {
         $rep = $this->rep($request);
-        $items = Entrega::with('pedido.cliente','pedido.items')
+        $items = Entrega::with('pedido.cliente', 'pedido.items')
             ->where('repartidor_id', $rep->id)
-            ->whereIn('estado', $request->input('estado_in', ['asignado','recogido','en_camino']))
+            ->whereIn('estado', $request->input('estado_in', ['asignado', 'recogido', 'en_camino']))
             ->latest('fecha_asignacion')
             ->get()
-            ->map(fn($e) => [
-                'id'        => $e->id,
-                'estado'    => $e->estado,
-                'asignada'  => $e->fecha_asignacion?->toIso8601String(),
-                'pedido'    => [
-                    'numero'    => $e->pedido->numero,
-                    'total'     => $e->pedido->total,
+            ->map(fn ($e) => [
+                'id' => $e->id,
+                'estado' => $e->estado,
+                'asignada' => $e->fecha_asignacion?->toIso8601String(),
+                'pedido' => [
+                    'numero' => $e->pedido->numero,
+                    'total' => $e->pedido->total,
                     'tipo_pago' => $e->pedido->tipo_pago,
                     'direccion' => $e->pedido->direccion_entrega,
-                    'referencia'=> $e->pedido->referencia_entrega,
-                    'cliente'   => [
-                        'nombre'   => $e->pedido->cliente->nombre,
+                    'referencia' => $e->pedido->referencia_entrega,
+                    'cliente' => [
+                        'nombre' => $e->pedido->cliente->nombre,
                         'telefono' => $e->pedido->cliente->telefono,
                     ],
-                    'items'     => $e->pedido->items->map(fn($i) => [
+                    'items' => $e->pedido->items->map(fn ($i) => [
                         'cantidad' => $i->cantidad,
                         'producto' => $i->nombre_producto,
                         'subtotal' => $i->subtotal,
-                        'notas'    => $i->notas,
+                        'notas' => $i->notas,
                     ]),
                 ],
             ]);
+
         return response()->json(['data' => $items]);
     }
 
@@ -57,9 +59,9 @@ class RepartidorApiController extends Controller
         abort_unless($entrega->repartidor_id === $rep->id, 403);
 
         $request->validate([
-            'estado'        => 'required|in:' . implode(',', EntregaService::PARA_REPARTIDOR),
-            'lat'           => 'nullable|numeric|between:-90,90',
-            'lng'           => 'nullable|numeric|between:-180,180',
+            'estado' => 'required|in:'.implode(',', EntregaService::PARA_REPARTIDOR),
+            'lat' => 'nullable|numeric|between:-90,90',
+            'lng' => 'nullable|numeric|between:-180,180',
             'observaciones' => 'nullable|string|max:300',
         ]);
 
@@ -75,10 +77,11 @@ class RepartidorApiController extends Controller
         $rep = $this->rep($request);
         $request->validate(['lat' => 'required|numeric', 'lng' => 'required|numeric']);
         $rep->update([
-            'lat_actual'          => $request->lat,
-            'lng_actual'          => $request->lng,
+            'lat_actual' => $request->lat,
+            'lng_actual' => $request->lng,
             'ultima_ubicacion_at' => now(),
         ]);
+
         return response()->json(['ok' => true]);
     }
 }

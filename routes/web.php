@@ -1,26 +1,28 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\ClienteController;
-use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\BackupController;
+use App\Http\Controllers\BitacoraController;
 use App\Http\Controllers\CategoriaController;
-use App\Http\Controllers\PedidoController;
-use App\Http\Controllers\RepartidorController;
+use App\Http\Controllers\ClienteController;
+use App\Http\Controllers\ComprobanteController;
+use App\Http\Controllers\ConfiguracionController;
+use App\Http\Controllers\CuponController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EntregaController;
+use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\PagoController;
+use App\Http\Controllers\PedidoController;
+use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RepartidorController;
+use App\Http\Controllers\RepartidorPanelController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\UsuarioController;
-use App\Http\Controllers\ConfiguracionController;
-use App\Http\Controllers\ComprobanteController;
 use App\Http\Controllers\ZonaController;
-use App\Http\Controllers\InventarioController;
-use App\Http\Controllers\CuponController;
-use App\Http\Controllers\RepartidorPanelController;
-use App\Http\Controllers\BackupController;
+use Illuminate\Support\Facades\Route;
 
 // Redirect raíz al dashboard
-Route::get('/', fn() => redirect()->route('inicio'));
+Route::get('/', fn () => redirect()->route('inicio'));
 
 // Página de inicio según el rol: el repartidor va a su panel, el resto al dashboard
 Route::get('/inicio', function () {
@@ -146,9 +148,9 @@ Route::middleware(['auth', 'auth.session', 'activo', 'exigir2fa'])->group(functi
 
     // Bitácora de auditoría (super-admin y admin)
     Route::middleware('can:ver bitacora')->prefix('bitacora')->name('bitacora.')->group(function () {
-        Route::get('/', [\App\Http\Controllers\BitacoraController::class, 'index'])->name('index');
-        Route::get('/exportar', [\App\Http\Controllers\BitacoraController::class, 'exportar'])->name('exportar');
-        Route::post('/verificar', [\App\Http\Controllers\BitacoraController::class, 'verificar'])->name('verificar');
+        Route::get('/', [BitacoraController::class, 'index'])->name('index');
+        Route::get('/exportar', [BitacoraController::class, 'exportar'])->name('exportar');
+        Route::post('/verificar', [BitacoraController::class, 'verificar'])->name('verificar');
     });
 
     // Backup / Restore / Reset (solo super-admin)
@@ -171,14 +173,15 @@ Route::middleware(['auth', 'auth.session', 'activo', 'exigir2fa'])->group(functi
     });
 
     // Perfil de usuario (Breeze)
-    Route::get('/profile', [\App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     // Pide la contraseña antes de activar o cambiar el doble factor y vuelve al perfil
     Route::get('/profile/confirmar', function () {
         session()->put('url.intended', route('profile.edit'));
+
         return redirect()->route('password.confirm');
     })->name('profile.confirmar');
-    Route::patch('/profile', [\App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [\App\Http\Controllers\ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
 require __DIR__.'/auth.php';

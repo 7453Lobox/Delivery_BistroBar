@@ -9,6 +9,4 @@ use DomainException;
  * Su mensaje está en español y se puede mostrar tal cual al usuario:
  * bootstrap/app.php lo convierte en un 422 (JSON) o en un aviso de error (web).
  */
-class TransicionInvalida extends DomainException
-{
-}
+class TransicionInvalida extends DomainException {}

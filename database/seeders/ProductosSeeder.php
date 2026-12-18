@@ -2,20 +2,20 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\Producto;
 use App\Models\Categoria;
+use App\Models\Producto;
+use Illuminate\Database\Seeder;
 
 class ProductosSeeder extends Seeder
 {
     public function run(): void
     {
-        $comidaId   = Categoria::where('slug', 'comida-rapida')->value('id');
-        $bebidasId  = Categoria::where('slug', 'bebidas')->value('id');
-        $postresId  = Categoria::where('slug', 'postres')->value('id');
-        $pizzasId   = Categoria::where('slug', 'pizzas')->value('id');
-        $pollosId   = Categoria::where('slug', 'pollos-carnes')->value('id');
-        $menusId    = Categoria::where('slug', 'menus-del-dia')->value('id');
+        $comidaId = Categoria::where('slug', 'comida-rapida')->value('id');
+        $bebidasId = Categoria::where('slug', 'bebidas')->value('id');
+        $postresId = Categoria::where('slug', 'postres')->value('id');
+        $pizzasId = Categoria::where('slug', 'pizzas')->value('id');
+        $pollosId = Categoria::where('slug', 'pollos-carnes')->value('id');
+        $menusId = Categoria::where('slug', 'menus-del-dia')->value('id');
 
         $productos = [
             // Comida Rápida

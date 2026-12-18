@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Enums\EstadoPedido;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Una fila del historial de estados de un pedido (F4-01).
@@ -20,8 +20,8 @@ class PedidoEstado extends Model
 
     protected $casts = [
         'estado_anterior' => EstadoPedido::class,
-        'estado_nuevo'    => EstadoPedido::class,
-        'created_at'      => 'datetime',
+        'estado_nuevo' => EstadoPedido::class,
+        'created_at' => 'datetime',
     ];
 
     /** @return BelongsTo<Pedido, $this> */
@@ -39,11 +39,11 @@ class PedidoEstado extends Model
     public function getOrigenTextoAttribute(): string
     {
         return match ($this->origen) {
-            'web'        => 'Panel',
+            'web' => 'Panel',
             'repartidor' => 'Panel del repartidor',
-            'api'        => 'App / API',
-            'sistema'    => 'Sistema',
-            default      => ucfirst((string) $this->origen),
+            'api' => 'App / API',
+            'sistema' => 'Sistema',
+            default => ucfirst((string) $this->origen),
         };
     }
 }

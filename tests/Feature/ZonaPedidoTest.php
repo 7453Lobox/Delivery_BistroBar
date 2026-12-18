@@ -22,15 +22,17 @@ class ZonaPedidoTest extends TestCase
     use RefreshDatabase;
 
     private Cliente $cliente;
+
     private Producto $producto;
+
     private User $operador;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed(RolesPermisoSeeder::class);
-        $categoria      = Categoria::forceCreate(['nombre' => 'Platos', 'slug' => 'platos']);
-        $this->cliente  = Cliente::forceCreate(['nombre' => 'Ana', 'telefono' => '3001234567', 'direccion' => 'Calle 1', 'distrito' => 'Chapinero']);
+        $categoria = Categoria::forceCreate(['nombre' => 'Platos', 'slug' => 'platos']);
+        $this->cliente = Cliente::forceCreate(['nombre' => 'Ana', 'telefono' => '3001234567', 'direccion' => 'Calle 1', 'distrito' => 'Chapinero']);
         $this->producto = Producto::forceCreate([
             'categoria_id' => $categoria->id, 'codigo' => 'P-1', 'nombre' => 'Hamburguesa',
             'precio' => 25, 'stock' => 100, 'disponible' => true, 'activo' => true,

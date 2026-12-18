@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
-
-use App\Models\User;
-use Spatie\Permission\Models\Role;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
+use Spatie\Permission\Models\Role;
 
 class UsuarioController extends Controller implements HasMiddleware
 {
@@ -32,14 +31,14 @@ class UsuarioController extends Controller implements HasMiddleware
 
         if ($request->filled('buscar')) {
             $b = $request->buscar;
-            $query->where(fn($q) => $q->where('name', 'like', "%{$b}%")->orWhere('email', 'like', "%{$b}%"));
+            $query->where(fn ($q) => $q->where('name', 'like', "%{$b}%")->orWhere('email', 'like', "%{$b}%"));
         }
         if ($request->filled('rol')) {
             $query->role($request->rol);
         }
 
         $usuarios = $query->latest()->paginate(20)->withQueryString();
-        $roles    = Role::all();
+        $roles = Role::all();
 
         return view('usuarios.index', compact('usuarios', 'roles'));
     }
@@ -47,27 +46,28 @@ class UsuarioController extends Controller implements HasMiddleware
     public function create()
     {
         $roles = Role::all();
+
         return view('usuarios.create', compact('roles'));
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
-            'name'      => 'required|string|max:100',
-            'email'     => 'required|email|unique:users,email',
-            'telefono'  => 'nullable|string|max:20',
-            'password'  => ['required', 'confirmed', Password::defaults()],
-            'rol'       => 'required|exists:roles,name',
+            'name' => 'required|string|max:100',
+            'email' => 'required|email|unique:users,email',
+            'telefono' => 'nullable|string|max:20',
+            'password' => ['required', 'confirmed', Password::defaults()],
+            'rol' => 'required|exists:roles,name',
         ]);
 
         $this->protegerRol($data['rol']);
 
         $user = User::create([
-            'name'     => $data['name'],
-            'email'    => $data['email'],
+            'name' => $data['name'],
+            'email' => $data['email'],
             'telefono' => $data['telefono'] ?? null,
             'password' => Hash::make($data['password']),
-            'activo'   => true,
+            'activo' => true,
         ]);
 
         $user->assignRole($data['rol']);
@@ -83,6 +83,7 @@ class UsuarioController extends Controller implements HasMiddleware
     public function edit(User $usuario)
     {
         $roles = Role::all();
+
         return view('usuarios.edit', compact('usuario', 'roles'));
     }
 
@@ -91,25 +92,25 @@ class UsuarioController extends Controller implements HasMiddleware
         $this->protegerSuperAdmin($usuario);
 
         $data = $request->validate([
-            'name'      => 'required|string|max:100',
-            'email'     => "required|email|unique:users,email,{$usuario->id}",
-            'telefono'  => 'nullable|string|max:20',
-            'password'  => ['nullable', 'confirmed', Password::defaults()],
-            'rol'       => 'required|exists:roles,name',
-            'activo'    => 'boolean',
+            'name' => 'required|string|max:100',
+            'email' => "required|email|unique:users,email,{$usuario->id}",
+            'telefono' => 'nullable|string|max:20',
+            'password' => ['nullable', 'confirmed', Password::defaults()],
+            'rol' => 'required|exists:roles,name',
+            'activo' => 'boolean',
         ]);
 
         $esUnoMismo = $usuario->id === auth()->id();
 
         $usuario->update([
-            'name'     => $data['name'],
-            'email'    => $data['email'],
+            'name' => $data['name'],
+            'email' => $data['email'],
             'telefono' => $data['telefono'] ?? null,
             // Nadie puede desactivarse a sí mismo
-            'activo'   => $esUnoMismo ? true : $request->boolean('activo'),
+            'activo' => $esUnoMismo ? true : $request->boolean('activo'),
         ]);
 
-        if (!empty($data['password'])) {
+        if (! empty($data['password'])) {
             $usuario->update(['password' => Hash::make($data['password'])]);
         }
 
@@ -144,6 +145,7 @@ class UsuarioController extends Controller implements HasMiddleware
         }
         $usuario->update(['activo' => false]);
         $usuario->tokens()->delete();
+
         return redirect()->route('usuarios.index')
             ->with('success', 'Usuario desactivado.');
     }

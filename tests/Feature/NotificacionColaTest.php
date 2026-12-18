@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Actions\Fortify\ResetUserPassword;
+use App\Exceptions\TransicionInvalida;
 use App\Mail\CorreoTexto;
 use App\Models\Cliente;
 use App\Models\Configuracion;
@@ -41,7 +42,7 @@ class NotificacionColaTest extends TestCase
         $cliente = Cliente::forceCreate(['nombre' => 'Ana', 'telefono' => '3001234567', 'direccion' => 'Calle 1', 'email' => $email]);
 
         return Pedido::forceCreate([
-            'numero' => 'PED-' . uniqid(), 'cliente_id' => $cliente->id, 'user_id' => $this->operador->id,
+            'numero' => 'PED-'.uniqid(), 'cliente_id' => $cliente->id, 'user_id' => $this->operador->id,
             'direccion_entrega' => 'Calle 1', 'estado' => $estado, 'subtotal' => 20, 'total' => 20,
         ]);
     }
@@ -94,7 +95,7 @@ class NotificacionColaTest extends TestCase
 
         try {
             app(PedidoEstadoService::class)->cambiar($this->pedido(), 'pendiente', null, $this->operador);
-        } catch (\App\Exceptions\TransicionInvalida) {
+        } catch (TransicionInvalida) {
         }
 
         Mail::assertNothingQueued();
@@ -133,7 +134,7 @@ class NotificacionColaTest extends TestCase
 
     public function test_el_correo_se_arma_con_el_texto_tal_cual(): void
     {
-        $correo = new CorreoTexto('Asunto', "Hola Ana, tu pedido *PED-1* va en camino. Total: S/ 20.00");
+        $correo = new CorreoTexto('Asunto', 'Hola Ana, tu pedido *PED-1* va en camino. Total: S/ 20.00');
 
         $correo->assertHasSubject('Asunto');
         $correo->assertSeeInText('Hola Ana, tu pedido *PED-1* va en camino.');

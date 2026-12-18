@@ -2,15 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RegistraActividad;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Models\Concerns\RegistraActividad;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 /**
  * Calculados en el reporte de repartidores (ReporteController):
+ *
  * @property float|null $tiempo_promedio
  * @property float|null $calificacion_prom
  */
@@ -19,6 +20,7 @@ class Repartidor extends Model
     use RegistraActividad;
 
     protected static string $bitacoraModulo = 'repartidores';
+
     protected static array $bitacoraSilenciar = ['lat_actual', 'lng_actual', 'ultima_ubicacion_at'];
 
     use HasFactory, SoftDeletes;
@@ -56,20 +58,21 @@ class Repartidor extends Model
 
     public function getNombreCompletoAttribute(): string
     {
-        return $this->nombre . ' ' . $this->apellido;
+        return $this->nombre.' '.$this->apellido;
     }
 
     public function getFotoUrlAttribute(): string
     {
         if ($this->foto) {
-            return asset('storage/' . $this->foto);
+            return asset('storage/'.$this->foto);
         }
+
         return "https://ui-avatars.com/api/?name={$this->nombre}+{$this->apellido}&background=198754&color=fff&size=128";
     }
 
     public function getVehiculoIconoAttribute(): string
     {
-        return match($this->tipo_vehiculo) {
+        return match ($this->tipo_vehiculo) {
             'moto' => 'bi-bicycle',
             'bicicleta' => 'bi-bicycle',
             'auto' => 'bi-car-front',

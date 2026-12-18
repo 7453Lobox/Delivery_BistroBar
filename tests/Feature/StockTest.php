@@ -25,6 +25,7 @@ class StockTest extends TestCase
     use RefreshDatabase;
 
     private Categoria $categoria;
+
     private Cliente $cliente;
 
     protected function setUp(): void
@@ -32,7 +33,7 @@ class StockTest extends TestCase
         parent::setUp();
         $this->seed(RolesPermisoSeeder::class);
         $this->categoria = Categoria::forceCreate(['nombre' => 'Platos', 'slug' => 'platos']);
-        $this->cliente   = Cliente::forceCreate(['nombre' => 'Ana', 'telefono' => '3001234567', 'direccion' => 'Calle 1']);
+        $this->cliente = Cliente::forceCreate(['nombre' => 'Ana', 'telefono' => '3001234567', 'direccion' => 'Calle 1']);
     }
 
     // ---------- Ayudantes ----------
@@ -49,7 +50,7 @@ class StockTest extends TestCase
     private function producto(int $stock, array $extra = []): Producto
     {
         return Producto::forceCreate(array_merge([
-            'categoria_id' => $this->categoria->id, 'codigo' => 'P-' . uniqid(), 'nombre' => 'Producto ' . uniqid(),
+            'categoria_id' => $this->categoria->id, 'codigo' => 'P-'.uniqid(), 'nombre' => 'Producto '.uniqid(),
             'precio' => 10, 'stock' => $stock, 'disponible' => true, 'activo' => true,
         ], $extra));
     }
@@ -58,7 +59,7 @@ class StockTest extends TestCase
     private function pedido(array $lineas, string $estado = 'pendiente'): Pedido
     {
         $pedido = Pedido::forceCreate([
-            'numero' => 'PED-' . uniqid(), 'cliente_id' => $this->cliente->id, 'user_id' => $this->usuario('operador')->id,
+            'numero' => 'PED-'.uniqid(), 'cliente_id' => $this->cliente->id, 'user_id' => $this->usuario('operador')->id,
             'direccion_entrega' => 'Calle 1', 'estado' => $estado, 'subtotal' => 0, 'total' => 0,
         ]);
         foreach ($lineas as [$producto, $cantidad]) {
@@ -170,7 +171,7 @@ class StockTest extends TestCase
     public function test_confirmar_descuenta_y_deja_movimiento(): void
     {
         $producto = $this->producto(5);
-        $pedido   = $this->pedido([[$producto, 2]]);
+        $pedido = $this->pedido([[$producto, 2]]);
 
         $this->estados()->cambiar($pedido, 'confirmado', null, $this->usuario('operador'));
 
@@ -184,7 +185,7 @@ class StockTest extends TestCase
     {
         $conStock = $this->producto(10);
         $sinStock = $this->producto(1);
-        $pedido   = $this->pedido([[$conStock, 2], [$sinStock, 3]]);
+        $pedido = $this->pedido([[$conStock, 2], [$sinStock, 3]]);
 
         $this->actingAs($this->usuario('operador'))
             ->postJson(route('pedidos.cambiar-estado', $pedido), ['estado' => 'confirmado'])
@@ -221,7 +222,7 @@ class StockTest extends TestCase
     public function test_cancelar_un_pedido_confirmado_devuelve_el_stock(): void
     {
         $producto = $this->producto(5);
-        $pedido   = $this->pedido([[$producto, 2]]);
+        $pedido = $this->pedido([[$producto, 2]]);
         $operador = $this->usuario('operador');
 
         $this->estados()->cambiar($pedido, 'confirmado', null, $operador);
@@ -237,7 +238,7 @@ class StockTest extends TestCase
     public function test_cancelar_un_pedido_pendiente_no_mueve_stock(): void
     {
         $producto = $this->producto(5);
-        $pedido   = $this->pedido([[$producto, 2]]);
+        $pedido = $this->pedido([[$producto, 2]]);
 
         $this->estados()->cambiar($pedido, 'cancelado', 'Duplicado', $this->usuario('operador'));
 
@@ -248,7 +249,7 @@ class StockTest extends TestCase
     public function test_un_pedido_devuelto_no_repone_stock_solo(): void
     {
         $producto = $this->producto(5);
-        $pedido   = $this->pedido([[$producto, 2]]);
+        $pedido = $this->pedido([[$producto, 2]]);
         $operador = $this->usuario('operador');
 
         $this->estados()->cambiar($pedido, 'confirmado', null, $operador);
@@ -262,7 +263,7 @@ class StockTest extends TestCase
 
     public function test_producto_sin_control_de_stock_se_vende_sin_descontar(): void
     {
-        $plato  = $this->producto(0, ['controla_stock' => false]);
+        $plato = $this->producto(0, ['controla_stock' => false]);
         $pedido = $this->pedido([[$plato, 4]]);
 
         $this->estados()->cambiar($pedido, 'confirmado', null, $this->usuario('operador'));
@@ -292,8 +293,8 @@ class StockTest extends TestCase
     public function test_cambiar_el_stock_en_la_ficha_crea_un_ajuste_sin_pisar_ventas(): void
     {
         $producto = $this->producto(10);
-        $admin    = $this->usuario('admin');
-        $datos    = [
+        $admin = $this->usuario('admin');
+        $datos = [
             'categoria_id' => $this->categoria->id, 'codigo' => $producto->codigo, 'nombre' => $producto->nombre,
             'precio' => 10, 'unidad' => 'unidad', 'disponible' => 1, 'activo' => 1, 'controla_stock' => 1,
         ];

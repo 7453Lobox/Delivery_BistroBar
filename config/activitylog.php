@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Actividad;
+
 return [
 
     // Activa o desactiva la bitácora (ACTIVITY_LOGGER_ENABLED=false solo para pruebas)
@@ -17,7 +19,7 @@ return [
     'subject_returns_soft_deleted_models' => true,
 
     // Modelo propio con IP, origen y huella encadenada
-    'activity_model' => \App\Models\Actividad::class,
+    'activity_model' => Actividad::class,
 
     'table_name' => env('ACTIVITY_LOGGER_TABLE_NAME', 'activity_log'),
 

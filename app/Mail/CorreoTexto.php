@@ -21,6 +21,7 @@ class CorreoTexto extends Mailable implements ShouldQueue
 
     /** Intentos y espera entre ellos (segundos). */
     public int $tries = 3;
+
     public array $backoff = [60, 300];
 
     public function __construct(
@@ -44,6 +45,6 @@ class CorreoTexto extends Mailable implements ShouldQueue
     /** Último intento fallido. */
     public function failed(\Throwable $e): void
     {
-        Log::error('No se pudo enviar el correo "' . $this->asunto . '" tras ' . $this->tries . ' intentos: ' . $e->getMessage());
+        Log::error('No se pudo enviar el correo "'.$this->asunto.'" tras '.$this->tries.' intentos: '.$e->getMessage());
     }
 }

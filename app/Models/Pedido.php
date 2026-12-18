@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Enums\EstadoPedido;
 use App\Models\Concerns\RegistraActividad;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Pedido extends Model
 {
@@ -39,7 +39,8 @@ class Pedido extends Model
     {
         $ultimo = static::withTrashed()->latest('id')->first();
         $numero = $ultimo ? ($ultimo->id + 1) : 1;
-        return 'PED-' . date('Ymd') . '-' . str_pad((string) $numero, 4, '0', STR_PAD_LEFT);
+
+        return 'PED-'.date('Ymd').'-'.str_pad((string) $numero, 4, '0', STR_PAD_LEFT);
     }
 
     /** @return BelongsTo<Cliente, $this> */

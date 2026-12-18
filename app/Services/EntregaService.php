@@ -23,24 +23,24 @@ class EntregaService
 
     /** Transiciones válidas de la entrega (nunca retrocede). */
     public const TRANSICIONES = [
-        'asignado'  => ['recogido', 'en_camino', 'entregado', 'fallido'],
-        'recogido'  => ['en_camino', 'entregado', 'fallido'],
+        'asignado' => ['recogido', 'en_camino', 'entregado', 'fallido'],
+        'recogido' => ['en_camino', 'entregado', 'fallido'],
         'en_camino' => ['entregado', 'fallido', 'devuelto'],
         'entregado' => [],
-        'fallido'   => [],
-        'devuelto'  => [],
+        'fallido' => [],
+        'devuelto' => [],
     ];
 
     /** Lo que el repartidor puede marcar desde su panel o la app. */
     public const PARA_REPARTIDOR = ['recogido', 'en_camino', 'entregado', 'fallido'];
 
     public const TEXTOS = [
-        'asignado'  => 'Asignado',
-        'recogido'  => 'Recogido',
+        'asignado' => 'Asignado',
+        'recogido' => 'Recogido',
         'en_camino' => 'En camino',
         'entregado' => 'Entregado',
-        'fallido'   => 'Fallido',
-        'devuelto'  => 'Devuelto',
+        'fallido' => 'Fallido',
+        'devuelto' => 'Devuelto',
     ];
 
     public static function texto(string $estado): string
@@ -64,7 +64,7 @@ class EntregaService
     /**
      * Cambia el estado de una entrega y refleja el cambio en el pedido y el repartidor.
      *
-     * @param array{observaciones?: ?string, lat?: mixed, lng?: mixed} $datos
+     * @param  array{observaciones?: ?string, lat?: mixed, lng?: mixed}  $datos
      *
      * @throws TransicionInvalida si el cambio no es válido (no se guarda nada)
      */
@@ -81,19 +81,19 @@ class EntregaService
         return DB::transaction(function () use ($entrega, $nuevo, $datos, $usuario, $origen, $observaciones) {
             // Estado real, con la fila bloqueada: dos toques seguidos no cuentan doble.
             $entrega = Entrega::whereKey($entrega->getKey())->lockForUpdate()->firstOrFail();
-            $actual  = $entrega->estado;
+            $actual = $entrega->estado;
 
             if (! array_key_exists($nuevo, self::TRANSICIONES)) {
                 throw new TransicionInvalida("El estado de entrega \"{$nuevo}\" no existe.");
             }
             if ($origen !== PedidoEstadoService::ORIGEN_WEB && ! in_array($nuevo, self::PARA_REPARTIDOR, true)) {
-                throw new TransicionInvalida('El repartidor no puede marcar la entrega como "' . self::texto($nuevo) . '".');
+                throw new TransicionInvalida('El repartidor no puede marcar la entrega como "'.self::texto($nuevo).'".');
             }
             if ($actual === $nuevo) {
-                throw new TransicionInvalida('La entrega ya está "' . self::texto($actual) . '".');
+                throw new TransicionInvalida('La entrega ya está "'.self::texto($actual).'".');
             }
             if (! in_array($nuevo, self::TRANSICIONES[$actual] ?? [], true)) {
-                $mensaje = 'Una entrega "' . self::texto($actual) . '" no puede pasar a "' . self::texto($nuevo) . '".';
+                $mensaje = 'Una entrega "'.self::texto($actual).'" no puede pasar a "'.self::texto($nuevo).'".';
                 if (! in_array($actual, self::ABIERTAS, true)) {
                     $mensaje .= ' Ya terminó.';
                 }
@@ -175,7 +175,7 @@ class EntregaService
     {
         return [
             'fecha_entrega_real' => now(),
-            'tiempo_minutos'     => $entrega->fecha_asignacion
+            'tiempo_minutos' => $entrega->fecha_asignacion
                 ? (int) round($entrega->fecha_asignacion->diffInMinutes(now(), true))
                 : null,
         ];
@@ -183,7 +183,7 @@ class EntregaService
 
     private static function sumarNota(?string $anterior, string $nota): string
     {
-        return trim(($anterior ? $anterior . ' | ' : '') . $nota);
+        return trim(($anterior ? $anterior.' | ' : '').$nota);
     }
 
     /** Estados del pedido en los que se puede asignar repartidor. */
@@ -217,7 +217,7 @@ class EntregaService
             if (! in_array($estado, self::PEDIDO_ASIGNABLE, true)) {
                 throw new TransicionInvalida(match ($estado) {
                     EstadoPedido::Pendiente => 'Confirma el pedido antes de asignar repartidor.',
-                    default                 => "No se puede asignar repartidor a un pedido \"{$estado->texto()}\".",
+                    default => "No se puede asignar repartidor a un pedido \"{$estado->texto()}\".",
                 });
             }
 
@@ -233,7 +233,7 @@ class EntregaService
             // Reasignación: cerrar las entregas anteriores
             foreach ($anteriores as $anterior) {
                 $anterior->update([
-                    'estado'        => 'fallido',
+                    'estado' => 'fallido',
                     'observaciones' => self::sumarNota($anterior->observaciones, "Reasignado a {$repartidor->nombre_completo}"),
                 ]);
                 if ($anterior->repartidor) {
@@ -242,14 +242,14 @@ class EntregaService
             }
 
             $entrega = Entrega::create([
-                'pedido_id'              => $pedido->id,
-                'repartidor_id'          => $repartidor->id,
-                'asignado_por'           => $usuario?->id,
-                'estado'                 => 'asignado',
-                'fecha_asignacion'       => now(),
+                'pedido_id' => $pedido->id,
+                'repartidor_id' => $repartidor->id,
+                'asignado_por' => $usuario?->id,
+                'estado' => 'asignado',
+                'fecha_asignacion' => now(),
                 // F4-05: sin hora indicada, se usa el tiempo estimado de la zona del pedido.
                 'fecha_entrega_estimada' => $estimada ?? now()->addMinutes($pedido->zona?->tiempo_estimado_min ?: 45),
-                'observaciones'          => $observaciones,
+                'observaciones' => $observaciones,
             ]);
 
             $pedido->update(['repartidor_id' => $repartidor->id]);

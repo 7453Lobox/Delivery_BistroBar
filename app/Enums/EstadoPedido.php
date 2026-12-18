@@ -17,14 +17,14 @@ use App\Models\User;
  */
 enum EstadoPedido: string
 {
-    case Pendiente  = 'pendiente';
+    case Pendiente = 'pendiente';
     case Confirmado = 'confirmado';
     case Preparando = 'preparando';
-    case Listo      = 'listo';
-    case EnCamino   = 'en_camino';
-    case Entregado  = 'entregado';
-    case Cancelado  = 'cancelado';
-    case Devuelto   = 'devuelto';
+    case Listo = 'listo';
+    case EnCamino = 'en_camino';
+    case Entregado = 'entregado';
+    case Cancelado = 'cancelado';
+    case Devuelto = 'devuelto';
 
     /** Roles que pueden hacer las transiciones restringidas. */
     public const ROLES_ADMIN = ['super-admin', 'admin'];
@@ -33,12 +33,12 @@ enum EstadoPedido: string
     public function transiciones(): array
     {
         return match ($this) {
-            self::Pendiente  => [self::Confirmado, self::Cancelado],
+            self::Pendiente => [self::Confirmado, self::Cancelado],
             self::Confirmado => [self::Preparando, self::Listo, self::EnCamino, self::Cancelado],
             self::Preparando => [self::Listo, self::EnCamino, self::Cancelado],
-            self::Listo      => [self::EnCamino, self::Cancelado],
-            self::EnCamino   => [self::Entregado, self::Devuelto],
-            self::Entregado  => [self::Devuelto],
+            self::Listo => [self::EnCamino, self::Cancelado],
+            self::EnCamino => [self::Entregado, self::Devuelto],
+            self::Entregado => [self::Devuelto],
             self::Cancelado, self::Devuelto => [],
         };
     }
@@ -83,14 +83,14 @@ enum EstadoPedido: string
     public function texto(): string
     {
         return match ($this) {
-            self::Pendiente  => 'Pendiente',
+            self::Pendiente => 'Pendiente',
             self::Confirmado => 'Confirmado',
             self::Preparando => 'En Preparación',
-            self::Listo      => 'Listo para recoger',
-            self::EnCamino   => 'En Camino',
-            self::Entregado  => 'Entregado',
-            self::Cancelado  => 'Cancelado',
-            self::Devuelto   => 'Devuelto',
+            self::Listo => 'Listo para recoger',
+            self::EnCamino => 'En Camino',
+            self::Entregado => 'Entregado',
+            self::Cancelado => 'Cancelado',
+            self::Devuelto => 'Devuelto',
         };
     }
 
@@ -98,28 +98,28 @@ enum EstadoPedido: string
     public function accion(): string
     {
         return match ($this) {
-            self::Pendiente  => 'Volver a pendiente',
+            self::Pendiente => 'Volver a pendiente',
             self::Confirmado => 'Confirmar',
             self::Preparando => 'En preparación',
-            self::Listo      => 'Listo para enviar',
-            self::EnCamino   => 'Enviar',
-            self::Entregado  => 'Marcar entregado',
-            self::Cancelado  => 'Cancelar pedido',
-            self::Devuelto   => 'Marcar devuelto',
+            self::Listo => 'Listo para enviar',
+            self::EnCamino => 'Enviar',
+            self::Entregado => 'Marcar entregado',
+            self::Cancelado => 'Cancelar pedido',
+            self::Devuelto => 'Marcar devuelto',
         };
     }
 
     public function color(): string
     {
         return match ($this) {
-            self::Pendiente  => 'warning',
+            self::Pendiente => 'warning',
             self::Confirmado => 'info',
             self::Preparando => 'primary',
-            self::Listo      => 'secondary',
-            self::EnCamino   => 'info',
-            self::Entregado  => 'success',
-            self::Cancelado  => 'danger',
-            self::Devuelto   => 'dark',
+            self::Listo => 'secondary',
+            self::EnCamino => 'info',
+            self::Entregado => 'success',
+            self::Cancelado => 'danger',
+            self::Devuelto => 'dark',
         };
     }
 

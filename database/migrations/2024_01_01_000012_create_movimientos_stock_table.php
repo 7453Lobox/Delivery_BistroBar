@@ -4,7 +4,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
         Schema::create('movimientos_stock', function (Blueprint $table) {
@@ -25,7 +26,7 @@ return new class extends Migration {
         });
 
         // Stock mínimo en productos
-        if (!Schema::hasColumn('productos', 'stock_minimo')) {
+        if (! Schema::hasColumn('productos', 'stock_minimo')) {
             Schema::table('productos', function (Blueprint $t) {
                 $t->unsignedInteger('stock_minimo')->default(5)->after('stock');
             });

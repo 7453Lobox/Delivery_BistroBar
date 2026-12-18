@@ -28,7 +28,7 @@ class AuthenticatedSessionController extends Controller
     public function store(Request $request)
     {
         $credenciales = $request->validate([
-            'email'    => ['required', 'string', 'email'],
+            'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
         ]);
 

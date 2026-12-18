@@ -4,7 +4,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
         Schema::create('cupones', function (Blueprint $table) {
@@ -23,10 +24,10 @@ return new class extends Migration {
             $table->boolean('activo')->default(true);
             $table->timestamps();
 
-            $table->index(['activo','codigo']);
+            $table->index(['activo', 'codigo']);
         });
 
-        if (!Schema::hasColumn('pedidos', 'cupon_id')) {
+        if (! Schema::hasColumn('pedidos', 'cupon_id')) {
             Schema::table('pedidos', function (Blueprint $t) {
                 $t->foreignId('cupon_id')->nullable()->after('descuento')->constrained('cupones')->nullOnDelete();
                 $t->string('codigo_cupon', 30)->nullable()->after('cupon_id');
@@ -39,7 +40,7 @@ return new class extends Migration {
         if (Schema::hasColumn('pedidos', 'cupon_id')) {
             Schema::table('pedidos', function (Blueprint $t) {
                 $t->dropForeign(['cupon_id']);
-                $t->dropColumn(['cupon_id','codigo_cupon']);
+                $t->dropColumn(['cupon_id', 'codigo_cupon']);
             });
         }
         Schema::dropIfExists('cupones');

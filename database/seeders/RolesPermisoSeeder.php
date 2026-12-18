@@ -2,18 +2,19 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class RolesPermisoSeeder extends Seeder
 {
     public function run(): void
     {
         // Reset cached roles and permissions
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         // Permisos del sistema
         $permisos = [
@@ -36,8 +37,8 @@ class RolesPermisoSeeder extends Seeder
 
         // Roles
         $superAdmin = Role::firstOrCreate(['name' => 'super-admin']);
-        $admin      = Role::firstOrCreate(['name' => 'admin']);
-        $operador   = Role::firstOrCreate(['name' => 'operador']);
+        $admin = Role::firstOrCreate(['name' => 'admin']);
+        $operador = Role::firstOrCreate(['name' => 'operador']);
         $repartidor = Role::firstOrCreate(['name' => 'repartidor']);
 
         $superAdmin->syncPermissions(Permission::all());
@@ -81,10 +82,10 @@ class RolesPermisoSeeder extends Seeder
         $adminUser = User::firstOrCreate(
             ['email' => 'admin@crm.com'],
             [
-                'name'              => 'Super Administrador',
-                'password'          => Hash::make('password'),
-                'telefono'          => '999000001',
-                'activo'            => true,
+                'name' => 'Super Administrador',
+                'password' => Hash::make('password'),
+                'telefono' => '999000001',
+                'activo' => true,
                 'email_verified_at' => now(),
             ]
         );
@@ -93,10 +94,10 @@ class RolesPermisoSeeder extends Seeder
         $adminUser2 = User::firstOrCreate(
             ['email' => 'gerente@crm.com'],
             [
-                'name'              => 'Gerente General',
-                'password'          => Hash::make('password'),
-                'telefono'          => '999000002',
-                'activo'            => true,
+                'name' => 'Gerente General',
+                'password' => Hash::make('password'),
+                'telefono' => '999000002',
+                'activo' => true,
                 'email_verified_at' => now(),
             ]
         );
@@ -105,10 +106,10 @@ class RolesPermisoSeeder extends Seeder
         $operadorUser = User::firstOrCreate(
             ['email' => 'operador@crm.com'],
             [
-                'name'              => 'María Operadora',
-                'password'          => Hash::make('password'),
-                'telefono'          => '999000003',
-                'activo'            => true,
+                'name' => 'María Operadora',
+                'password' => Hash::make('password'),
+                'telefono' => '999000003',
+                'activo' => true,
                 'email_verified_at' => now(),
             ]
         );
@@ -117,10 +118,10 @@ class RolesPermisoSeeder extends Seeder
         $repartidorUser = User::firstOrCreate(
             ['email' => 'repartidor@crm.com'],
             [
-                'name'              => 'Juan Repartidor',
-                'password'          => Hash::make('password'),
-                'telefono'          => '999000004',
-                'activo'            => true,
+                'name' => 'Juan Repartidor',
+                'password' => Hash::make('password'),
+                'telefono' => '999000004',
+                'activo' => true,
                 'email_verified_at' => now(),
             ]
         );

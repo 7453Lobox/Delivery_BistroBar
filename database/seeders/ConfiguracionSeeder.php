@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Configuracion;
+use Illuminate\Database\Seeder;
 
 class ConfiguracionSeeder extends Seeder
 {
@@ -25,7 +25,7 @@ class ConfiguracionSeeder extends Seeder
             ['clave' => 'moneda_simbolo',    'valor' => 'S/',           'grupo' => 'sistema', 'tipo' => 'text'],
             ['clave' => 'moneda_codigo',     'valor' => 'PEN',          'grupo' => 'sistema', 'tipo' => 'text'],
             ['clave' => 'timezone',          'valor' => 'America/Lima', 'grupo' => 'sistema', 'tipo' => 'text'],
-            ['clave' => 'pedidos_por_pagina','valor' => '20',           'grupo' => 'sistema', 'tipo' => 'number'],
+            ['clave' => 'pedidos_por_pagina', 'valor' => '20',           'grupo' => 'sistema', 'tipo' => 'number'],
             // Notificaciones
             ['clave' => 'notif_email',       'valor' => '1', 'grupo' => 'notificaciones', 'tipo' => 'number', 'descripcion' => 'Enviar email al cliente en cambios de estado (1=sí, 0=no)'],
             ['clave' => 'notif_whatsapp',    'valor' => '1', 'grupo' => 'notificaciones', 'tipo' => 'number', 'descripcion' => 'Mostrar botón Notificar por WhatsApp en pedidos'],

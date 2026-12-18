@@ -35,10 +35,10 @@ class BitacoraController extends Controller
         // "Hoy" según la hora local, aunque las fechas se guarden en UTC
         $hoy = now(config('app.zona_horaria_visual'))->startOfDay()->utc();
         $resumen = [
-            'cambios_hoy'   => Actividad::where('created_at', '>=', $hoy)->where('log_name', '!=', 'seguridad')->count(),
-            'fallidos_hoy'  => Actividad::where('created_at', '>=', $hoy)->whereIn('event', ['login_fallido', '2fa_fallido'])->count(),
-            'bloqueos_hoy'  => Actividad::where('created_at', '>=', $hoy)->where('event', 'login_bloqueado')->count(),
-            'usuarios_hoy'  => Actividad::where('created_at', '>=', $hoy)->whereNotNull('causer_id')->distinct('causer_id')->count('causer_id'),
+            'cambios_hoy' => Actividad::where('created_at', '>=', $hoy)->where('log_name', '!=', 'seguridad')->count(),
+            'fallidos_hoy' => Actividad::where('created_at', '>=', $hoy)->whereIn('event', ['login_fallido', '2fa_fallido'])->count(),
+            'bloqueos_hoy' => Actividad::where('created_at', '>=', $hoy)->where('event', 'login_bloqueado')->count(),
+            'usuarios_hoy' => Actividad::where('created_at', '>=', $hoy)->whereNotNull('causer_id')->distinct('causer_id')->count('causer_id'),
             'alertas_7dias' => Actividad::where('created_at', '>=', now()->subDays(7))->whereIn('event', Bitacora::EVENTOS_ALERTA)->count(),
         ];
 
@@ -72,8 +72,8 @@ class BitacoraController extends Controller
 
         return match ($formato) {
             'xlsx' => $this->exportarExcel($consulta, $encabezados, $nombre),
-            'pdf'  => $this->exportarPdf($consulta, $filtros, $total, $limite, $nombre),
-            'txt'  => $this->exportarTxt($consulta, $filtros, $total, $limite, $nombre),
+            'pdf' => $this->exportarPdf($consulta, $filtros, $total, $limite, $nombre),
+            'txt' => $this->exportarTxt($consulta, $filtros, $total, $limite, $nombre),
             default => $this->exportarCsv($consulta, $encabezados, $nombre),
         };
     }
@@ -113,7 +113,7 @@ class BitacoraController extends Controller
             $out = fopen('php://output', 'w');
             $linea = str_repeat('=', 78);
             fwrite($out, "\xEF\xBB\xBF");
-            fwrite($out, "BITÁCORA DE AUDITORÍA - ".config('app.name')."\r\n");
+            fwrite($out, 'BITÁCORA DE AUDITORÍA - '.config('app.name')."\r\n");
             fwrite($out, 'Generado: '.now(config('app.zona_horaria_visual'))->format('d/m/Y h:i:s a').' por '.auth()->user()->name."\r\n");
             fwrite($out, 'Filtros: '.$this->describirFiltros($filtros)."\r\n");
             fwrite($out, 'Registros: '.min($total, $limite).($total > $limite ? " de {$total} (límite del formato)" : '')."\r\n");
@@ -143,14 +143,14 @@ class BitacoraController extends Controller
         $registros = $consulta->get();
 
         $pdf = Pdf::loadView('bitacora.pdf', [
-            'registros'  => $registros,
-            'filtros'    => $this->describirFiltros($filtros),
-            'total'      => $total,
-            'limite'     => $limite,
+            'registros' => $registros,
+            'filtros' => $this->describirFiltros($filtros),
+            'total' => $total,
+            'limite' => $limite,
             'generadoEn' => now(config('app.zona_horaria_visual')),
-            'generadoPor'=> auth()->user()->name,
+            'generadoPor' => auth()->user()->name,
         ])->setPaper('a4', 'landscape')
-          ->setOption('isFontSubsettingEnabled', true); // incrusta solo los caracteres usados
+            ->setOption('isFontSubsettingEnabled', true); // incrusta solo los caracteres usados
 
         return $pdf->download($nombre.'.pdf');
     }
@@ -188,11 +188,11 @@ class BitacoraController extends Controller
         return collect($filtros)->map(function ($valor, $clave) {
             return match ($clave) {
                 'usuario' => 'usuario: '.(User::find($valor)?->name ?? $valor),
-                'modulo'  => 'módulo: '.Bitacora::modulo($valor),
-                'evento'  => 'evento: '.Bitacora::evento($valor)[0],
+                'modulo' => 'módulo: '.Bitacora::modulo($valor),
+                'evento' => 'evento: '.Bitacora::evento($valor)[0],
                 'alertas' => 'solo alertas',
-                'lote'    => 'una operación',
-                default   => "{$clave}: {$valor}",
+                'lote' => 'una operación',
+                default => "{$clave}: {$valor}",
             };
         })->implode(' · ');
     }
@@ -213,10 +213,12 @@ class BitacoraController extends Controller
                 // El primer registro que queda puede tener un anterior ya depurado por antigüedad
                 if (! $primero && $a->hash_anterior !== $anterior) {
                     $problema = "La cadena se rompe en el registro #{$a->id}: falta o se alteró el registro anterior.";
+
                     return false;
                 }
                 if ($a->hash !== $a->calcularHash()) {
                     $problema = "El registro #{$a->id} fue modificado después de guardarse.";
+
                     return false;
                 }
                 $anterior = $a->hash;
