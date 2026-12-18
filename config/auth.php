@@ -122,4 +122,13 @@ return [
 
     'roles_con_2fa' => ['super-admin', 'admin'],
 
+    /*
+    | Cierre por inactividad (F1-02): minutos sin usar el sistema antes de
+    | cerrar la sesión web (0 = desactivado). El navegador avisa
+    | `inactividad_aviso_minutos` antes con un botón para seguir conectado.
+    */
+    'inactividad_minutos' => (int) env('AUTH_INACTIVIDAD_MINUTOS', 30),
+
+    'inactividad_aviso_minutos' => (int) env('AUTH_INACTIVIDAD_AVISO_MINUTOS', 2),
+
 ];

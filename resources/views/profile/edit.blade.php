@@ -84,6 +84,69 @@
         </div>
     </div>
 
+    <!-- Sesiones abiertas (F1-02) -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-laptop me-2 text-primary"></i>Sesiones abiertas</div>
+            <div class="card-body">
+                @if(session('status') === 'sessions-closed')
+                    <div class="alert alert-success alert-dismissible fade show">
+                        <i class="bi bi-check-circle me-1"></i> Se cerró la sesión en tus otros dispositivos.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                @endif
+                <p class="text-muted small mb-3">
+                    Si dejaste la sesión abierta en otro equipo o crees que alguien más entró con tu cuenta, ciérrala desde aquí.
+                    @if(config('auth.inactividad_minutos') > 0)
+                        Además, la sesión se cierra sola tras {{ config('auth.inactividad_minutos') }} minutos sin actividad.
+                    @endif
+                </p>
+
+                @if($sesiones->isNotEmpty())
+                <ul class="list-group mb-3">
+                    @foreach($sesiones as $s)
+                    <li class="list-group-item d-flex align-items-center gap-3">
+                        <i class="bi {{ str_contains($s->dispositivo, 'Android') || str_contains($s->dispositivo, 'iPhone') ? 'bi-phone' : 'bi-display' }} fs-4 text-muted"></i>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold">{{ $s->dispositivo }}</div>
+                            <div class="small text-muted">
+                                {{ $s->ip ?? 'IP desconocida' }} ·
+                                @if($s->actual)
+                                    <span class="text-success fw-semibold">Este dispositivo</span>
+                                @else
+                                    activa {{ $s->ultima->diffForHumans() }} ({{ $s->ultima->format('d/m h:i a') }})
+                                @endif
+                            </div>
+                        </div>
+                    </li>
+                    @endforeach
+                </ul>
+                @endif
+
+                <form method="POST" action="{{ route('profile.sesiones.cerrar') }}" class="row g-2 align-items-end" style="max-width:640px">
+                    @csrf
+                    <div class="col-sm-6">
+                        <label class="form-label fw-semibold" for="password_sesiones">Tu contraseña</label>
+                        <input type="password" name="password_sesiones" id="password_sesiones" autocomplete="current-password"
+                               class="form-control @error('password_sesiones') is-invalid @enderror" required>
+                        @error('password_sesiones')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="col-sm-6">
+                        <button type="submit" class="btn btn-outline-danger w-100">
+                            <i class="bi bi-box-arrow-right me-1"></i>Cerrar sesión en los otros dispositivos
+                        </button>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="tambien_app" value="1" id="tambien_app">
+                            <label class="form-check-label small" for="tambien_app">También cerrar la sesión en la app del repartidor y en las integraciones (tokens de la API)</label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- Doble factor (F1-05) -->
     @php
         $u = $user;

@@ -7,6 +7,7 @@ use App\Exceptions\TransicionInvalida;
 use App\Http\Middleware\AgruparBitacora;
 use App\Http\Middleware\AsegurarUsuarioActivo;
 use App\Http\Middleware\CabecerasSeguridad;
+use App\Http\Middleware\CerrarSesionPorInactividad;
 use App\Http\Middleware\ExigirDobleFactor;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -69,6 +70,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'activo' => AsegurarUsuarioActivo::class,
             // Obliga a super-admin y admin a tener doble factor
             'exigir2fa' => ExigirDobleFactor::class,
+            // Cierra la sesión web tras un tiempo sin uso (F1-02)
+            'inactividad' => CerrarSesionPorInactividad::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

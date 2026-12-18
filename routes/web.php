@@ -29,10 +29,10 @@ Route::get('/inicio', function () {
     return auth()->user()->can('ver dashboard')
         ? redirect()->route('dashboard')
         : redirect()->route('repartidor.index');
-})->middleware(['auth', 'activo', 'exigir2fa'])->name('inicio');
+})->middleware(['auth', 'inactividad', 'activo', 'exigir2fa'])->name('inicio');
 
 // Rutas autenticadas
-Route::middleware(['auth', 'auth.session', 'activo', 'exigir2fa'])->group(function () {
+Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa'])->group(function () {
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])
@@ -181,6 +181,13 @@ Route::middleware(['auth', 'auth.session', 'activo', 'exigir2fa'])->group(functi
         return redirect()->route('password.confirm');
     })->name('profile.confirmar');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    // F1-02: cerrar la sesión en los demás dispositivos
+    Route::post('/profile/sesiones/cerrar-otras', [ProfileController::class, 'cerrarOtrasSesiones'])
+        ->middleware('throttle:5,1')->name('profile.sesiones.cerrar');
+
+    // F1-02: aviso de inactividad. "estado" solo consulta; "mantener" cuenta como actividad.
+    Route::get('/sesion/estado', [ProfileController::class, 'estadoSesion'])->name('sesion.estado');
+    Route::post('/sesion/mantener', [ProfileController::class, 'estadoSesion'])->name('sesion.mantener');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 

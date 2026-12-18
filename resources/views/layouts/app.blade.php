@@ -361,6 +361,98 @@
         });
     }, 5000);
 </script>
+{{-- F1-02: aviso antes del cierre por inactividad --}}
+@auth
+@if(config('auth.inactividad_minutos') > 0)
+<div class="modal fade" id="modalInactividad" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="tituloInactividad">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="tituloInactividad"><i class="bi bi-hourglass-split me-2 text-warning"></i>¿Sigues ahí?</h5>
+            </div>
+            <div class="modal-body">
+                Por seguridad, tu sesión se cerrará en <strong id="inactividadCuenta">2:00</strong> por falta de actividad.
+            </div>
+            <div class="modal-footer">
+                <form method="POST" action="{{ route('logout') }}" class="me-auto">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-secondary">Cerrar sesión</button>
+                </form>
+                <button type="button" class="btn btn-primary" id="btnSeguirConectado">Seguir conectado</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    const LIMITE = {{ (int) config('auth.inactividad_minutos') * 60 }};
+    const AVISO  = {{ max(1, (int) config('auth.inactividad_aviso_minutos', 2)) * 60 }};
+    const urlEstado = @json(route('sesion.estado'));
+    const urlMantener = @json(route('sesion.mantener'));
+    const urlLogin = @json(route('login'));
+    const csrf = document.querySelector('meta[name="csrf-token"]').content;
+    const modalEl = document.getElementById('modalInactividad');
+    const modal = new bootstrap.Modal(modalEl);
+    const cuenta = document.getElementById('inactividadCuenta');
+    let temporizador = null, reloj = null, finEn = 0;
+
+    function programar(restante) {
+        clearTimeout(temporizador);
+        // Se revisa con el servidor un poco antes del aviso: otra pestaña pudo tener actividad.
+        temporizador = setTimeout(revisar, Math.max(5, restante - AVISO) * 1000);
+    }
+
+    async function revisar() {
+        try {
+            const r = await fetch(urlEstado, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' });
+            if (r.status === 401 || r.redirected) { location.href = urlLogin; return; }
+            const { restante } = await r.json();
+            if (restante <= 0) { location.reload(); return; }
+            if (restante > AVISO) { ocultar(); programar(restante); return; }
+            mostrar(restante);
+        } catch (e) {
+            programar(60); // sin conexión: se vuelve a intentar en un minuto
+        }
+    }
+
+    function mostrar(restante) {
+        finEn = Date.now() + restante * 1000;
+        modal.show();
+        clearInterval(reloj);
+        reloj = setInterval(() => {
+            const s = Math.max(0, Math.round((finEn - Date.now()) / 1000));
+            cuenta.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+            if (s <= 0) { clearInterval(reloj); revisar(); }
+        }, 500);
+        clearTimeout(temporizador);
+        temporizador = setTimeout(revisar, Math.max(5, restante - 3) * 1000); // por si otra pestaña siguió
+    }
+
+    function ocultar() {
+        clearInterval(reloj);
+        if (modalEl.classList.contains('show')) modal.hide();
+    }
+
+    document.getElementById('btnSeguirConectado').addEventListener('click', async () => {
+        try {
+            const r = await fetch(urlMantener, {
+                method: 'POST', credentials: 'same-origin',
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+            });
+            if (r.status === 401 || r.status === 419) { location.href = urlLogin; return; }
+            const { restante } = await r.json();
+            ocultar();
+            programar(restante);
+        } catch (e) {
+            location.reload();
+        }
+    });
+
+    programar(LIMITE);
+})();
+</script>
+@endif
+@endauth
 @stack('scripts')
 </body>
 </html>
