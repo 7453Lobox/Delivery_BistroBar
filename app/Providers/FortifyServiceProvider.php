@@ -17,6 +17,7 @@ use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Fortify;
+use Laravel\Passkeys\Passkeys;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -54,6 +55,11 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         // Vistas (Bootstrap, en español)
+        // Passkeys (F1-07): un usuario desactivado tampoco entra con passkey.
+        Passkeys::authorizeLoginUsing(
+            fn (Request $request, $user) => $user instanceof User && $user->activo
+        );
+
         Fortify::loginView(fn () => view('auth.login'));
         Fortify::requestPasswordResetLinkView(fn () => view('auth.forgot-password'));
         Fortify::resetPasswordView(fn (Request $request) => view('auth.reset-password', ['request' => $request]));

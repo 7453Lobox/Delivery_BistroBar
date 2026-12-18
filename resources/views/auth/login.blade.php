@@ -106,12 +106,47 @@
         </button>
     </form>
 
+    {{-- F1-07: entrar con passkey (se muestra solo si el navegador lo permite) --}}
+    <div id="bloquePasskey" class="d-none">
+        <div class="d-flex align-items-center my-3 text-muted small">
+            <hr class="flex-grow-1"><span class="px-2">o</span><hr class="flex-grow-1">
+        </div>
+        <button type="button" id="btnPasskey" class="btn btn-outline-dark w-100"
+                data-opciones="{{ route('passkey.login-options') }}" data-entrar="{{ route('passkey.login') }}">
+            <i class="bi bi-fingerprint me-2"></i>Entrar con passkey
+        </button>
+        <div id="errorPasskey" class="text-danger small mt-2 d-none" role="alert"></div>
+    </div>
+
     <div class="footer-text">
         <i class="bi bi-shield-lock me-1"></i>Acceso restringido al personal autorizado
     </div>
 </div>
 
+<script src="{{ asset('js/passkeys.js') }}"></script>
 <script>
+(function () {
+    if (!window.CrmPasskeys || !CrmPasskeys.soportado()) return;
+    const btn = document.getElementById('btnPasskey');
+    const error = document.getElementById('errorPasskey');
+    document.getElementById('bloquePasskey').classList.remove('d-none');
+    btn.addEventListener('click', async () => {
+        error.classList.add('d-none');
+        btn.disabled = true;
+        try {
+            const r = await CrmPasskeys.entrar(
+                { opciones: btn.dataset.opciones, entrar: btn.dataset.entrar },
+                document.getElementById('remember').checked
+            );
+            location.href = r.redirect || '/';
+        } catch (e) {
+            error.textContent = CrmPasskeys.mensajeError(e);
+            error.classList.remove('d-none');
+            btn.disabled = false;
+        }
+    });
+})();
+
 function togglePwd() {
     const f = document.getElementById('passwordField');
     const i = document.getElementById('pwdIcon');

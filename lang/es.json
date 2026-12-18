@@ -21,5 +21,14 @@
     "Too Many Requests": "Demasiadas solicitudes",
     "Page Expired": "La página expiró",
     "Service Unavailable": "Servicio no disponible",
-    "Reset your password": "Restablece tu contraseña"
+    "Reset your password": "Restablece tu contraseña",
+    "Passkey not recognized. It may have been removed from your account.": "No reconocemos esta passkey. Puede que la hayan quitado de tu cuenta.",
+    "Unable to register passkey. Please try again.": "No se pudo registrar la passkey. Inténtalo de nuevo.",
+    "Invalid credential format.": "La respuesta del dispositivo no es válida.",
+    "Unable to sign in with this account.": "No se puede entrar con esta cuenta.",
+    "Unable to verify passkey. Please try again.": "No se pudo verificar la passkey. Inténtalo de nuevo.",
+    "Passkey registration session expired. Please try again.": "El registro de la passkey venció. Inténtalo de nuevo.",
+    "Passkey verification session expired. Please try again.": "La verificación venció. Inténtalo de nuevo.",
+    "Unable to register this passkey.": "No se pudo registrar esta passkey.",
+    "Password confirmation required.": "Debes confirmar tu contraseña."
 }

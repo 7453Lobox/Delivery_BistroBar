@@ -76,6 +76,11 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
 
+        // Passkeys (F1-07): opciones y verificación, 10 por minuto por IP.
+        RateLimiter::for('passkeys', function (Request $request) {
+            return Limit::perMinute(10)->by($request->ip());
+        });
+
         // Ubicación GPS del repartidor: hasta 12 envíos por minuto (uno cada 5 s).
         RateLimiter::for('gps', function (Request $request) {
             return Limit::perMinute(12)->by($request->user()?->id ?: $request->ip());

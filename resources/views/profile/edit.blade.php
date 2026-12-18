@@ -242,5 +242,104 @@
             </div>
         </div>
     </div>
+
+    <!-- Passkeys (F1-07) -->
+    <div class="col-12">
+        <div class="card" id="passkeys">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-fingerprint me-2 text-dark"></i>Passkeys (entrar sin contraseña)</span>
+                @if($passkeys->isNotEmpty())
+                    <span class="badge bg-success">{{ $passkeys->count() }} {{ $passkeys->count() === 1 ? 'registrada' : 'registradas' }}</span>
+                @endif
+            </div>
+            <div class="card-body">
+                @if(session('status') === 'passkey-registered')
+                    <div class="alert alert-success alert-dismissible fade show"><i class="bi bi-check-circle me-1"></i> Passkey agregada. Ya puedes usarla para entrar.<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+                @elseif(session('status') === 'passkey-deleted')
+                    <div class="alert alert-success alert-dismissible fade show"><i class="bi bi-check-circle me-1"></i> Passkey eliminada.<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+                @endif
+                <p class="text-muted small mb-3">
+                    Entra con la huella, el rostro o el PIN de tu teléfono o computador, sin escribir la contraseña.
+                    Es más segura que una contraseña: no se puede robar con una página falsa y cuenta como verificación en dos pasos.
+                </p>
+
+                @if($passkeys->isNotEmpty())
+                <ul class="list-group mb-3">
+                    @foreach($passkeys as $pk)
+                    <li class="list-group-item d-flex align-items-center gap-3">
+                        <i class="bi bi-key fs-4 text-muted"></i>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold">{{ $pk->name }}</div>
+                            <div class="small text-muted">
+                                {{ $pk->authenticator ?? 'Passkey' }} ·
+                                creada {{ $pk->created_at?->timezone(config('app.zona_horaria_visual'))->format('d/m/Y') }} ·
+                                {{ $pk->last_used_at ? 'último uso '.$pk->last_used_at->diffForHumans() : 'sin usar todavía' }}
+                            </div>
+                        </div>
+                        @if($claveConfirmada)
+                        <form method="POST" action="{{ route('passkey.destroy', $pk) }}" data-confirmar="¿Eliminar la passkey «{{ $pk->name }}»? Ya no podrás entrar con ella." onsubmit="return confirm(this.dataset.confirmar)">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="bi bi-trash"></i></button>
+                        </form>
+                        @endif
+                    </li>
+                    @endforeach
+                </ul>
+                @endif
+
+                <div id="passkeyNoSoportado" class="alert alert-secondary small d-none">
+                    Este navegador no permite passkeys, o el sistema no se abrió desde su dirección oficial con HTTPS.
+                </div>
+                @if($claveConfirmada)
+                    <form id="formPasskey" class="row g-2 align-items-end d-none" style="max-width:640px"
+                          data-opciones="{{ route('passkey.registration-options') }}" data-guardar="{{ route('passkey.store') }}">
+                        <div class="col-sm-7">
+                            <label class="form-label fw-semibold" for="nombrePasskey">Nombre del dispositivo</label>
+                            <input type="text" id="nombrePasskey" class="form-control" maxlength="60" required
+                                   placeholder="Ej.: Mi celular, Portátil de la oficina">
+                        </div>
+                        <div class="col-sm-5">
+                            <button type="submit" class="btn btn-dark w-100"><i class="bi bi-plus-lg me-1"></i>Agregar passkey</button>
+                        </div>
+                        <div class="col-12"><div id="errorPasskeyPerfil" class="text-danger small d-none" role="alert"></div></div>
+                    </form>
+                @else
+                    <a href="{{ route('profile.confirmar') }}" class="btn btn-dark"><i class="bi bi-fingerprint me-1"></i>{{ $passkeys->isEmpty() ? 'Agregar una passkey' : 'Administrar passkeys' }}</a>
+                    <div class="form-text">Te pediremos tu contraseña antes de continuar.</div>
+                @endif
+            </div>
+        </div>
+    </div>
 </div>
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/passkeys.js') }}"></script>
+<script>
+(function () {
+    const form = document.getElementById('formPasskey');
+    if (!window.CrmPasskeys || !CrmPasskeys.soportado()) {
+        document.getElementById('passkeyNoSoportado').classList.remove('d-none');
+        return;
+    }
+    if (!form) return;
+    form.classList.remove('d-none');
+    const error = document.getElementById('errorPasskeyPerfil');
+    const nombre = document.getElementById('nombrePasskey');
+    form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const boton = form.querySelector('button');
+        error.classList.add('d-none');
+        boton.disabled = true;
+        try {
+            await CrmPasskeys.registrar({ opciones: form.dataset.opciones, guardar: form.dataset.guardar }, nombre.value.trim());
+            location.reload();
+        } catch (e) {
+            error.textContent = CrmPasskeys.mensajeError(e);
+            error.classList.remove('d-none');
+            boton.disabled = false;
+        }
+    });
+})();
+</script>
+@endpush

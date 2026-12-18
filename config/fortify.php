@@ -173,8 +173,9 @@ return [
             'confirm' => true,
             'confirmPassword' => true,
         ]),
-        // Passkeys (F1-07): se activan en una etapa posterior.
-        // Features::passkeys(['confirmPassword' => true]),
+        // Passkeys (F1-07): entrar con huella, rostro o PIN del dispositivo.
+        // Agregar o quitar una passkey pide confirmar la contraseña.
+        Features::passkeys(['confirmPassword' => true]),
     ],
 
 ];

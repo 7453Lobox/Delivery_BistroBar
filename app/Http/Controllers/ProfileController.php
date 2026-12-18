@@ -21,6 +21,7 @@ class ProfileController extends Controller
         return view('profile.edit', [
             'user' => $request->user(),
             'sesiones' => $this->sesiones($request),
+            'passkeys' => $request->user()->passkeys()->latest()->get(),
         ]);
     }
 

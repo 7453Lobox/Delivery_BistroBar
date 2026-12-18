@@ -31,6 +31,10 @@ class RegistrarEventosSeguridad
             'Laravel\Fortify\Events\RecoveryCodesGenerated' => 'codigos_regenerados',
             'Laravel\Fortify\Events\RecoveryCodeReplaced' => 'codigo_recuperacion_usado',
             'Laravel\Fortify\Events\TwoFactorAuthenticationFailed' => 'dosfa_fallido',
+            // Passkeys (F1-07)
+            'Laravel\Passkeys\Events\PasskeyRegistered' => 'passkey_registrada',
+            'Laravel\Passkeys\Events\PasskeyDeleted' => 'passkey_eliminada',
+            'Laravel\Passkeys\Events\PasskeyVerified' => 'passkey_usada',
         ];
 
         foreach ($fortify as $clase => $metodo) {
@@ -95,6 +99,28 @@ class RegistrarEventosSeguridad
     public function dosfa_fallido($e): void
     {
         $this->registrar('2fa_fallido', 'código de doble factor incorrecto', $e->user);
+    }
+
+    public function passkey_registrada($e): void
+    {
+        $this->registrar('passkey_agregada', 'agregó una passkey', $e->user, ['nombre' => $e->passkey->name]);
+    }
+
+    public function passkey_eliminada($e): void
+    {
+        $this->registrar('passkey_eliminada', 'eliminó una passkey', $e->user, ['nombre' => $e->passkey->name]);
+    }
+
+    public function passkey_usada($e): void
+    {
+        // Al entrar, el evento Login ya deja "inició sesión"; aquí se anota con qué passkey.
+        $alEntrar = request()->routeIs('passkey.login');
+        $this->registrar(
+            $alEntrar ? 'passkey_login' : 'passkey_confirmacion',
+            $alEntrar ? 'entró con passkey' : 'confirmó su identidad con passkey',
+            $e->user,
+            ['nombre' => $e->passkey->name]
+        );
     }
 
     private function registrar(string $evento, string $descripcion, $usuario = null, array $extra = []): void
