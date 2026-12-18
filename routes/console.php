@@ -19,5 +19,12 @@ Schedule::command('backup:clean')->dailyAt('01:00')->onOneServer();
 Schedule::command('backup:run')->dailyAt('01:30')->onOneServer();
 Schedule::command('backup:monitor')->dailyAt('07:00')->onOneServer();
 
+// Cola (F4-08): correos y avisos. Sin Supervisor en el servidor, el mismo cron
+// del scheduler arranca un trabajador cada minuto que procesa lo pendiente y
+// termina. Los trabajos que fallan 3 veces quedan en failed_jobs (php artisan queue:failed).
+Schedule::command('queue:work --stop-when-empty --tries=3 --max-time=50')
+    ->everyMinute()->withoutOverlapping()->onOneServer();
+Schedule::command('queue:prune-failed --hours=720')->dailyAt('03:00')->onOneServer();
+
 // Bitácora (F1-21): depura registros más antiguos que BITACORA_DIAS_RETENCION (365 por defecto)
 Schedule::command('activitylog:clean')->dailyAt('02:30')->onOneServer();

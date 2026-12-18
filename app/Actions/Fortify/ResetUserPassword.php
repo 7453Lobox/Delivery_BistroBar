@@ -4,7 +4,7 @@ namespace App\Actions\Fortify;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
+use App\Mail\CorreoTexto;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -39,14 +39,15 @@ class ResetUserPassword implements ResetsUserPasswords
 
         $user->tokens()->delete();
 
+        // F4-08: el aviso va en cola; si falla se reintenta y queda registrado.
         try {
-            Mail::raw(
+            Mail::to($user->email)->queue(new CorreoTexto(
+                'Tu contraseña de CRM Delivery cambió',
                 "Hola {$user->name}, la contraseña de tu cuenta en CRM Delivery se cambió el "
-                .now()->format('d/m/Y H:i').'. Si no fuiste tú, avisa de inmediato al administrador.',
-                fn ($m) => $m->to($user->email)->subject('Tu contraseña de CRM Delivery cambió')
-            );
+                .now(config('app.zona_horaria_visual'))->format('d/m/Y h:i a').'. Si no fuiste tú, avisa de inmediato al administrador.'
+            ));
         } catch (\Throwable $e) {
-            Log::warning('No se pudo enviar el aviso de cambio de contraseña: '.$e->getMessage());
+            report($e); // el cambio de contraseña ya se hizo: no se revierte por el aviso
         }
     }
 }

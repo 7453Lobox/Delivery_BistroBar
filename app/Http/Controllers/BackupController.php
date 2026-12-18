@@ -78,6 +78,7 @@ class BackupController extends Controller
 
             return back()->with('success', "Backup creado: {$filename} (" . $this->formatBytes(filesize($filepath)) . ")");
         } catch (\Throwable $e) {
+            report($e); // F4-08: que quede registrado
             if (File::exists($filepath)) File::delete($filepath);
             return back()->with('error', 'Error al generar backup: ' . $e->getMessage());
         }
@@ -154,6 +155,7 @@ class BackupController extends Controller
 
             return back()->with('success', $msg);
         } catch (\Throwable $e) {
+            report($e);
             return back()->with('error', 'Error al resetear: ' . $e->getMessage());
         }
     }

@@ -198,7 +198,9 @@ class PedidoController extends Controller implements HasMiddleware
             return back()->withErrors(['codigo_cupon' => $e->getMessage()])->with('error', $e->getMessage())->withInput();
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Error al crear el pedido: ' . $e->getMessage())->withInput();
+            report($e); // F4-08: queda en el log; al usuario no se le muestran detalles internos
+
+            return back()->with('error', 'No se pudo crear el pedido por un error interno. Quedó registrado; intenta de nuevo.')->withInput();
         }
     }
 
@@ -266,7 +268,7 @@ class PedidoController extends Controller implements HasMiddleware
 
     public function notificarWhatsapp(Pedido $pedido)
     {
-        $datos = app(\App\Services\NotificacionService::class)->cambioEstadoPedido($pedido);
+        $datos = app(\App\Services\NotificacionService::class)->whatsappPedido($pedido);
         return response()->json($datos);
     }
 

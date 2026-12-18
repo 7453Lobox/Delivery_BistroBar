@@ -65,8 +65,8 @@ class PedidoEstadoService
             $this->efectos($pedido, $actual, $nuevo);
         });
 
-        // El aviso al cliente sale solo si el cambio quedó guardado.
-        // (F4-08 lo pasará a la cola; por ahora un fallo se registra, no se oculta.)
+        // El aviso al cliente sale solo si el cambio quedó guardado, y va en cola
+        // (F4-08). Si ni siquiera se puede encolar, se registra sin romper el cambio.
         DB::afterCommit(function () use ($pedido) {
             try {
                 app(NotificacionService::class)->cambioEstadoPedido($pedido);

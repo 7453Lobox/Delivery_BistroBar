@@ -24,6 +24,9 @@ echo "==> Cachés"
 $PHP artisan optimize:clear
 $PHP artisan optimize
 
+echo "==> Cola: los trabajadores toman el código nuevo"
+$PHP artisan queue:restart
+
 echo "==> Listo"
 $PHP artisan up
 git log --oneline -1

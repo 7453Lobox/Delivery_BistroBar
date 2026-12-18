@@ -4,36 +4,41 @@ namespace App\Services;
 
 use App\Models\Pedido;
 use App\Models\Configuracion;
+use App\Mail\CorreoTexto;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Log;
 
 class NotificacionService
 {
     /**
-     * Notifica un cambio de estado al cliente vía email.
-     * Devuelve el link wa.me listo para que un operador lo envíe por WhatsApp.
+     * Avisa al cliente del cambio de estado por correo, en cola (F4-08): la
+     * petición no espera al servidor de correo y un fallo se reintenta y queda
+     * registrado. El mensaje se arma ahora, con el estado de este momento.
      */
-    public function cambioEstadoPedido(Pedido $pedido): array
+    public function cambioEstadoPedido(Pedido $pedido): void
     {
-        $pedido->loadMissing('cliente');
+        $pedido->loadMissing('cliente', 'repartidor');
         $cliente = $pedido->cliente;
-        $mensaje = $this->construirMensaje($pedido);
 
-        // Email — solo si el cliente tiene email y la configuración lo permite
-        if ($cliente && $cliente->email && Configuracion::obtener('notif_email', '1') == '1') {
-            try {
-                Mail::raw($mensaje, function ($m) use ($cliente, $pedido) {
-                    $m->to($cliente->email)
-                      ->subject("Pedido {$pedido->numero} — " . ucfirst(str_replace('_',' ', $pedido->estado)));
-                });
-            } catch (\Throwable $e) {
-                Log::warning("Error enviando mail: ".$e->getMessage());
-            }
+        if (! $cliente?->email || Configuracion::obtener('notif_email', '1') != '1') {
+            return;
         }
+
+        $asunto = "Pedido {$pedido->numero} — " . ($pedido->estado_enum?->texto() ?? ucfirst($pedido->estado));
+        Mail::to($cliente->email)->queue(new CorreoTexto($asunto, $this->construirMensaje($pedido)));
+    }
+
+    /**
+     * Mensaje y enlace wa.me para que el operador avise por WhatsApp.
+     * Solo arma el enlace: no envía nada (antes también reenviaba el correo).
+     */
+    public function whatsappPedido(Pedido $pedido): array
+    {
+        $pedido->loadMissing('cliente', 'repartidor');
+        $mensaje = $this->construirMensaje($pedido);
 
         return [
             'mensaje'  => $mensaje,
-            'whatsapp' => $this->linkWhatsapp($cliente?->telefono, $mensaje),
+            'whatsapp' => $this->linkWhatsapp($pedido->cliente?->telefono, $mensaje),
         ];
     }
 
