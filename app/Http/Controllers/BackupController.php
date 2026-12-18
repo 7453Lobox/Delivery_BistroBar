@@ -195,6 +195,7 @@ class BackupController extends Controller
 
         // Datos
         $rows = DB::table($table)->get();
+        $pdo = DB::connection()->getPdo();
         if ($rows->count() > 0) {
             $columns = array_keys((array) $rows->first());
             $cols = '`'.implode('`,`', $columns).'`';
@@ -205,15 +206,15 @@ class BackupController extends Controller
                 foreach ($batch as $row) {
                     $vals = [];
                     foreach ((array) $row as $v) {
-                        if (is_null($v)) {
-                            $vals[] = 'NULL';
-                        } elseif (is_bool($v)) {
-                            $vals[] = $v ? '1' : '0';
-                        } elseif (is_numeric($v)) {
-                            $vals[] = $v;
-                        } else {
-                            $vals[] = "'".str_replace(['\\', "'", "\n", "\r"], ['\\\\', "\\'", '\\n', '\\r'], (string) $v)."'";
-                        }
+                        // F1-16: solo los números nativos van sin comillas. Un texto que
+                        // "parece" número (+573001234567, 0123, 1e5) se cita: antes perdía
+                        // el + o los ceros al restaurar. El escape lo hace el driver (PDO).
+                        $vals[] = match (true) {
+                            is_null($v) => 'NULL',
+                            is_bool($v) => $v ? '1' : '0',
+                            is_int($v), is_float($v) => (string) $v,
+                            default => $pdo->quote((string) $v),
+                        };
                     }
                     $values[] = '('.implode(',', $vals).')';
                 }

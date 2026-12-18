@@ -248,11 +248,6 @@ class BitacoraController extends Controller
             ->when($request->filled('hasta'), fn ($q) => $q->where('created_at', '<=', $request->date('hasta', null, config('app.zona_horaria_visual'))->endOfDay()->utc()))
             ->when($request->filled('lote'), fn ($q) => $q->where('batch_uuid', $request->lote))
             ->when($request->boolean('alertas'), fn ($q) => $q->whereIn('event', Bitacora::EVENTOS_ALERTA))
-            ->when($request->filled('buscar'), function ($q) use ($request) {
-                $b = '%'.str_replace(['%', '_'], ['\%', '\_'], $request->buscar).'%';
-                $q->where(fn ($w) => $w->where('description', 'like', $b)
-                    ->orWhere('properties', 'like', $b)
-                    ->orWhere('ip', 'like', $b));
-            });
+            ->whereBuscar(['description', 'properties', 'ip'], $request->input('buscar'));
     }
 }

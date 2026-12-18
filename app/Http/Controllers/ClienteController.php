@@ -28,13 +28,7 @@ class ClienteController extends Controller implements HasMiddleware
         $query = Cliente::query();
 
         if ($request->filled('buscar')) {
-            $buscar = $request->buscar;
-            $query->where(function ($q) use ($buscar) {
-                $q->where('nombre', 'like', "%{$buscar}%")
-                    ->orWhere('apellido', 'like', "%{$buscar}%")
-                    ->orWhere('telefono', 'like', "%{$buscar}%")
-                    ->orWhere('email', 'like', "%{$buscar}%");
-            });
+            $query->whereBuscar(['nombre', 'apellido', 'telefono', 'email'], $request->input('buscar'));
         }
         if ($request->filled('tipo')) {
             $query->where('tipo', $request->tipo);

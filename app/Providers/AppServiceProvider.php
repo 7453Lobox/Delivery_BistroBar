@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Listeners\RegistrarEventosSeguridad;
+use App\Support\Busqueda;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
@@ -29,6 +30,9 @@ class AppServiceProvider extends ServiceProvider
         Paginator::useBootstrapFive();
 
         $this->configurarLimitesDePeticiones();
+
+        // Búsquedas LIKE con comodines escapados (F1-16)
+        Busqueda::registrarMacro();
 
         // Bitácora: eventos de seguridad (login, intentos fallidos, doble factor...)
         Event::subscribe(RegistrarEventosSeguridad::class);

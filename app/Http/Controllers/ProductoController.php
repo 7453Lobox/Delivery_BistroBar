@@ -33,11 +33,7 @@ class ProductoController extends Controller implements HasMiddleware
         $query = Producto::with('categoria');
 
         if ($request->filled('buscar')) {
-            $b = $request->buscar;
-            $query->where(function ($q) use ($b) {
-                $q->where('nombre', 'like', "%{$b}%")
-                    ->orWhere('codigo', 'like', "%{$b}%");
-            });
+            $query->whereBuscar(['nombre', 'codigo'], $request->input('buscar'));
         }
         if ($request->filled('categoria_id')) {
             $query->where('categoria_id', $request->categoria_id);

@@ -31,13 +31,7 @@ class RepartidorController extends Controller implements HasMiddleware
         $query = Repartidor::with('user');
 
         if ($request->filled('buscar')) {
-            $b = $request->buscar;
-            $query->where(function ($q) use ($b) {
-                $q->where('nombre', 'like', "%{$b}%")
-                    ->orWhere('apellido', 'like', "%{$b}%")
-                    ->orWhere('telefono', 'like', "%{$b}%")
-                    ->orWhere('dni', 'like', "%{$b}%");
-            });
+            $query->whereBuscar(['nombre', 'apellido', 'telefono', 'dni'], $request->input('buscar'));
         }
         if ($request->filled('estado')) {
             $query->where('estado', $request->estado);

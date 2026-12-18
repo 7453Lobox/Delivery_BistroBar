@@ -30,8 +30,7 @@ class UsuarioController extends Controller implements HasMiddleware
         $query = User::with('roles');
 
         if ($request->filled('buscar')) {
-            $b = $request->buscar;
-            $query->where(fn ($q) => $q->where('name', 'like', "%{$b}%")->orWhere('email', 'like', "%{$b}%"));
+            $query->whereBuscar(['name', 'email'], $request->input('buscar'));
         }
         if ($request->filled('rol')) {
             $query->role($request->rol);

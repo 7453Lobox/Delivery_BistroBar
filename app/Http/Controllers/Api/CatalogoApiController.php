@@ -16,7 +16,7 @@ class CatalogoApiController extends Controller
             ->where('activo', true)
             ->where('disponible', true)
             ->when($request->categoria_id, fn ($q, $id) => $q->where('categoria_id', $id))
-            ->when($request->buscar, fn ($q, $b) => $q->where('nombre', 'like', "%$b%"))
+            ->whereBuscar(['nombre'], $request->input('buscar'))
             ->orderBy('nombre')
             ->get()
             ->map(fn ($p) => [

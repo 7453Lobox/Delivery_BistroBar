@@ -26,7 +26,7 @@ class InventarioController extends Controller implements HasMiddleware
     public function index(Request $request)
     {
         $productos = Producto::with('categoria')
-            ->when($request->buscar, fn ($q, $b) => $q->where(fn ($s) => $s->where('nombre', 'like', "%$b%")->orWhere('codigo', 'like', "%$b%")))
+            ->whereBuscar(['nombre', 'codigo'], $request->input('buscar'))
             ->when($request->filtro === 'bajo', fn ($q) => $q->where('controla_stock', true)->whereColumn('stock', '<=', 'stock_minimo'))
             ->when($request->filtro === 'agotado', fn ($q) => $q->where('controla_stock', true)->where('stock', 0))
             ->orderBy('nombre')
