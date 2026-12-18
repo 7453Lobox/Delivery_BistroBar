@@ -6,10 +6,10 @@ use App\Http\Requests\Repartidores\CambiarEstadoRepartidorRequest;
 use App\Http\Requests\Repartidores\GuardarRepartidorRequest;
 use App\Models\Repartidor;
 use App\Models\User;
+use App\Support\ArchivosEmpresa;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
-use Illuminate\Support\Facades\Storage;
 
 class RepartidorController extends Controller implements HasMiddleware
 {
@@ -59,7 +59,7 @@ class RepartidorController extends Controller implements HasMiddleware
         unset($data['foto']);
 
         if ($request->hasFile('foto')) {
-            $data['foto'] = $request->file('foto')->store('repartidores', 'public');
+            $data['foto'] = ArchivosEmpresa::guardar($request->file('foto'), 'repartidores', ArchivosEmpresa::PRIVADO);
         }
         $data['estado'] = 'disponible';
         $data['activo'] = true;
@@ -96,10 +96,8 @@ class RepartidorController extends Controller implements HasMiddleware
         unset($data['foto']);
 
         if ($request->hasFile('foto')) {
-            if ($repartidor->foto) {
-                Storage::disk('public')->delete($repartidor->foto);
-            }
-            $data['foto'] = $request->file('foto')->store('repartidores', 'public');
+            ArchivosEmpresa::borrar($repartidor->foto, ArchivosEmpresa::PRIVADO);
+            $data['foto'] = ArchivosEmpresa::guardar($request->file('foto'), 'repartidores', ArchivosEmpresa::PRIVADO);
         }
         $data['activo'] = $request->boolean('activo');
         $repartidor->update($data);

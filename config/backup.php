@@ -27,6 +27,8 @@ return [
                 // El código está en GitHub; el .env se respalda aparte.
                 'include' => [
                     storage_path('app/public'),
+                    // F2-06: archivos privados de las empresas (fotos de repartidores)
+                    storage_path('app/private/empresas'),
                 ],
                 'exclude' => [],
                 'follow_links' => false,

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ArchivoController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\BitacoraController;
 use App\Http\Controllers\CategoriaController;
@@ -190,6 +191,10 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa']
         Route::post('/ubicacion', [RepartidorPanelController::class, 'ubicacion'])->name('ubicacion')
             ->middleware(['can:actualizar entregas', 'throttle:gps']);
     });
+
+    // F2-06: archivos privados de la empresa (solo usuarios conectados de la misma empresa)
+    Route::get('/archivos/repartidores/{repartidor}/foto', [ArchivoController::class, 'fotoRepartidor'])
+        ->name('archivos.repartidor.foto');
 
     // Perfil de usuario (Breeze)
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

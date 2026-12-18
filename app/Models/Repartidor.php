@@ -68,8 +68,9 @@ class Repartidor extends Model
 
     public function getFotoUrlAttribute(): string
     {
+        // F2-06: la foto es privada; se entrega por una ruta que revisa la empresa.
         if ($this->foto) {
-            return asset('storage/'.$this->foto);
+            return route('archivos.repartidor.foto', ['repartidor' => $this, 'v' => substr(md5($this->foto), 0, 8)]);
         }
 
         return Avatar::url($this->nombre.' '.$this->apellido, Avatar::VERDE);

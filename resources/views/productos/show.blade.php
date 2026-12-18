@@ -24,7 +24,7 @@
         <div class="card text-center">
             <div class="card-body">
                 @if($producto->imagen)
-                    <img src="{{ asset('storage/'.$producto->imagen) }}" class="img-fluid rounded mb-2" style="max-height:260px">
+                    <img src="{{ $producto->imagen_url }}" class="img-fluid rounded mb-2" style="max-height:260px">
                 @else
                     <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height:260px">
                         <i class="bi bi-image text-muted" style="font-size:5rem"></i>

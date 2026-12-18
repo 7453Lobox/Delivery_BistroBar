@@ -22,7 +22,7 @@ class ProductoResource extends JsonResource
             'precio' => $this->precio,
             'precio_delivery' => $this->precio_delivery ?? $this->precio,
             'unidad' => $this->unidad,
-            'imagen' => $this->imagen ? asset('storage/'.$this->imagen) : null,
+            'imagen' => $this->imagen ? $this->imagen_url : null,
             'stock' => $this->stock,
             'categoria' => $this->whenLoaded('categoria', fn () => $this->categoria ? [
                 'id' => $this->categoria->ulid,

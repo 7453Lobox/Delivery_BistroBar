@@ -7,11 +7,11 @@ use App\Models\Categoria;
 use App\Models\PedidoItem;
 use App\Models\Producto;
 use App\Services\StockService;
+use App\Support\ArchivosEmpresa;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class ProductoController extends Controller implements HasMiddleware
 {
@@ -61,7 +61,7 @@ class ProductoController extends Controller implements HasMiddleware
         unset($data['stock_original'], $data['imagen']);
 
         if ($request->hasFile('imagen')) {
-            $data['imagen'] = $request->file('imagen')->store('productos', 'public');
+            $data['imagen'] = ArchivosEmpresa::guardar($request->file('imagen'), 'productos', ArchivosEmpresa::PUBLICO);
         }
         $data['disponible'] = $request->boolean('disponible');
         $data['controla_stock'] = $request->boolean('controla_stock');
@@ -111,10 +111,8 @@ class ProductoController extends Controller implements HasMiddleware
         unset($data['stock_original'], $data['imagen']);
 
         if ($request->hasFile('imagen')) {
-            if ($producto->imagen) {
-                Storage::disk('public')->delete($producto->imagen);
-            }
-            $data['imagen'] = $request->file('imagen')->store('productos', 'public');
+            ArchivosEmpresa::borrar($producto->imagen, ArchivosEmpresa::PUBLICO);
+            $data['imagen'] = ArchivosEmpresa::guardar($request->file('imagen'), 'productos', ArchivosEmpresa::PUBLICO);
         }
         $data['disponible'] = $request->boolean('disponible');
         $data['activo'] = $request->boolean('activo');
@@ -140,9 +138,7 @@ class ProductoController extends Controller implements HasMiddleware
 
     public function destroy(Producto $producto)
     {
-        if ($producto->imagen) {
-            Storage::disk('public')->delete($producto->imagen);
-        }
+        ArchivosEmpresa::borrar($producto->imagen, ArchivosEmpresa::PUBLICO);
         $producto->delete();
 
         return redirect()->route('productos.index')
