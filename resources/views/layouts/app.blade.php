@@ -139,11 +139,22 @@
         .avatar-sm { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
         .avatar-md { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
 
+        /* Celulares: el menú se oculta a la izquierda y el botón lo abre encima del contenido */
+        .sidebar-fondo { display: none; }
         @media (max-width: 768px) {
             #sidebar { transform: translateX(-100%); }
-            #sidebar.mobile-open { transform: translateX(0); }
+            #sidebar.mobile-open { transform: translateX(0); box-shadow: 0 0 24px rgba(0,0,0,.35); }
+            /* El modo "reducido" de escritorio no aplica en el celular: menú siempre completo */
+            #sidebar.collapsed { width: var(--sidebar-width); }
+            #sidebar.collapsed .brand-text,
+            #sidebar.collapsed .nav-link span { display: revert; }
+            #sidebar.collapsed .sidebar-section { opacity: 1; }
             #topbar { left: 0 !important; }
             #main-content { margin-left: 0 !important; }
+            .sidebar-fondo.activo {
+                display: block; position: fixed; inset: 0;
+                background: rgba(0,0,0,.45); z-index: 1039;
+            }
         }
     </style>
     @stack('styles')
@@ -263,9 +274,11 @@
     </ul>
 </nav>
 
+<div class="sidebar-fondo" id="sidebarFondo"></div>
+
 <!-- TOPBAR -->
 <header id="topbar">
-    <button class="topbar-toggle" id="toggleSidebar">
+    <button type="button" class="topbar-toggle" id="toggleSidebar" aria-label="Abrir o cerrar el menú" aria-controls="sidebar" aria-expanded="false">
         <i class="bi bi-list"></i>
     </button>
     <div class="me-auto">
@@ -346,7 +359,17 @@
     const mainContent  = document.getElementById('main-content');
     const toggleBtn    = document.getElementById('toggleSidebar');
 
-    // Restaurar estado del sidebar
+    const fondo        = document.getElementById('sidebarFondo');
+    const esMovil      = window.matchMedia('(max-width: 768px)');
+
+    // Celular: el botón abre/cierra el menú encima del contenido (clase mobile-open).
+    function abrirMovil(abrir) {
+        sidebar.classList.toggle('mobile-open', abrir);
+        fondo.classList.toggle('activo', abrir);
+        toggleBtn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    }
+
+    // Escritorio: el botón alterna el menú reducido (solo íconos) y se recuerda.
     if (localStorage.getItem('sidebarCollapsed') === 'true') {
         sidebar.classList.add('collapsed');
         topbar.classList.add('collapsed');
@@ -354,11 +377,25 @@
     }
 
     toggleBtn.addEventListener('click', () => {
+        if (esMovil.matches) {
+            abrirMovil(!sidebar.classList.contains('mobile-open'));
+            return;
+        }
         sidebar.classList.toggle('collapsed');
         topbar.classList.toggle('collapsed');
         mainContent.classList.toggle('collapsed');
         localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
     });
+
+    // Se cierra al tocar fuera, al elegir una opción, con Esc o al pasar a pantalla grande.
+    fondo.addEventListener('click', () => abrirMovil(false));
+    sidebar.addEventListener('click', (e) => {
+        if (esMovil.matches && e.target.closest('a')) abrirMovil(false);
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && sidebar.classList.contains('mobile-open')) abrirMovil(false);
+    });
+    esMovil.addEventListener('change', () => abrirMovil(false));
 
     // Auto-dismiss alerts after 5s
     setTimeout(() => {
