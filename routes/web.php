@@ -82,7 +82,9 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa']
 
     // Repartidores
     Route::middleware('can:ver repartidores')->group(function () {
-        Route::resource('repartidores', RepartidorController::class);
+        // El parámetro se nombra a mano: Laravel lo dejaría en {repartidore} y el
+        // controlador (Repartidor $repartidor) recibiría una ficha vacía.
+        Route::resource('repartidores', RepartidorController::class)->parameters(['repartidores' => 'repartidor']);
         Route::post('/repartidores/{repartidor}/estado', [RepartidorController::class, 'cambiarEstado'])
             ->name('repartidores.cambiar-estado');
     });

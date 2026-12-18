@@ -14,7 +14,7 @@ class GuardarRepartidorRequest extends SolicitudFormulario
 {
     public function rules(): array
     {
-        $repartidor = $this->route('repartidore') ?? $this->route('repartidor');
+        $repartidor = $this->route('repartidor');
         $editando = $repartidor !== null;
 
         return [
