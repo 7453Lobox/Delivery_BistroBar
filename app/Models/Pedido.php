@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\EstadoPedido;
+use App\Models\Concerns\PerteneceAEmpresa;
 use App\Models\Concerns\RegistraActividad;
 use App\Models\Concerns\TieneUlid;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Pedido extends Model
 {
+    use PerteneceAEmpresa;
     use RegistraActividad;
     use TieneUlid;
 

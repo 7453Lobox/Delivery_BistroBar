@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Configuracion\ActualizarConfiguracionRequest;
 use App\Models\Configuracion;
-use Illuminate\Support\Facades\Cache;
 
 class ConfiguracionController extends Controller
 {
@@ -26,7 +25,8 @@ class ConfiguracionController extends Controller
             Configuracion::establecer($clave, $valor);
         }
 
-        Cache::flush();
+        // establecer() ya limpia la caché de cada clave de esta empresa; vaciar toda
+        // la caché borraría la de las demás empresas y los contadores de intentos.
 
         return back()->with('success', 'Configuración guardada correctamente.');
     }

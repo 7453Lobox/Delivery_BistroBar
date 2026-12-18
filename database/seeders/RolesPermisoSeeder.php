@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Empresa;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Artisan;
@@ -70,6 +71,14 @@ class RolesPermisoSeeder extends Seeder
             ]
         );
         $repartidorUser->assignRole('repartidor');
+
+        // F2-03: las cuentas de prueba (menos el super-admin) son de la empresa inicial.
+        $empresa = Empresa::query()->orderBy('id')->value('id');
+        foreach ([$adminUser2, $operadorUser, $repartidorUser] as $usuario) {
+            if ($usuario->empresa_id === null) {
+                $usuario->forceFill(['empresa_id' => $empresa])->save();
+            }
+        }
 
         $this->command->info('Usuarios y roles creados:');
         $this->command->info('  - admin@crm.com / password (super-admin)');

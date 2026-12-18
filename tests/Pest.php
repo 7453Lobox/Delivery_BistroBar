@@ -42,5 +42,10 @@ function usuarioConRol(string $rol, bool $con2fa = true): User
     }
     $user->assignRole($rol);
 
+    // F2-03: el super-admin es de la plataforma, no de una empresa.
+    if ($rol === 'super-admin') {
+        $user->forceFill(['empresa_id' => null])->save();
+    }
+
     return $user;
 }

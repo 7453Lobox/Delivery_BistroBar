@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Integraciones\CrearLlaveApiRequest;
+use App\Models\User;
 use App\Support\AbilitiesApi;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Laravel\Sanctum\PersonalAccessToken;
 
@@ -23,8 +25,8 @@ class IntegracionController extends Controller
 
     public function index()
     {
-        $llaves = PersonalAccessToken::with('tokenable')
-            ->where('name', 'like', self::PREFIJO.'%')
+        $llaves = $this->llavesDeLaEmpresa()
+            ->with('tokenable')
             ->latest()
             ->get();
 
@@ -57,7 +59,7 @@ class IntegracionController extends Controller
 
     public function destroy(Request $request, int $llave)
     {
-        $token = PersonalAccessToken::where('name', 'like', self::PREFIJO.'%')->findOrFail($llave);
+        $token = $this->llavesDeLaEmpresa()->findOrFail($llave);
         $nombre = substr($token->name, strlen(self::PREFIJO));
         $token->delete();
 
@@ -66,5 +68,17 @@ class IntegracionController extends Controller
             ->log('revocó una llave de API');
 
         return back()->with('success', "Llave «{$nombre}» revocada.");
+    }
+
+    /**
+     * F2-03: solo las llaves de usuarios de la empresa actual.
+     *
+     * @return Builder<PersonalAccessToken>
+     */
+    private function llavesDeLaEmpresa(): Builder
+    {
+        return PersonalAccessToken::query()
+            ->where('name', 'like', self::PREFIJO.'%')
+            ->whereHasMorph('tokenable', [User::class], fn ($q) => $q->deEmpresaActual());
     }
 }

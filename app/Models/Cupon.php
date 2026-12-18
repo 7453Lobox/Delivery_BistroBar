@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\EstadoPedido;
 use App\Exceptions\CuponInvalido;
+use App\Models\Concerns\PerteneceAEmpresa;
 use App\Models\Concerns\RegistraActividad;
 use App\Models\Concerns\TieneUlid;
 use Carbon\Carbon;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Cupon extends Model
 {
+    use PerteneceAEmpresa;
     use RegistraActividad;
     use TieneUlid;
 

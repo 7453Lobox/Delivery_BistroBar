@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Usuarios\GuardarUsuarioRequest;
 use App\Models\User;
+use App\Support\EmpresaActual;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -27,7 +28,7 @@ class UsuarioController extends Controller implements HasMiddleware
 
     public function index(Request $request)
     {
-        $query = User::with('roles');
+        $query = User::deEmpresaActual()->with('roles');
 
         if ($request->filled('buscar')) {
             $query->whereBuscar(['name', 'email'], $request->input('buscar'));
@@ -55,13 +56,16 @@ class UsuarioController extends Controller implements HasMiddleware
 
         $this->protegerRol($data['rol']);
 
-        $user = User::create([
+        $user = new User([
             'name' => $data['name'],
             'email' => $data['email'],
             'telefono' => $data['telefono'] ?? null,
             'password' => Hash::make($data['password']),
             'activo' => true,
         ]);
+        // F2-03: el usuario nuevo es de la empresa actual; un super-admin es de la plataforma.
+        $user->empresa_id = $data['rol'] === 'super-admin' ? null : EmpresaActual::id();
+        $user->save();
 
         $user->assignRole($data['rol']);
 
@@ -75,6 +79,7 @@ class UsuarioController extends Controller implements HasMiddleware
 
     public function edit(User $usuario)
     {
+        $this->protegerEmpresa($usuario);
         $roles = $this->rolesAsignables();
 
         return view('usuarios.edit', compact('usuario', 'roles'));
@@ -82,6 +87,7 @@ class UsuarioController extends Controller implements HasMiddleware
 
     public function update(GuardarUsuarioRequest $request, User $usuario)
     {
+        $this->protegerEmpresa($usuario);
         $this->protegerSuperAdmin($usuario);
 
         $data = $request->validated();
@@ -124,6 +130,7 @@ class UsuarioController extends Controller implements HasMiddleware
 
     public function destroy(User $usuario)
     {
+        $this->protegerEmpresa($usuario);
         $this->protegerSuperAdmin($usuario);
 
         if ($usuario->id === auth()->id()) {
@@ -142,6 +149,12 @@ class UsuarioController extends Controller implements HasMiddleware
         return Role::orderBy('id')->get()
             ->reject(fn ($rol) => $rol->name === 'super-admin' && ! auth()->user()->hasRole('super-admin'))
             ->values();
+    }
+
+    /** F2-03: un usuario de otra empresa responde como si no existiera. */
+    private function protegerEmpresa(User $usuario): void
+    {
+        abort_unless($usuario->esDeEmpresaActual(), 404);
     }
 
     /** Solo un super-admin puede modificar o desactivar a otro super-admin. */

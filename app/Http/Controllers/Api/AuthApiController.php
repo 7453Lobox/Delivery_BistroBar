@@ -22,9 +22,9 @@ class AuthApiController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
-        // Usuario inexistente, contraseña incorrecta o usuario desactivado:
+        // Usuario inexistente, contraseña incorrecta, usuario desactivado o empresa suspendida:
         // siempre el mismo mensaje, para no revelar qué cuentas existen.
-        if (! $user || ! Hash::check($request->password, $user->password) || ! $user->activo) {
+        if (! $user || ! Hash::check($request->password, $user->password) || ! $user->puedeEntrar()) {
             activity('seguridad')->event('login_fallido')
                 ->withProperties(['correo' => mb_substr((string) $request->email, 0, 120)])
                 ->log('intento de inicio de sesión fallido (API)');

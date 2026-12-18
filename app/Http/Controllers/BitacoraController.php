@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Bitacora\FiltrosBitacoraRequest;
 use App\Models\Actividad;
+use App\Models\Scopes\EmpresaScope;
 use App\Models\User;
 use App\Support\Bitacora;
 use App\Support\ExcelSimple;
@@ -44,7 +45,7 @@ class BitacoraController extends Controller
             'alertas_7dias' => Actividad::where('created_at', '>=', now()->subDays(7))->whereIn('event', Bitacora::EVENTOS_ALERTA)->count(),
         ];
 
-        $usuarios = User::orderBy('name')->get(['id', 'name']);
+        $usuarios = User::deEmpresaActual()->orderBy('name')->get(['id', 'name']);
 
         return view('bitacora.index', compact('registros', 'lotes', 'resumen', 'usuarios'));
     }
@@ -210,7 +211,8 @@ class BitacoraController extends Controller
         $revisados = 0;
         $problema = null;
 
-        Actividad::query()->orderBy('id')->chunkById(1000, function ($lote) use (&$anterior, &$primero, &$revisados, &$problema) {
+        // La cadena es una sola para toda la plataforma: se verifica completa, sin filtro de empresa.
+        Actividad::withoutGlobalScope(EmpresaScope::class)->orderBy('id')->chunkById(1000, function ($lote) use (&$anterior, &$primero, &$revisados, &$problema) {
             foreach ($lote as $a) {
                 // El primer registro que queda puede tener un anterior ya depurado por antigüedad
                 if (! $primero && $a->hash_anterior !== $anterior) {

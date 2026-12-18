@@ -3,7 +3,7 @@
 namespace App\Http\Requests\Clientes;
 
 use App\Http\Requests\SolicitudFormulario;
-use Illuminate\Validation\Rule;
+use App\Support\EnEmpresa;
 
 /** Crear o editar un cliente. */
 class GuardarClienteRequest extends SolicitudFormulario
@@ -13,7 +13,7 @@ class GuardarClienteRequest extends SolicitudFormulario
         return [
             'nombre' => 'required|string|max:100',
             'apellido' => 'nullable|string|max:100',
-            'email' => ['nullable', 'email', 'max:150', Rule::unique('clientes', 'email')->ignore($this->route('cliente'))],
+            'email' => ['nullable', 'email', 'max:150', EnEmpresa::unico('clientes', 'email')->ignore($this->route('cliente'))],
             'telefono' => 'required|string|max:20',
             'telefono_alt' => 'nullable|string|max:20',
             'direccion' => 'required|string|max:500',

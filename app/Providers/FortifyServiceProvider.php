@@ -47,7 +47,7 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::authenticateUsing(function (Request $request) {
             $user = User::where('email', $request->input(Fortify::username()))->first();
 
-            if ($user && $user->activo && Hash::check((string) $request->input('password'), $user->password)) {
+            if ($user && $user->puedeEntrar() && Hash::check((string) $request->input('password'), $user->password)) {
                 return $user;
             }
 
@@ -57,7 +57,7 @@ class FortifyServiceProvider extends ServiceProvider
         // Vistas (Bootstrap, en español)
         // Passkeys (F1-07): un usuario desactivado tampoco entra con passkey.
         Passkeys::authorizeLoginUsing(
-            fn (Request $request, $user) => $user instanceof User && $user->activo
+            fn (Request $request, $user) => $user instanceof User && $user->puedeEntrar()
         );
 
         Fortify::loginView(fn () => view('auth.login'));

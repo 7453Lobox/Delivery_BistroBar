@@ -11,6 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Expulsa a un usuario desactivado aunque ya tuviera una sesión o un token
  * abiertos antes de que lo desactivaran.
+ *
+ * F2-03: también a los usuarios de una empresa suspendida o cancelada.
  */
 class AsegurarUsuarioActivo
 {
@@ -28,14 +30,27 @@ class AsegurarUsuarioActivo
                 return response()->json(['message' => 'Usuario inactivo.'], 403);
             }
 
-            Auth::guard('web')->logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+            return $this->expulsar($request, 'Tu cuenta está desactivada. Contacta al administrador.');
+        }
 
-            return redirect()->route('login')
-                ->withErrors(['email' => 'Tu cuenta está desactivada. Contacta al administrador.']);
+        // Empresa suspendida: no se revocan sus tokens (se reactivan si la empresa vuelve).
+        if ($user && $user->empresa_id !== null && ! ($user->empresa?->puedeOperar() ?? false)) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json(['message' => 'La empresa está suspendida.'], 403);
+            }
+
+            return $this->expulsar($request, 'El acceso de tu empresa está suspendido. Contacta con soporte.');
         }
 
         return $next($request);
+    }
+
+    private function expulsar(Request $request, string $mensaje): Response
+    {
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')->withErrors(['email' => $mensaje]);
     }
 }

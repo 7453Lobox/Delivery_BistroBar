@@ -5,9 +5,12 @@ namespace App\Models;
 use App\Models\Concerns\RegistraActividad;
 use App\Models\Concerns\TieneUlid;
 use App\Support\Avatar;
+use App\Support\EmpresaActual;
 use App\Support\Permisos;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -18,6 +21,9 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
+/**
+ * @property int|null $empresa_id Empresa del usuario; null = super-admin de la plataforma (F2-02).
+ */
 class User extends Authenticatable implements PasskeyUser
 {
     use RegistraActividad;
@@ -50,6 +56,48 @@ class User extends Authenticatable implements PasskeyUser
         'activo' => 'boolean',
         'two_factor_confirmed_at' => 'datetime',
     ];
+
+    /** @return BelongsTo<Empresa, $this> */
+    public function empresa(): BelongsTo
+    {
+        return $this->belongsTo(Empresa::class);
+    }
+
+    /**
+     * Usuarios de la empresa actual (F2-03). El modelo User no lleva el filtro
+     * automático porque el login lo necesita sin empresa; las pantallas usan
+     * este scope. Un super-admin ve además a los otros super-admin.
+     *
+     * @param  Builder<User>  $query
+     */
+    public function scopeDeEmpresaActual(Builder $query): void
+    {
+        $empresa = EmpresaActual::id();
+        $verPlataforma = auth()->user()?->hasRole('super-admin') ?? false;
+
+        $query->where(function (Builder $q) use ($empresa, $verPlataforma) {
+            $q->where('empresa_id', $empresa ?? 0);
+            if ($verPlataforma) {
+                $q->orWhereNull('empresa_id');
+            }
+        });
+    }
+
+    /** Puede iniciar sesión: está activo y su empresa no está suspendida (F2-03). */
+    public function puedeEntrar(): bool
+    {
+        return $this->activo && ($this->empresa_id === null || ($this->empresa?->puedeOperar() ?? false));
+    }
+
+    /** El usuario se puede ver o administrar desde la empresa actual. */
+    public function esDeEmpresaActual(): bool
+    {
+        if ($this->empresa_id === null) {
+            return auth()->user()?->hasRole('super-admin') ?? false;
+        }
+
+        return $this->empresa_id === EmpresaActual::id();
+    }
 
     /** @return HasMany<Pedido, $this> */
     public function pedidos(): HasMany

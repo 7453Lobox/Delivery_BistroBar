@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Listeners\RegistrarEventosSeguridad;
 use App\Support\Busqueda;
+use App\Support\EmpresaActual;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
@@ -19,7 +20,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // F2-03: empresa actual, una por petición, trabajo en cola o prueba
+        $this->app->scoped(EmpresaActual::class);
     }
 
     public function boot(): void

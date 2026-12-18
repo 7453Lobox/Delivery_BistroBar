@@ -4,11 +4,25 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Backups\CrearBackupRequest;
 use App\Http\Requests\Backups\ResetSistemaRequest;
+use App\Models\Categoria;
+use App\Models\Cliente;
+use App\Models\Configuracion;
+use App\Models\Cupon;
+use App\Models\Entrega;
+use App\Models\MovimientoStock;
+use App\Models\Pago;
+use App\Models\Pedido;
+use App\Models\PedidoEstado;
+use App\Models\PedidoItem;
+use App\Models\Producto;
+use App\Models\Repartidor;
+use App\Models\Zona;
 use Carbon\Carbon;
+use Database\Seeders\CategoriasSeeder;
+use Database\Seeders\ConfiguracionSeeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Schema;
 
 class BackupController extends Controller
 {
@@ -110,53 +124,61 @@ class BackupController extends Controller
     // Ahora se hace solo desde la consola: php artisan crm:restaurar-backup <archivo>
 
     /**
-     * Reset del sistema con 3 niveles distintos
+     * Reset del sistema con 3 niveles distintos.
+     *
+     * F2-03: borra solo los datos de la empresa actual. Antes se hacía TRUNCATE
+     * de las tablas, que con varias empresas borraría las de todas. Las
+     * consultas pasan por Eloquent (filtro por empresa) y sin eventos, para no
+     * llenar la bitácora con un registro por fila.
+     *
+     * Ojo: en los modelos con SoftDeletes, Modelo::query()->forceDelete() de
+     * Laravel se salta los global scopes y borraría todas las empresas. Por eso
+     * se usa toBase()->delete(), que sí aplica el filtro.
      */
     public function reset(ResetSistemaRequest $request)
     {
+        $nivel = $request->validated('nivel');
 
         try {
-            DB::statement('SET FOREIGN_KEY_CHECKS=0');
+            DB::transaction(function () use ($nivel) {
+                // Transaccionales (siempre). Los ítems y el historial de estados no
+                // tienen empresa_id: se borran por sus pedidos.
+                $pedidos = Pedido::withTrashed()->select('id');
+                PedidoItem::query()->whereIn('pedido_id', $pedidos)->delete();
+                PedidoEstado::query()->whereIn('pedido_id', $pedidos)->delete();
+                Pago::query()->delete();
+                Entrega::query()->delete();
+                MovimientoStock::query()->delete();
+                Pedido::withTrashed()->toBase()->delete();
 
-            // Tablas transaccionales (siempre se borran)
-            $transaccionales = ['pagos', 'entregas', 'pedido_items', 'pedidos', 'movimientos_stock'];
-            foreach ($transaccionales as $t) {
-                if (Schema::hasTable($t)) {
-                    DB::table($t)->truncate();
+                if (in_array($nivel, ['operativo', 'total'], true)) {
+                    Cupon::query()->delete();
+                    Cliente::withTrashed()->toBase()->delete();
+                    Repartidor::withTrashed()->toBase()->delete();
+                    Producto::withTrashed()->toBase()->delete();
                 }
-            }
 
-            if (in_array($request->nivel, ['operativo', 'total'])) {
-                // Operativo: además limpiar clientes, repartidores no usuarios, productos
-                $operativos = ['clientes', 'repartidores', 'productos', 'cupones'];
-                foreach ($operativos as $t) {
-                    if (Schema::hasTable($t)) {
-                        DB::table($t)->truncate();
-                    }
+                if ($nivel === 'total') {
+                    Configuracion::olvidarCache();
+                    Zona::query()->delete();
+                    Categoria::query()->delete();
+                    Configuracion::query()->delete();
+
+                    // Configuración y categorías base, para la misma empresa
+                    app(ConfiguracionSeeder::class)->run();
+                    app(CategoriasSeeder::class)->run();
                 }
-            }
+            });
 
-            if ($request->nivel === 'total') {
-                // Total: además zonas, categorías, configuración
-                $totales = ['zonas', 'categorias', 'configuraciones'];
-                foreach ($totales as $t) {
-                    if (Schema::hasTable($t)) {
-                        DB::table($t)->truncate();
-                    }
-                }
-                // Re-sembrar configuración base
-                Artisan::call('db:seed', ['--class' => 'ConfiguracionSeeder', '--force' => true]);
-                Artisan::call('db:seed', ['--class' => 'CategoriasSeeder', '--force' => true]);
-            }
-
-            DB::statement('SET FOREIGN_KEY_CHECKS=1');
-            Artisan::call('cache:clear');
-
-            $msg = match ($request->nivel) {
+            $msg = match ($nivel) {
                 'transaccional' => 'Datos transaccionales limpiados (pedidos, pagos, entregas, movimientos de stock).',
                 'operativo' => 'Sistema reseteado a nivel operativo. Clientes, productos, repartidores y cupones eliminados. Configuración y usuarios intactos.',
-                'total' => 'Reset total ejecutado. Sistema listo para una nueva empresa. Solo usuarios y roles permanecen.',
+                'total' => 'Reset total ejecutado. Empresa lista para empezar de nuevo. Solo usuarios y roles permanecen.',
             };
+
+            activity('seguridad')->event('reset_sistema')
+                ->withProperties(['nivel' => $nivel])
+                ->log('reseteó los datos de la empresa');
 
             return back()->with('success', $msg);
         } catch (\Throwable $e) {

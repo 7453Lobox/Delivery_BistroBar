@@ -4,6 +4,7 @@ namespace App\Http\Requests\Repartidores;
 
 use App\Http\Requests\SolicitudFormulario;
 use App\Models\User;
+use App\Support\EnEmpresa;
 use Illuminate\Validation\Rule;
 use Spatie\Permission\Models\Role;
 
@@ -22,10 +23,11 @@ class GuardarRepartidorRequest extends SolicitudFormulario
                 Rule::exists('model_has_roles', 'model_id')->where('model_type', User::class)
                     ->where('role_id', Role::where('name', 'repartidor')->value('id')),
                 Rule::unique('repartidores', 'user_id')->ignore($repartidor),
+                EnEmpresa::existe('users'),
             ],
             'nombre' => 'required|string|max:100',
             'apellido' => 'required|string|max:100',
-            'dni' => ['required', 'string', 'max:15', Rule::unique('repartidores', 'dni')->ignore($repartidor)],
+            'dni' => ['required', 'string', 'max:15', EnEmpresa::unico('repartidores', 'dni')->ignore($repartidor)],
             'telefono' => 'required|string|max:20',
             'telefono_alt' => 'nullable|string|max:20',
             'email' => 'nullable|email|max:150',
@@ -41,8 +43,8 @@ class GuardarRepartidorRequest extends SolicitudFormulario
     public function messages(): array
     {
         return [
-            'user_id.exists' => 'El usuario elegido no tiene el rol de repartidor.',
             'user_id.unique' => 'Ese usuario ya está vinculado a otro repartidor.',
+            'user_id.exists' => 'El usuario elegido no es un repartidor de esta empresa.',
         ];
     }
 }

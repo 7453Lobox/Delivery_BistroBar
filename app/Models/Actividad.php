@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\EmpresaScope;
+use App\Support\EmpresaActual;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Activity;
@@ -17,12 +20,15 @@ use Spatie\Activitylog\Models\Activity;
  * @property string|null $url
  * @property string|null $hash
  * @property string|null $hash_anterior
+ * @property int|null $empresa_id
  *
  * - Guarda desde dónde se hizo el cambio (IP, navegador, web/API/consola).
  * - Cada registro lleva una huella (hash) calculada con la del anterior:
  *   si alguien modifica o borra un registro directamente en la base de datos,
  *   la cadena se rompe y la verificación lo detecta.
  * - Desde la aplicación no se puede editar ni borrar (solo la depuración por antigüedad).
+ * - F2-03: cada registro guarda su empresa y la pantalla solo muestra los de la
+ *   empresa actual. La verificación de la cadena recorre todos (sin filtro).
  */
 class Actividad extends Activity
 {
@@ -30,7 +36,11 @@ class Actividad extends Activity
 
     protected static function booted(): void
     {
+        static::addGlobalScope(new EmpresaScope);
+
         static::creating(function (Actividad $a) {
+            $a->empresa_id ??= $a->empresaDelRegistro();
+
             $request = app()->runningInConsole() ? null : request();
 
             $a->ip = $request?->ip();
@@ -43,7 +53,8 @@ class Actividad extends Activity
             $a->updated_at = $a->created_at;
 
             DB::transaction(function () use ($a) {
-                $anterior = static::query()->lockForUpdate()->latest('id')->value('hash');
+                // La cadena es global: el anterior se busca sin filtro de empresa.
+                $anterior = static::withoutGlobalScope(EmpresaScope::class)->lockForUpdate()->latest('id')->value('hash');
                 $a->hash_anterior = $anterior;
                 $a->hash = $a->calcularHash();
             });
@@ -51,6 +62,28 @@ class Actividad extends Activity
 
         static::updating(fn () => throw new \LogicException('La bitácora no se puede modificar.'));
         static::deleting(fn () => throw new \LogicException('La bitácora no se puede borrar desde la aplicación.'));
+    }
+
+    /**
+     * Empresa del registro: la del objeto afectado; si no, la empresa actual;
+     * si no, la de quien hizo la acción. Los eventos de plataforma quedan sin empresa.
+     */
+    private function empresaDelRegistro(): ?int
+    {
+        $subject = $this->relationLoaded('subject') ? $this->getRelation('subject') : null;
+        $deSubject = $subject instanceof Model ? $subject->getAttribute('empresa_id') : null;
+        if ($deSubject !== null) {
+            return (int) $deSubject;
+        }
+
+        $actual = EmpresaActual::id();
+        if ($actual !== null) {
+            return $actual;
+        }
+
+        $causer = $this->relationLoaded('causer') ? $this->getRelation('causer') : null;
+
+        return $causer instanceof User ? $causer->empresa_id : null;
     }
 
     /** Huella del registro: sus datos + la huella del registro anterior. */

@@ -46,6 +46,7 @@ class Bitacora
         '2fa_fallido' => ['Código 2FA incorrecto', 'danger'],
         'bitacora_exportada' => ['Bitácora exportada', 'info'],
         'bitacora_verificada' => ['Bitácora verificada', 'info'],
+        'reset_sistema' => ['Reset del sistema', 'danger'],
     ];
 
     /** Eventos que se muestran resaltados como alertas de seguridad. */

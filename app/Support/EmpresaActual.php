@@ -1,0 +1,110 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Empresa;
+use App\Models\User;
+use Closure;
+use Illuminate\Support\Facades\Auth;
+
+/**
+ * La empresa con la que se está trabajando (F2-03).
+ *
+ * Se resuelve en este orden:
+ *  1. La fijada a mano con fijar() o con(): trabajos en cola, comandos, pruebas.
+ *  2. La del usuario conectado (web o API).
+ *     Un super-admin no tiene empresa: por ahora trabaja sobre la primera;
+ *     en F2-13 podrá elegirla (impersonar) con registro en la bitácora.
+ *  3. La "por defecto": solo la usan los seeders y las pruebas.
+ *
+ * Si no hay ninguna (consola sin fijar), id() devuelve null: las consultas
+ * no se filtran y crear un registro de una empresa falla (SinEmpresa).
+ *
+ * Vive en el contenedor como "scoped": se reinicia en cada petición y prueba.
+ */
+class EmpresaActual
+{
+    private ?int $fijada = null;
+
+    private ?int $porDefecto = null;
+
+    /** @var array<int, int|null> */
+    private array $porUsuario = [];
+
+    public static function instancia(): self
+    {
+        return app(self::class);
+    }
+
+    public static function id(): ?int
+    {
+        return self::instancia()->resolver();
+    }
+
+    public static function empresa(): ?Empresa
+    {
+        $id = self::id();
+
+        return $id ? Empresa::find($id) : null;
+    }
+
+    /** Fija la empresa hasta nuevo aviso (null la suelta). */
+    public static function fijar(Empresa|int|null $empresa): void
+    {
+        self::instancia()->fijada = $empresa instanceof Empresa ? $empresa->id : $empresa;
+    }
+
+    /** Empresa a usar cuando no hay usuario conectado (seeders y pruebas). */
+    public static function porDefecto(Empresa|int|null $empresa): void
+    {
+        self::instancia()->porDefecto = $empresa instanceof Empresa ? $empresa->id : $empresa;
+    }
+
+    /**
+     * Ejecuta algo dentro de una empresa y deja todo como estaba.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $accion
+     * @return T
+     */
+    public static function con(Empresa|int $empresa, Closure $accion): mixed
+    {
+        $yo = self::instancia();
+        $antes = $yo->fijada;
+        $yo->fijada = $empresa instanceof Empresa ? $empresa->id : $empresa;
+
+        try {
+            return $accion();
+        } finally {
+            $yo->fijada = $antes;
+        }
+    }
+
+    public function resolver(): ?int
+    {
+        if ($this->fijada !== null) {
+            return $this->fijada;
+        }
+
+        $user = Auth::user();
+        if ($user instanceof User) {
+            return $this->porUsuario[$user->id] ??= $this->deUsuario($user);
+        }
+
+        return $this->porDefecto;
+    }
+
+    private function deUsuario(User $user): ?int
+    {
+        if ($user->empresa_id !== null) {
+            return $user->empresa_id;
+        }
+
+        if ($user->hasRole('super-admin')) {
+            return Empresa::query()->orderBy('id')->value('id') ?? $this->porDefecto;
+        }
+
+        return $this->porDefecto;
+    }
+}
