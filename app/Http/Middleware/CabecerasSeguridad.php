@@ -38,11 +38,13 @@ class CabecerasSeguridad
 
         $csp = implode('; ', [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://challenges.cloudflare.com",
             "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
             "font-src 'self' data: https://cdn.jsdelivr.net",
             "img-src 'self' data: blob: https://ui-avatars.com",
             "connect-src 'self'",
+            // Turnstile (F1-03) se muestra en un iframe de Cloudflare
+            'frame-src https://challenges.cloudflare.com',
             "frame-ancestors 'self'",
             "base-uri 'self'",
             "form-action 'self'",

@@ -12,6 +12,7 @@
                class="form-control @error('email') is-invalid @enderror">
         @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
     </div>
+    <x-turnstile />
     <button type="submit" class="btn btn-primary btn-login w-100">
         <i class="bi bi-envelope me-2"></i>Enviar enlace
     </button>

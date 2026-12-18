@@ -9,6 +9,7 @@ use App\Http\Middleware\AsegurarUsuarioActivo;
 use App\Http\Middleware\CabecerasSeguridad;
 use App\Http\Middleware\CerrarSesionPorInactividad;
 use App\Http\Middleware\ExigirDobleFactor;
+use App\Http\Middleware\VerificarTurnstile;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -55,7 +56,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(CabecerasSeguridad::class);
 
         // Bitácora: agrupa los cambios de una misma petición
-        $middleware->web(append: [AgruparBitacora::class]);
+        $middleware->web(append: [AgruparBitacora::class, VerificarTurnstile::class]);
         $middleware->api(append: [AgruparBitacora::class]);
 
         // Límite general de la API (limitador 'api' en AppServiceProvider)

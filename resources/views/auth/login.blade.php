@@ -100,6 +100,7 @@
             <a href="{{ route('password.request') }}" class="text-primary text-decoration-none small">¿Olvidaste tu contraseña?</a>
             @endif
         </div>
+        <x-turnstile />
         <button type="submit" class="btn btn-primary btn-login w-100">
             <i class="bi bi-box-arrow-in-right me-2"></i>Ingresar al Sistema
         </button>
