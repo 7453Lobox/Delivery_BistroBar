@@ -22,6 +22,7 @@ use App\Services\CuponService;
 use App\Services\NotificacionService;
 use App\Services\PedidoEstadoService;
 use App\Services\StockService;
+use App\Support\Modulos;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -73,7 +74,7 @@ class PedidoController extends Controller implements HasMiddleware
         $clientes = Cliente::activos()->orderBy('nombre')->get();
         $productos = Producto::disponibles()->with('categoria')->orderBy('nombre')->get();
         $repartidores = Repartidor::disponibles()->get();
-        $zonas = Zona::activas()->get();
+        $zonas = Modulos::activo('zonas') ? Zona::activas()->get() : collect(); // F2-09
 
         return view('pedidos.create', compact('clientes', 'productos', 'repartidores', 'zonas'));
     }
@@ -123,7 +124,7 @@ class PedidoController extends Controller implements HasMiddleware
         $subtotal = round($subtotal, 2);
 
         // F4-05: costo de envío y pedido mínimo desde la zona (nunca desde el formulario).
-        $zona = ! empty($v['zona_id']) ? Zona::find($v['zona_id']) : null;
+        $zona = ! empty($v['zona_id']) && Modulos::activo('zonas') ? Zona::find($v['zona_id']) : null;
         if ($zona && $subtotal < (float) $zona->monto_minimo_pedido) {
             $mensaje = "El pedido mínimo para la zona {$zona->nombre} es S/ "
                 .number_format((float) $zona->monto_minimo_pedido, 2).' (los productos suman S/ '.number_format($subtotal, 2).').';

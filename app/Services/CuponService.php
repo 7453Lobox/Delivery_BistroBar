@@ -6,6 +6,7 @@ use App\Exceptions\CuponInvalido;
 use App\Models\Cliente;
 use App\Models\Cupon;
 use App\Models\Pedido;
+use App\Support\Modulos;
 
 /**
  * F4-04: el cupón se valida y se cuenta en el servidor, dentro de la misma
@@ -24,6 +25,11 @@ class CuponService
      */
     public function aplicar(string $codigo, float $subtotal, ?Cliente $cliente = null): array
     {
+        // F2-09: sin el módulo de cupones no se aplica ninguno
+        if (! Modulos::activo('cupones')) {
+            throw new CuponInvalido('El plan de tu empresa no incluye cupones.');
+        }
+
         $cupon = Cupon::where('codigo', self::normalizar($codigo))->lockForUpdate()->first()
             ?? throw new CuponInvalido('El cupón "'.self::normalizar($codigo).'" no existe.');
 

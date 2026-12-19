@@ -19,6 +19,9 @@ use Illuminate\Support\Facades\Route;
 | - Los tokens de la app vencen (API_TOKEN_DIAS); las llaves de integración
 |   se crean en /integraciones con su propio vencimiento.
 |
+| Módulos (F2-09): las rutas del repartidor piden el módulo "repartidores"; una
+| llave de integración solo funciona si la empresa tiene "integraciones".
+|
 | Formato (F1-18):
 | - Todo "id" es un ULID (26 caracteres), también en las URLs:
 |   /api/pedidos/{id}, /api/repartidor/entregas/{id}/estado. El id numérico
@@ -29,7 +32,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthApiController::class, 'login'])->middleware('throttle:login');
 
-Route::middleware(['auth:sanctum', 'activo', 'exigir2fa'])->group(function () {
+Route::middleware(['auth:sanctum', 'activo', 'exigir2fa', 'llave.integracion'])->group(function () {
     Route::get('/me', [AuthApiController::class, 'me']);
     Route::post('/logout', [AuthApiController::class, 'logout']);
 
@@ -46,10 +49,12 @@ Route::middleware(['auth:sanctum', 'activo', 'exigir2fa'])->group(function () {
     });
 
     // Repartidor
-    Route::get('/repartidor/entregas', [RepartidorApiController::class, 'entregas'])
-        ->middleware(['abilities:entregas:leer', 'can:ver entregas']);
-    Route::post('/repartidor/entregas/{entrega}/estado', [RepartidorApiController::class, 'actualizarEntrega'])
-        ->middleware(['abilities:entregas:actualizar', 'can:actualizar entregas']);
-    Route::post('/repartidor/ubicacion', [RepartidorApiController::class, 'ubicacion'])
-        ->middleware(['abilities:ubicacion:enviar', 'can:actualizar entregas', 'throttle:gps']);
+    Route::middleware('modulo:repartidores')->group(function () {
+        Route::get('/repartidor/entregas', [RepartidorApiController::class, 'entregas'])
+            ->middleware(['abilities:entregas:leer', 'can:ver entregas']);
+        Route::post('/repartidor/entregas/{entrega}/estado', [RepartidorApiController::class, 'actualizarEntrega'])
+            ->middleware(['abilities:entregas:actualizar', 'can:actualizar entregas']);
+        Route::post('/repartidor/ubicacion', [RepartidorApiController::class, 'ubicacion'])
+            ->middleware(['abilities:ubicacion:enviar', 'can:actualizar entregas', 'throttle:gps']);
+    });
 });

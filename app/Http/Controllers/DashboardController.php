@@ -7,6 +7,7 @@ use App\Models\Pago;
 use App\Models\Pedido;
 use App\Models\Producto;
 use App\Models\Repartidor;
+use App\Support\Modulos;
 use Carbon\Carbon;
 
 class DashboardController extends Controller
@@ -63,8 +64,8 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        // Productos con stock bajo / agotados (módulo inventario)
-        $stockBajo = Producto::with('categoria')
+        // Productos con stock bajo / agotados (módulo inventario; F2-09: sin él, nada)
+        $stockBajo = ! Modulos::activo('inventario') ? collect() : Producto::with('categoria')
             ->whereColumn('stock', '<=', 'stock_minimo')
             ->where('controla_stock', true) // F4-02: los hechos al momento no avisan
             ->where('activo', true)

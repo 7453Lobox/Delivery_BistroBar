@@ -159,6 +159,8 @@
                         </div>
                     </div>
                     {{-- F4-04: el cupón se valida y se cuenta en el servidor al guardar; aquí solo se ve una vista previa --}}
+                    {{-- F2-09: solo con el módulo de cupones --}}
+                    @feature('cupones')
                     <div class="mb-2">
                         <label class="text-muted small mb-1" for="codigoCupon">Cupón:</label>
                         <div class="input-group input-group-sm">
@@ -173,6 +175,7 @@
                         <span>Desc. cupón:</span>
                         <strong id="resumenCupon">- S/ 0.00</strong>
                     </div>
+                    @endfeature
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <span class="text-muted">Descuento manual:</span>
                         <div class="d-flex align-items-center gap-2">
@@ -259,7 +262,7 @@ document.getElementById('itemsContainer').addEventListener('click', function (e)
     const btn = e.target.closest('.js-quitar');
     if (btn) quitarItem(btn.dataset.id);
 });
-document.getElementById('btnCupon').addEventListener('click', () => aplicarCupon());
+document.getElementById('btnCupon')?.addEventListener('click', () => aplicarCupon());
 
 function agregarProducto(id, nombre, precio) {
     if(items[id]) {
@@ -364,7 +367,7 @@ async function aplicarCupon() {
 }
 
 function recalcularCupon() {
-    if (!document.getElementById('codigoCupon').value.trim()) return;
+    if (!document.getElementById('codigoCupon')?.value.trim()) return;
     clearTimeout(cuponTimer);
     cuponTimer = setTimeout(aplicarCupon, 400);
 }
@@ -386,13 +389,13 @@ function actualizarTotales(revisarCupon = true) {
 document.getElementById('costoDelivery').addEventListener('input', () => actualizarTotales(false));
 document.getElementById('descuento').addEventListener('input', () => actualizarTotales(false));
 document.getElementById('selectCliente').addEventListener('change', recalcularCupon);
-document.getElementById('codigoCupon').addEventListener('keydown', e => {
+document.getElementById('codigoCupon')?.addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); aplicarCupon(); }
 });
-document.getElementById('codigoCupon').addEventListener('input', () => {
+document.getElementById('codigoCupon')?.addEventListener('input', () => {
     if (!document.getElementById('codigoCupon').value.trim()) { mostrarCupon(0, '', true); actualizarTotales(false); }
 });
-if (document.getElementById('codigoCupon').value.trim()) recalcularCupon();
+if (document.getElementById('codigoCupon')?.value.trim()) recalcularCupon();
 
 // F4-05: zona de entrega → costo de envío y pedido mínimo
 const selectZona = document.getElementById('selectZona');

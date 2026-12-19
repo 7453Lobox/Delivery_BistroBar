@@ -5,6 +5,7 @@ namespace App\Http\Requests\Pedidos;
 use App\Http\Requests\SolicitudFormulario;
 use App\Models\Zona;
 use App\Support\EnEmpresa;
+use App\Support\Modulos;
 
 /** Crear un pedido. Los precios, el envío y el descuento del cupón se calculan en el servidor. */
 class CrearPedidoRequest extends SolicitudFormulario
@@ -18,7 +19,8 @@ class CrearPedidoRequest extends SolicitudFormulario
             'distrito_entrega' => 'nullable|string|max:80',
             'tipo_pago' => 'required|in:efectivo,tarjeta,transferencia,yape,plin',
             // F4-05: con zonas activas el costo sale de la zona; sin zonas se escribe a mano.
-            'zona_id' => [Zona::activas()->exists() ? 'required' : 'nullable', EnEmpresa::existe('zonas')->where('activo', true)],
+            // F2-09: sin el módulo de zonas, la zona no se pide y se ignora.
+            'zona_id' => [Modulos::activo('zonas') && Zona::activas()->exists() ? 'required' : 'nullable', EnEmpresa::existe('zonas')->where('activo', true)],
             'costo_delivery' => 'nullable|numeric|min:0|max:99999999',
             'descuento' => 'nullable|numeric|min:0|max:99999999',
             'codigo_cupon' => 'nullable|string|max:30',

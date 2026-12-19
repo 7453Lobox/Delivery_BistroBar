@@ -9,11 +9,14 @@ use App\Http\Middleware\AsegurarUsuarioActivo;
 use App\Http\Middleware\CabecerasSeguridad;
 use App\Http\Middleware\CerrarSesionPorInactividad;
 use App\Http\Middleware\ExigirDobleFactor;
+use App\Http\Middleware\ExigirModulo;
+use App\Http\Middleware\ExigirModuloIntegraciones;
 use App\Http\Middleware\VerificarTurnstile;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Laravel\Sanctum\Http\Middleware\CheckAbilities;
 use Laravel\Sanctum\Http\Middleware\CheckForAnyAbility;
 use Spatie\Permission\Middleware\PermissionMiddleware;
@@ -30,6 +33,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+
+        // F2-09: el módulo se revisa después de autenticar y antes de buscar el
+        // registro de la URL: sin el módulo responde 403 con su mensaje (no 404).
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: ExigirModulo::class);
 
         // IP real del visitante detrás de Cloudflare (y del proxy local de Hestia).
         // Sin esto, la bitácora y los límites de intentos verían la IP de Cloudflare
@@ -68,6 +75,9 @@ return Application::configure(basePath: dirname(__DIR__))
             // Abilities de los tokens de Sanctum (F1-11)
             'abilities' => CheckAbilities::class,
             'ability' => CheckForAnyAbility::class,
+            // Módulos contratados por la empresa (F2-09)
+            'modulo' => ExigirModulo::class,
+            'llave.integracion' => ExigirModuloIntegraciones::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

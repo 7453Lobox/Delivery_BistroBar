@@ -44,7 +44,7 @@
                 <li><a class="dropdown-item" target="_blank" href="{{ route('pedidos.comprobante', $pedido) }}"><i class="bi bi-file-earmark-pdf me-2"></i>Comprobante A4</a></li>
             </ul>
         </div>
-        @if($pedido->cliente && $pedido->cliente->telefono)
+        @if($pedido->cliente && $pedido->cliente->telefono && \App\Support\Modulos::activo('notificaciones'))
         <button type="button" class="btn btn-success" id="btnWhatsapp" title="Avisar al cliente por WhatsApp">
             <i class="bi bi-whatsapp me-1"></i>Notificar
         </button>
@@ -91,7 +91,8 @@
             </div>
         </div>
 
-        <!-- Repartidor / Asignar entrega -->
+        <!-- Repartidor / Asignar entrega (F2-09: solo con el módulo de repartidores) -->
+        @feature('repartidores')
         <div class="card mb-3">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span><i class="bi bi-bicycle me-2 text-primary"></i>Asignación de Entrega</span>
@@ -158,6 +159,7 @@
             </div>
             @endif
         </div>
+        @endfeature
 
         <!-- Historial de entregas -->
         @if($pedido->entregas->isNotEmpty())
@@ -175,7 +177,7 @@
                         <td class="small text-muted">{{ $entrega->fecha_entrega_real?->format('H:i') ?? '—' }}</td>
                         <td class="small">{{ $entrega->tiempo_minutos ? $entrega->tiempo_minutos . ' min' : '—' }}</td>
                         <td class="pe-3">
-                            @if(!in_array($entrega->estado, ['entregado','fallido','devuelto']))
+                            @if(!in_array($entrega->estado, ['entregado','fallido','devuelto']) && \App\Support\Modulos::activo('repartidores'))
                             @can('actualizar entregas')
                             <form method="POST" action="{{ route('entregas.actualizar-estado', $entrega) }}" class="d-inline">
                                 @csrf
@@ -244,7 +246,7 @@
                 @if($pedido->pagos->isNotEmpty() && $saldoPago > 0)
                 <div class="mt-1 small fw-semibold text-danger">Falta por pagar: S/ {{ number_format($saldoPago, 2) }}</div>
                 @endif
-                @if($saldoPago > 0 && ! $sinCobro)
+                @if($saldoPago > 0 && ! $sinCobro && \App\Support\Modulos::activo('pagos'))
                 @can('registrar pagos')
                 <button class="btn btn-sm btn-success mt-2 w-100" data-bs-toggle="collapse" data-bs-target="#formPago">
                     <i class="bi bi-plus me-1"></i>Registrar Pago

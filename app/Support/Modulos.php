@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use App\Models\Empresa;
+use Laravel\Pennant\Feature;
+
 /**
  * Catálogo de módulos de la plataforma (F2-08).
  *
@@ -52,6 +55,14 @@ final class Modulos
     public static function opcionales(): array
     {
         return array_keys(array_filter(self::CATALOGO, fn ($m) => ! $m[2]));
+    }
+
+    /**
+     * ¿La empresa (o la actual, si no se indica) tiene el módulo? Pasa por Pennant.
+     */
+    public static function activo(string $clave, ?Empresa $empresa = null): bool
+    {
+        return $empresa ? Feature::for($empresa)->active($clave) : Feature::active($clave);
     }
 
     public static function existe(string $clave): bool

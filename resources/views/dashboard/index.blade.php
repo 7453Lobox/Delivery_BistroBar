@@ -62,6 +62,7 @@
             <i class="bi bi-people kpi-icon"></i>
         </div>
     </div>
+    @feature('repartidores')
     <div class="col-6 col-lg-3">
         <div class="kpi-card" style="background: linear-gradient(135deg,#fd7e14,#e96b0c)">
             <div class="kpi-label">Repartidores Disp.</div>
@@ -69,6 +70,7 @@
             <i class="bi bi-bicycle kpi-icon"></i>
         </div>
     </div>
+    @endfeature
 </div>
 
 <!-- GRÁFICAS -->
@@ -99,8 +101,8 @@
 
 <!-- TABLAS INFERIORES -->
 <div class="row g-3">
-    <!-- Últimos pedidos -->
-    <div class="col-lg-8">
+    <!-- Últimos pedidos (a todo el ancho si no hay ranking de repartidores) -->
+    <div class="col-lg-{{ \App\Support\Modulos::activo('repartidores') ? 8 : 12 }}">
         <div class="card">
             <div class="card-header d-flex justify-content-between">
                 <span><i class="bi bi-list-check me-2 text-primary"></i>Últimos Pedidos</span>
@@ -141,7 +143,8 @@
         </div>
     </div>
 
-    <!-- Top repartidores -->
+    <!-- Top repartidores (F2-09: solo con el módulo de repartidores) -->
+    @feature('repartidores')
     <div class="col-lg-4">
         <div class="card">
             <div class="card-header d-flex justify-content-between">
@@ -165,6 +168,7 @@
             </div>
         </div>
     </div>
+    @endfeature
 </div>
 
 @if(!empty($stockBajo) && $stockBajo->count() > 0)

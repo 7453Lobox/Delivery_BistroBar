@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Mail\CorreoTexto;
 use App\Models\Configuracion;
 use App\Models\Pedido;
+use App\Support\Modulos;
 use Illuminate\Support\Facades\Mail;
 
 class NotificacionService
@@ -19,7 +20,8 @@ class NotificacionService
         $pedido->loadMissing('cliente', 'repartidor');
         $cliente = $pedido->cliente;
 
-        if (! $cliente?->email || Configuracion::obtener('notif_email', '1') != '1') {
+        if (! $cliente?->email || Configuracion::obtener('notif_email', '1') != '1'
+            || ! Modulos::activo('notificaciones', $pedido->empresa)) { // F2-09
             return;
         }
 

@@ -153,10 +153,11 @@ class Empresa extends Model
         $this->olvidarModulos();
     }
 
-    /** Cambia el plan de la empresa. */
-    public function cambiarPlan(Plan $plan): void
+    /** Cambia el plan de la empresa (null: sin plan, solo módulos básicos). */
+    public function cambiarPlan(?Plan $plan): void
     {
-        $this->plan()->associate($plan)->save(); // la bitácora del modelo registra plan_id
+        $plan ? $this->plan()->associate($plan) : $this->plan()->dissociate();
+        $this->save(); // la bitácora del modelo registra plan_id
         $this->olvidarModulos();
     }
 

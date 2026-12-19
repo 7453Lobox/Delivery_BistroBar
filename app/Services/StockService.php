@@ -6,6 +6,7 @@ use App\Exceptions\StockInsuficiente;
 use App\Models\MovimientoStock;
 use App\Models\Pedido;
 use App\Models\Producto;
+use App\Support\Modulos;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -71,6 +72,10 @@ class StockService
      */
     public static function faltantes(array $cantidades, bool $bloquear = false): array
     {
+        if (! Modulos::activo('inventario')) {
+            return [];
+        }
+
         $query = Producto::whereIn('id', array_keys($cantidades))->orderBy('id');
         if ($bloquear) {
             $query->lockForUpdate(); // orden fijo por id: evita bloqueos cruzados
@@ -93,6 +98,12 @@ class StockService
      */
     public static function descontarPedido(Pedido $pedido): void
     {
+        // F2-09: sin el módulo de inventario no se controla stock (devolverPedido
+        // sí devuelve lo que se haya descontado antes, según los movimientos).
+        if (! Modulos::activo('inventario', $pedido->empresa)) {
+            return;
+        }
+
         DB::transaction(function () use ($pedido) {
             $cantidades = self::cantidadesDelPedido($pedido);
             if ($cantidades === []) {

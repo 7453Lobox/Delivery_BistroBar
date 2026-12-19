@@ -52,9 +52,11 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa']
         Route::resource('categorias', CategoriaController::class)->except(['create', 'edit', 'show']);
 
         // Inventario
-        Route::get('/inventario', [InventarioController::class, 'index'])->name('inventario.index');
-        Route::get('/inventario/{producto}/kardex', [InventarioController::class, 'kardex'])->name('inventario.kardex');
-        Route::post('/inventario/{producto}/ajustar', [InventarioController::class, 'ajustar'])->name('inventario.ajustar');
+        Route::middleware('modulo:inventario')->group(function () {
+            Route::get('/inventario', [InventarioController::class, 'index'])->name('inventario.index');
+            Route::get('/inventario/{producto}/kardex', [InventarioController::class, 'kardex'])->name('inventario.kardex');
+            Route::post('/inventario/{producto}/ajustar', [InventarioController::class, 'ajustar'])->name('inventario.ajustar');
+        });
     });
 
     // Pedidos
@@ -72,17 +74,17 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa']
 
         // Notificación WhatsApp/Email
         Route::get('/pedidos/{pedido}/notificar', [PedidoController::class, 'notificarWhatsapp'])
-            ->name('pedidos.notificar');
+            ->middleware('modulo:notificaciones')->name('pedidos.notificar');
     });
 
     // Reporte de ventas en PDF
-    Route::middleware('can:ver reportes')->group(function () {
+    Route::middleware(['modulo:reportes', 'can:ver reportes'])->group(function () {
         Route::get('/reportes/ventas/pdf', [ComprobanteController::class, 'reporteVentas'])
             ->name('reportes.ventas.pdf');
     });
 
     // Repartidores
-    Route::middleware('can:ver repartidores')->group(function () {
+    Route::middleware(['modulo:repartidores', 'can:ver repartidores'])->group(function () {
         // El parámetro se nombra a mano: Laravel lo dejaría en {repartidore} y el
         // controlador (Repartidor $repartidor) recibiría una ficha vacía.
         Route::resource('repartidores', RepartidorController::class)->parameters(['repartidores' => 'repartidor']);
@@ -91,7 +93,7 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa']
     });
 
     // Entregas
-    Route::middleware('can:ver entregas')->group(function () {
+    Route::middleware(['modulo:repartidores', 'can:ver entregas'])->group(function () {
         Route::get('/entregas', [EntregaController::class, 'index'])->name('entregas.index');
         Route::post('/entregas/asignar', [EntregaController::class, 'asignar'])
             ->name('entregas.asignar')
@@ -102,7 +104,7 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa']
     });
 
     // Pagos
-    Route::middleware('can:ver pagos')->group(function () {
+    Route::middleware(['modulo:pagos', 'can:ver pagos'])->group(function () {
         Route::get('/pagos', [PagoController::class, 'index'])->name('pagos.index');
         Route::post('/pagos', [PagoController::class, 'store'])
             ->name('pagos.store')
@@ -110,7 +112,7 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa']
     });
 
     // Reportes
-    Route::middleware('can:ver reportes')->prefix('reportes')->name('reportes.')->group(function () {
+    Route::middleware(['modulo:reportes', 'can:ver reportes'])->prefix('reportes')->name('reportes.')->group(function () {
         Route::get('/', [ReporteController::class, 'index'])->name('index');
         Route::get('/ventas', [ReporteController::class, 'ventas'])->name('ventas');
         Route::get('/repartidores', [ReporteController::class, 'repartidores'])->name('repartidores');
@@ -124,17 +126,17 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa']
 
     // Cupones / promociones
     // F1-08: cupones con permiso propio (antes bastaba "editar pedidos")
-    Route::middleware('can:gestionar cupones')->group(function () {
+    Route::middleware(['modulo:cupones', 'can:gestionar cupones'])->group(function () {
         Route::get('/cupones', [CuponController::class, 'index'])->name('cupones.index');
         Route::post('/cupones', [CuponController::class, 'store'])->name('cupones.store');
         Route::put('/cupones/{cupon}', [CuponController::class, 'update'])->name('cupones.update');
         Route::delete('/cupones/{cupon}', [CuponController::class, 'destroy'])->name('cupones.destroy');
     });
     Route::post('/cupones/validar', [CuponController::class, 'validar_codigo'])
-        ->middleware(['can:crear pedidos', 'throttle:30,1'])->name('cupones.validar');
+        ->middleware(['modulo:cupones', 'can:crear pedidos', 'throttle:30,1'])->name('cupones.validar');
 
     // Zonas de delivery
-    Route::middleware('can:ver configuracion')->group(function () {
+    Route::middleware(['modulo:zonas', 'can:ver configuracion'])->group(function () {
         Route::get('/zonas', [ZonaController::class, 'index'])->name('zonas.index');
         // F1-08: crear, cambiar o borrar zonas exige "editar configuracion"
         Route::middleware('can:editar configuracion')->group(function () {
@@ -144,7 +146,7 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa']
         });
     });
     Route::get('/zonas/{zona}/tarifa', [ZonaController::class, 'tarifa'])
-        ->middleware('can:crear pedidos')->name('zonas.tarifa');
+        ->middleware(['modulo:zonas', 'can:crear pedidos'])->name('zonas.tarifa');
 
     // Configuración
     Route::middleware('can:ver configuracion')->group(function () {
@@ -162,7 +164,7 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa']
     });
 
     // F1-13: llaves de API para integraciones (pide confirmar la contraseña al entrar)
-    Route::middleware('can:gestionar integraciones')->prefix('integraciones')->name('integraciones.')->group(function () {
+    Route::middleware(['modulo:integraciones', 'can:gestionar integraciones'])->prefix('integraciones')->name('integraciones.')->group(function () {
         Route::get('/', [IntegracionController::class, 'index'])
             ->middleware('password.confirm')->name('index');
         Route::post('/', [IntegracionController::class, 'store'])
@@ -183,7 +185,7 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa']
 
     // Panel del repartidor (rol repartidor o admin)
     // F1-08: además de tener ficha de repartidor, exige los permisos de entregas
-    Route::prefix('repartidor')->name('repartidor.')->middleware('can:ver entregas')->group(function () {
+    Route::prefix('repartidor')->name('repartidor.')->middleware(['modulo:repartidores', 'can:ver entregas'])->group(function () {
         Route::get('/', [RepartidorPanelController::class, 'index'])->name('index');
         Route::get('/entrega/{entrega}', [RepartidorPanelController::class, 'detalle'])->name('entrega');
         Route::post('/entrega/{entrega}/estado', [RepartidorPanelController::class, 'actualizarEstado'])
@@ -194,9 +196,9 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa']
 
     // F2-06: archivos privados de la empresa (solo usuarios conectados de la misma empresa)
     Route::get('/archivos/repartidores/{repartidor}/foto', [ArchivoController::class, 'fotoRepartidor'])
-        ->name('archivos.repartidor.foto');
+        ->middleware('modulo:repartidores')->name('archivos.repartidor.foto');
     Route::get('/archivos/repartidores/{repartidor}/licencia', [ArchivoController::class, 'licenciaRepartidor'])
-        ->middleware('can:ver repartidores')->name('archivos.repartidor.licencia');
+        ->middleware(['modulo:repartidores', 'can:ver repartidores'])->name('archivos.repartidor.licencia');
 
     // Perfil de usuario (Breeze)
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

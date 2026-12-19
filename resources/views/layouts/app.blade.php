@@ -172,11 +172,14 @@
         <span class="brand-text">CRM Delivery</span>
     </div>
     <ul class="nav flex-column sidebar-nav py-2">
+        {{-- F2-09: solo si la empresa tiene el módulo --}}
+        @feature('repartidores')
         @role('repartidor')
         <li><a href="{{ route('repartidor.index') }}" class="nav-link {{ request()->routeIs('repartidor.*') ? 'active' : '' }}">
             <i class="bi bi-bicycle"></i><span>Mis Entregas</span>
         </a></li>
         @endrole
+        @endfeature
 
         <li><a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
             <i class="bi bi-speedometer2"></i><span>Dashboard</span>
@@ -191,23 +194,32 @@
         </a></li>
         @endcan
 
+        {{-- F2-09: solo si la empresa tiene el módulo --}}
+        @feature('repartidores')
         @can('ver entregas')
         <li><a href="{{ route('entregas.index') }}" class="nav-link {{ request()->routeIs('entregas.*') ? 'active' : '' }}">
             <i class="bi bi-geo-alt"></i><span>Entregas</span>
         </a></li>
         @endcan
+        @endfeature
 
+        {{-- F2-09: solo si la empresa tiene el módulo --}}
+        @feature('pagos')
         @can('ver pagos')
         <li><a href="{{ route('pagos.index') }}" class="nav-link {{ request()->routeIs('pagos.*') ? 'active' : '' }}">
             <i class="bi bi-cash-coin"></i><span>Pagos</span>
         </a></li>
         @endcan
+        @endfeature
 
+        {{-- F2-09: solo si la empresa tiene el módulo --}}
+        @feature('cupones')
         @can('gestionar cupones')
         <li><a href="{{ route('cupones.index') }}" class="nav-link {{ request()->routeIs('cupones.*') ? 'active' : '' }}">
             <i class="bi bi-ticket-perforated"></i><span>Cupones</span>
         </a></li>
         @endcan
+        @endfeature
 
         @can('ver clientes')
         <div class="sidebar-section">Gestión</div>
@@ -216,11 +228,14 @@
         </a></li>
         @endcan
 
+        {{-- F2-09: solo si la empresa tiene el módulo --}}
+        @feature('repartidores')
         @can('ver repartidores')
         <li><a href="{{ route('repartidores.index') }}" class="nav-link {{ request()->routeIs('repartidores.*') ? 'active' : '' }}">
             <i class="bi bi-bicycle"></i><span>Repartidores</span>
         </a></li>
         @endcan
+        @endfeature
 
         @can('ver productos')
         <li><a href="{{ route('productos.index') }}" class="nav-link {{ request()->routeIs('productos.*') ? 'active' : '' }}">
@@ -229,17 +244,23 @@
         <li><a href="{{ route('categorias.index') }}" class="nav-link {{ request()->routeIs('categorias.*') ? 'active' : '' }}">
             <i class="bi bi-tags"></i><span>Categorías</span>
         </a></li>
+        {{-- F2-09: solo si la empresa tiene el módulo --}}
+        @feature('inventario')
         <li><a href="{{ route('inventario.index') }}" class="nav-link {{ request()->routeIs('inventario.*') ? 'active' : '' }}">
             <i class="bi bi-boxes"></i><span>Inventario</span>
         </a></li>
+        @endfeature
         @endcan
 
+        {{-- F2-09: solo si la empresa tiene el módulo --}}
+        @feature('reportes')
         @can('ver reportes')
         <div class="sidebar-section">Análisis</div>
         <li><a href="{{ route('reportes.index') }}" class="nav-link {{ request()->routeIs('reportes.*') ? 'active' : '' }}">
             <i class="bi bi-bar-chart-line"></i><span>Reportes</span>
         </a></li>
         @endcan
+        @endfeature
 
         @can('ver usuarios')
         <div class="sidebar-section">Administración</div>
@@ -255,19 +276,25 @@
         @endcan
 
         @can('ver configuracion')
+        {{-- F2-09: solo si la empresa tiene el módulo --}}
+        @feature('zonas')
         <li><a href="{{ route('zonas.index') }}" class="nav-link {{ request()->routeIs('zonas.*') ? 'active' : '' }}">
             <i class="bi bi-geo-alt"></i><span>Zonas Delivery</span>
         </a></li>
+        @endfeature
         <li><a href="{{ route('configuracion.index') }}" class="nav-link {{ request()->routeIs('configuracion.*') ? 'active' : '' }}">
             <i class="bi bi-gear"></i><span>Configuración</span>
         </a></li>
         @endcan
 
+        {{-- F2-09: solo si la empresa tiene el módulo --}}
+        @feature('integraciones')
         @can('gestionar integraciones')
         <li><a href="{{ route('integraciones.index') }}" class="nav-link {{ request()->routeIs('integraciones.*') ? 'active' : '' }}">
             <i class="bi bi-plug"></i><span>Integraciones (API)</span>
         </a></li>
         @endcan
+        @endfeature
 
         @role('super-admin')
         <li><a href="{{ route('backups.index') }}" class="nav-link {{ request()->routeIs('backups.*') ? 'active' : '' }}">
