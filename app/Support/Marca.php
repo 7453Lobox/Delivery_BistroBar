@@ -5,7 +5,6 @@ namespace App\Support;
 use App\Models\AjustePlataforma;
 use App\Models\Empresa;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Nombre y logo que se muestran en pantalla.
@@ -38,7 +37,7 @@ final class Marca
 
         return [
             'nombre' => AjustePlataforma::obtener('nombre') ?: self::NOMBRE_POR_DEFECTO,
-            'logo' => $logo ? Storage::disk('public')->url($logo) : null,
+            'logo' => $logo ? ArchivosEmpresa::urlPublica($logo) : null,
         ];
     }
 }

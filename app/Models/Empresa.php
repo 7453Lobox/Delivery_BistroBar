@@ -17,7 +17,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 use Laravel\Pennant\Feature;
 
@@ -275,6 +274,6 @@ class Empresa extends Model
     /** URL pública del logo, o null si no tiene. */
     public function logoUrl(): ?string
     {
-        return $this->logo ? Storage::disk('public')->url($this->logo) : null;
+        return $this->logo ? ArchivosEmpresa::urlPublica($this->logo) : null;
     }
 }

@@ -46,6 +46,17 @@ class ArchivosEmpresa
         return $ruta;
     }
 
+    /**
+     * URL de un archivo del disco público en la dirección desde la que se está
+     * viendo (la principal o la de la empresa). Storage::url() usaría siempre
+     * APP_URL, y en crm-happywok.xatrix.co la CSP (img-src 'self') bloquearía
+     * una imagen de delibistro.xatrix.co.
+     */
+    public static function urlPublica(string $ruta): string
+    {
+        return asset('storage/'.ltrim($ruta, '/'));
+    }
+
     public static function borrar(?string $ruta, string $disco): void
     {
         if ($ruta) {

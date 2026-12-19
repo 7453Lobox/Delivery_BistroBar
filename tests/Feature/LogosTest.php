@@ -2,6 +2,7 @@
 
 use App\Models\AjustePlataforma;
 use App\Models\Empresa;
+use App\Support\ArchivosEmpresa;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -29,8 +30,10 @@ it('el admin sube el logo de su empresa y se ve en el menú y en su login', func
 
     $this->actingAs($this->admin)->get(route('configuracion.index'))->assertOk()->assertSee($empresa->logoUrl(), false);
 
+    // En la dirección de la empresa el logo se pide a esa misma dirección (CSP img-src 'self')
     auth()->logout();
-    $this->get('http://crm-happywok.xatrix.co/login')->assertOk()->assertSee($empresa->logoUrl(), false);
+    $this->get('http://crm-happywok.xatrix.co/login')->assertOk()
+        ->assertSee('src="http://crm-happywok.xatrix.co/storage/'.$empresa->logo.'"', false);
 });
 
 it('cambiar el logo borra el anterior y se puede quitar', function () {
@@ -89,7 +92,7 @@ it('el super-admin cambia el nombre y el logo de la plataforma', function () {
     Storage::disk('public')->assertExists($logo);
 
     auth()->logout();
-    $this->get('/login')->assertOk()->assertSee('DeliApp')->assertSee(Storage::disk('public')->url($logo), false);
+    $this->get('/login')->assertOk()->assertSee('DeliApp')->assertSee(ArchivosEmpresa::urlPublica($logo), false);
 
     $this->actingAs($super)->put(route('plataforma.ajustes.update'), ['nombre' => 'DeliApp', 'quitar_logo' => 1]);
     expect(AjustePlataforma::obtener('logo'))->toBeNull();
