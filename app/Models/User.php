@@ -198,6 +198,17 @@ class User extends Authenticatable implements PasskeyUser
      *
      * @param  Builder<User>  $query
      */
+    /**
+     * F2-07: un usuario en la URL (/usuarios/{ulid}) solo se encuentra si es de
+     * la empresa actual. User no lleva el filtro global (lo necesita el login),
+     * así que sin esto una ruta podría recibir el usuario de otra empresa y
+     * validar el formulario antes de que el controlador lo rechace.
+     */
+    public function resolveRouteBinding($value, $field = null)
+    {
+        return static::query()->deEmpresaActual()->where($field ?? $this->getRouteKeyName(), $value)->first();
+    }
+
     public function scopeDeEmpresaActual(Builder $query): void
     {
         $empresa = EmpresaActual::id();

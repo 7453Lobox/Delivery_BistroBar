@@ -33,7 +33,9 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // F2-07: sin la ruta /storage/{path} de Laravel. Los archivos privados
+            // los entrega ArchivoController, que revisa la empresa y el permiso.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

@@ -76,7 +76,8 @@ class ReporteController extends Controller
             ->withSum(['pedidos as gasto_periodo' => function ($q) use ($desde, $hasta) {
                 $q->whereBetween('created_at', [$desde, $hasta])->where('estado', 'entregado');
             }], 'total')
-            ->having('pedidos_periodo', '>', 0)
+            // whereHas y no having(): HAVING sin GROUP BY no es SQL estándar (SQLite lo rechaza)
+            ->whereHas('pedidos', fn ($q) => $q->whereBetween('created_at', [$desde, $hasta]))
             ->orderByDesc('gasto_periodo')
             ->get();
 
