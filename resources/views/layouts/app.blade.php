@@ -301,6 +301,9 @@
         <li><a href="{{ route('plataforma.empresas.index') }}" class="nav-link {{ request()->routeIs('plataforma.empresas.*') ? 'active' : '' }}">
             <i class="bi bi-buildings"></i><span>Empresas</span>
         </a></li>
+        <li><a href="{{ route('plataforma.planes.index') }}" class="nav-link {{ request()->routeIs('plataforma.planes.*') ? 'active' : '' }}">
+            <i class="bi bi-box-seam"></i><span>Planes</span>
+        </a></li>
         <li><a href="{{ route('backups.index') }}" class="nav-link {{ request()->routeIs('backups.*') ? 'active' : '' }}">
             <i class="bi bi-shield-lock"></i><span>Backup / Reset</span>
         </a></li>

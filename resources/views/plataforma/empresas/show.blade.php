@@ -84,7 +84,70 @@
         </div>
     </div>
 
-    @stack('tarjetas-empresa')
+    {{-- F2-12: módulos de la empresa (plan + ajustes) --}}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-grid-3x3-gap me-2 text-primary"></i>Módulos</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th class="ps-3">Módulo</th><th>Activo</th><th>Por qué</th><th class="pe-3">Ajuste (queda en la bitácora)</th></tr></thead>
+                        <tbody>
+                        @php($ajustes = $empresa->ajustesModulos->keyBy('modulo'))
+                        @php($enPlan = $empresa->plan?->modulos() ?? [])
+                        @foreach(\App\Support\Modulos::claves() as $clave)
+                            @php($ajuste = $ajustes->get($clave))
+                            @php($basico = \App\Support\Modulos::esBasico($clave))
+                            <tr>
+                                <td class="ps-3">
+                                    <span class="fw-semibold">{{ \App\Support\Modulos::nombre($clave) }}</span>
+                                    <div class="small text-muted">{{ \App\Support\Modulos::descripcion($clave) }}</div>
+                                </td>
+                                <td>
+                                    @if($empresa->tieneModulo($clave))
+                                        <i class="bi bi-check-circle-fill text-success" aria-label="Sí"></i>
+                                    @else
+                                        <i class="bi bi-x-circle text-muted" aria-label="No"></i>
+                                    @endif
+                                </td>
+                                <td class="small">
+                                    @if($basico)
+                                        <span class="badge bg-light text-secondary border">básico</span>
+                                    @elseif($ajuste)
+                                        <span class="badge bg-{{ $ajuste->activo ? 'info' : 'danger' }}">{{ $ajuste->activo ? 'activado aparte' : 'bloqueado' }}</span>
+                                        @if($ajuste->motivo)<div class="text-muted">{{ $ajuste->motivo }}</div>@endif
+                                        @if($ajuste->usuario)<div class="text-muted">por {{ $ajuste->usuario->name }}</div>@endif
+                                    @else
+                                        {{ in_array($clave, $enPlan, true) ? 'del plan' : 'no está en el plan' }}
+                                    @endif
+                                </td>
+                                <td class="pe-3">
+                                    @unless($basico)
+                                    <form method="POST" action="{{ route('plataforma.empresas.modulos', $empresa) }}" class="d-flex flex-wrap gap-1">
+                                        @csrf
+                                        <input type="hidden" name="modulo" value="{{ $clave }}">
+                                        <input type="text" name="motivo" class="form-control form-control-sm" style="max-width: 14rem" maxlength="255"
+                                               placeholder="Motivo" aria-label="Motivo para {{ \App\Support\Modulos::nombre($clave) }}">
+                                        @unless($empresa->tieneModulo($clave))
+                                        <button type="submit" name="accion" value="activar" class="btn btn-sm btn-outline-success">Activar</button>
+                                        @else
+                                        <button type="submit" name="accion" value="bloquear" class="btn btn-sm btn-outline-danger"
+                                                data-confirmar="¿Bloquear {{ \App\Support\Modulos::nombre($clave) }} para {{ $empresa->nombre }}?">Bloquear</button>
+                                        @endunless
+                                        @if($ajuste)
+                                        <button type="submit" name="accion" value="restablecer" class="btn btn-sm btn-outline-secondary">Según el plan</button>
+                                        @endif
+                                    </form>
+                                    @endunless
+                                </td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
 
     {{-- Datos --}}
     <div class="col-lg-6">

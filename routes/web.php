@@ -15,6 +15,7 @@ use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\PagoController;
 use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\Plataforma\EmpresaController as PlataformaEmpresaController;
+use App\Http\Controllers\Plataforma\PlanController as PlataformaPlanController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RepartidorController;
@@ -181,6 +182,9 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa']
         Route::put('/empresas/{empresa}', [PlataformaEmpresaController::class, 'update'])->name('empresas.update');
         Route::post('/empresas/{empresa}/estado', [PlataformaEmpresaController::class, 'cambiarEstado'])->name('empresas.estado');
         Route::post('/empresas/{empresa}/plan', [PlataformaEmpresaController::class, 'cambiarPlan'])->name('empresas.plan');
+        Route::post('/empresas/{empresa}/modulos', [PlataformaEmpresaController::class, 'ajustarModulo'])->name('empresas.modulos');
+        Route::get('/planes', [PlataformaPlanController::class, 'index'])->name('planes.index');
+        Route::put('/planes/{plan}', [PlataformaPlanController::class, 'update'])->name('planes.update');
     });
 
     // Backup / Restore / Reset (solo super-admin)

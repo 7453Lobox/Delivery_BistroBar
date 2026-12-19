@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Plataforma;
 use App\Enums\EstadoEmpresa;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Plataforma\ActualizarEmpresaRequest;
+use App\Http\Requests\Plataforma\AjustarModuloEmpresaRequest;
 use App\Http\Requests\Plataforma\CambiarEstadoEmpresaRequest;
 use App\Http\Requests\Plataforma\CambiarPlanEmpresaRequest;
 use App\Models\Actividad;
@@ -13,12 +14,14 @@ use App\Models\Plan;
 use App\Models\Scopes\EmpresaScope;
 use App\Models\User;
 use App\Support\LimitesPlan;
+use App\Support\Modulos;
 use App\Support\Paises;
 use Illuminate\Http\Request;
 
 /**
  * F2-11: panel de empresas del super-admin (solo rol super-admin, ver rutas).
- * Lista, ficha con uso del plan, datos, estado (suspender/reactivar) y plan.
+ * Lista, ficha con uso del plan, datos, estado (suspender/reactivar), plan y
+ * (F2-12) ajustes de módulos por empresa.
  */
 class EmpresaController extends Controller
 {
@@ -96,5 +99,26 @@ class EmpresaController extends Controller
         $empresa->cambiarPlan($plan);
 
         return back()->with('success', $plan ? "Plan cambiado a {$plan->nombre}." : 'La empresa quedó sin plan (solo módulos básicos).');
+    }
+
+    /** F2-12: activar aparte, bloquear o devolver al plan un módulo (con bitácora). */
+    public function ajustarModulo(AjustarModuloEmpresaRequest $request, Empresa $empresa)
+    {
+        $datos = $request->validated();
+        $modulo = (string) $datos['modulo'];
+        $motivo = $datos['motivo'] ?? null;
+
+        if ($datos['accion'] === 'activar') {
+            $empresa->activarModulo($modulo, $motivo);
+            $hecho = 'activado aparte del plan.';
+        } elseif ($datos['accion'] === 'bloquear') {
+            $empresa->bloquearModulo($modulo, $motivo);
+            $hecho = 'bloqueado.';
+        } else {
+            $empresa->restablecerModulo($modulo);
+            $hecho = 'vuelve a depender del plan.';
+        }
+
+        return back()->with('success', Modulos::nombre($modulo).': '.$hecho);
     }
 }
