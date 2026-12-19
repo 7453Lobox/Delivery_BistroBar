@@ -245,6 +245,7 @@ it('ninguna ruta con parámetros queda fuera del recorrido sin una razón', func
         'archivo' => 'backups: solo super-admin (role:super-admin)',
         'empresa' => 'plataforma: solo super-admin (role:super-admin); prueba en PlataformaEmpresasTest',
         'plan' => 'plataforma: los planes son de la plataforma, solo super-admin; prueba en PlataformaModulosTest',
+        'paso' => 'alta de empresa: número de paso (1-4), no es un registro',
         'llave' => 'integraciones: prueba propia más abajo',
         'token' => 'reset-password: token de Fortify, no es un registro',
         'passkey' => 'passkeys de Fortify: se buscan entre las del propio usuario',

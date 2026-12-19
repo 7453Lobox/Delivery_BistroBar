@@ -26,6 +26,15 @@
     </form>
 </div>
 
+@if(session('enlace_admin'))
+{{-- F2-14: enlace para que el administrador defina su contraseña (se muestra una sola vez) --}}
+<div class="alert alert-warning">
+    <div class="fw-semibold mb-1"><i class="bi bi-key me-1"></i>Enlace para el administrador (se muestra una sola vez, vence en {{ config('auth.passwords.users.expire') }} minutos)</div>
+    <div class="small mb-2">Ya se envió por correo. Si el correo no llega, compártelo por un canal seguro; si vence, el administrador puede pedir otro con "¿Olvidaste tu contraseña?".</div>
+    <input type="text" class="form-control form-control-sm" readonly value="{{ session('enlace_admin') }}" aria-label="Enlace para definir la contraseña">
+</div>
+@endif
+
 <div class="row g-3">
     {{-- Uso del plan --}}
     <div class="col-12">

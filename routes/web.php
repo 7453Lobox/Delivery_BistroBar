@@ -14,6 +14,7 @@ use App\Http\Controllers\IntegracionController;
 use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\PagoController;
 use App\Http\Controllers\PedidoController;
+use App\Http\Controllers\Plataforma\AltaEmpresaController;
 use App\Http\Controllers\Plataforma\EmpresaController as PlataformaEmpresaController;
 use App\Http\Controllers\Plataforma\PlanController as PlataformaPlanController;
 use App\Http\Controllers\Plataforma\SoporteController;
@@ -185,6 +186,13 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa',
     // F2-11..F2-14: panel de la plataforma (solo super-admin)
     Route::middleware('role:super-admin')->prefix('plataforma')->name('plataforma.')->group(function () {
         Route::get('/empresas', [PlataformaEmpresaController::class, 'index'])->name('empresas.index');
+        // F2-14: alta paso a paso (antes de /empresas/{empresa} para que "nueva" no se lea como empresa)
+        Route::get('/empresas/nueva/{paso?}', [AltaEmpresaController::class, 'mostrar'])->where('paso', '[1-4]')->name('empresas.alta');
+        Route::post('/empresas/nueva/datos', [AltaEmpresaController::class, 'guardarDatos'])->name('empresas.alta.datos');
+        Route::post('/empresas/nueva/plan', [AltaEmpresaController::class, 'guardarPlan'])->name('empresas.alta.plan');
+        Route::post('/empresas/nueva/admin', [AltaEmpresaController::class, 'guardarAdmin'])->name('empresas.alta.admin');
+        Route::post('/empresas/nueva/crear', [AltaEmpresaController::class, 'crear'])->name('empresas.alta.crear');
+        Route::post('/empresas/nueva/cancelar', [AltaEmpresaController::class, 'cancelar'])->name('empresas.alta.cancelar');
         Route::get('/empresas/{empresa}', [PlataformaEmpresaController::class, 'show'])->name('empresas.show');
         Route::put('/empresas/{empresa}', [PlataformaEmpresaController::class, 'update'])->name('empresas.update');
         Route::post('/empresas/{empresa}/estado', [PlataformaEmpresaController::class, 'cambiarEstado'])->name('empresas.estado');

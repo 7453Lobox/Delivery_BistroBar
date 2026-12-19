@@ -11,9 +11,7 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="page-title"><i class="bi bi-buildings me-2 text-primary"></i>Empresas de la plataforma</h4>
-    @if(Route::has('plataforma.empresas.alta'))
     <a href="{{ route('plataforma.empresas.alta') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nueva empresa</a>
-    @endif
 </div>
 
 <div class="row g-3 mb-3">
