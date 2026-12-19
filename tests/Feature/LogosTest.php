@@ -57,6 +57,11 @@ it('rechaza SVG, archivos grandes y la falta de archivo', function () {
     expect($this->empresa->fresh()->logo)->toBeNull();
 });
 
+it('el formulario del logo trae la vista previa (login y menú)', function () {
+    $this->actingAs($this->admin)->get(route('configuracion.index'))
+        ->assertOk()->assertSee('data-vista-previa', false)->assertSee('Vista previa en el login')->assertSee('Vista previa en el menú');
+});
+
 it('el operador no cambia el logo', function () {
     $operador = usuarioConRol('operador', empresa: $this->empresa);
 

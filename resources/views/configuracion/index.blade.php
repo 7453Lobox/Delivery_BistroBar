@@ -81,7 +81,7 @@
 <div class="card mt-3">
     <div class="card-header"><i class="bi bi-image me-2 text-primary"></i>Logo de la empresa</div>
     <div class="card-body">
-        @include('partials.logo-form', ['accion' => route('configuracion.logo'), 'logo' => $empresa->logoUrl()])
+        @include('partials.logo-form', ['accion' => route('configuracion.logo'), 'logo' => $empresa->logoUrl(), 'nombre' => $empresa->nombre])
     </div>
 </div>
 @endcan

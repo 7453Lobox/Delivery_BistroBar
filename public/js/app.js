@@ -8,6 +8,8 @@
  *   <button type="submit" data-cargando="Generando...">  se desactiva con un spinner
  *   <select data-autoenviar>                      envía su formulario al cambiar
  *   <select data-autoenviar="con-valor">          ...solo si eligió un valor
+ *   <input type="file" data-vista-previa="#id">   muestra la imagen elegida en los
+ *                                                 [data-vista-img] de #id antes de subirla
  */
 (function () {
     'use strict';
@@ -36,6 +38,34 @@
                 boton.append(spinner, texto);
             }, 0);
         }
+    });
+
+    // Vista previa de una imagen antes de subirla (logo). Avisa si pesa más de lo permitido.
+    document.addEventListener('change', function (e) {
+        const campo = e.target;
+        if (!campo.matches || !campo.matches('input[type=file][data-vista-previa]')) {
+            return;
+        }
+        const vista = document.querySelector(campo.dataset.vistaPrevia);
+        const aviso = campo.parentElement ? campo.parentElement.querySelector('[data-vista-aviso]') : null;
+        const archivo = campo.files && campo.files[0];
+        if (!vista || !archivo || !archivo.type.startsWith('image/')) {
+            return;
+        }
+        const maximo = Number(campo.dataset.tamanoMaximo || 0);
+        if (aviso) {
+            const grande = maximo && archivo.size > maximo;
+            aviso.textContent = grande ? 'La imagen pesa ' + (archivo.size / 1048576).toFixed(1) + ' MB: el máximo es ' + (maximo / 1048576).toFixed(0) + ' MB.' : '';
+            aviso.classList.toggle('d-none', !grande);
+        }
+        const url = URL.createObjectURL(archivo);
+        vista.querySelectorAll('[data-vista-img]').forEach(function (img) {
+            img.src = url;
+            img.classList.remove('d-none');
+        });
+        vista.querySelectorAll('[data-vista-vacio]').forEach(function (el) {
+            el.classList.add('d-none');
+        });
     });
 
     document.addEventListener('change', function (e) {

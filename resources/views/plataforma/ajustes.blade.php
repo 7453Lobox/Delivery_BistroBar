@@ -24,18 +24,8 @@
                 <input type="text" name="nombre" id="nombre" class="form-control" maxlength="60" required value="{{ old('nombre', $marca['nombre']) }}">
             </div>
             <div class="mb-3">
-                <label for="logo" class="form-label fw-semibold">Logo</label>
-                <div class="d-flex flex-wrap align-items-center gap-3">
-                    <div class="border rounded d-flex align-items-center justify-content-center bg-light" style="width: 140px; height: 80px">
-                        @if($marca['logo'])
-                            <img src="{{ $marca['logo'] }}" alt="Logo actual" style="max-width: 130px; max-height: 70px; object-fit: contain">
-                        @else
-                            <span class="text-muted small">Sin logo</span>
-                        @endif
-                    </div>
-                    <input type="file" name="logo" id="logo" accept="image/png,image/jpeg,image/webp" class="form-control form-control-sm" style="max-width: 18rem">
-                </div>
-                <div class="form-text">PNG, JPG o WEBP, hasta 1 MB.</div>
+                <div class="form-label fw-semibold">Logo</div>
+                @include('partials.logo-vista', ['logo' => $marca['logo'], 'nombre' => $marca['nombre']])
                 @if($marca['logo'])
                 <div class="form-check mt-2">
                     <input class="form-check-input" type="checkbox" name="quitar_logo" value="1" id="quitar_logo">

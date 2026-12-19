@@ -220,7 +220,7 @@
         <div class="card h-100">
             <div class="card-header"><i class="bi bi-image me-2 text-primary"></i>Logo</div>
             <div class="card-body">
-                @include('partials.logo-form', ['accion' => route('plataforma.empresas.logo', $empresa), 'logo' => $empresa->logoUrl()])
+                @include('partials.logo-form', ['accion' => route('plataforma.empresas.logo', $empresa), 'logo' => $empresa->logoUrl(), 'nombre' => $empresa->nombre])
             </div>
         </div>
     </div>
