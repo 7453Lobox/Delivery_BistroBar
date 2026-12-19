@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\CuponInvalido;
+use App\Exceptions\LimiteDelPlan;
 use App\Exceptions\PagoInvalido;
 use App\Exceptions\StockInsuficiente;
 use App\Exceptions\TransicionInvalida;
@@ -90,8 +91,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return back()->with('error', $e->getMessage())->withInput();
         };
-        $exceptions->dontReport([TransicionInvalida::class, StockInsuficiente::class, CuponInvalido::class, PagoInvalido::class]);
+        $exceptions->dontReport([TransicionInvalida::class, StockInsuficiente::class, CuponInvalido::class, PagoInvalido::class, LimiteDelPlan::class]);
         $exceptions->render(fn (TransicionInvalida $e, Request $r) => $reglaDeNegocio($e, $r));
+        $exceptions->render(fn (LimiteDelPlan $e, Request $r) => $reglaDeNegocio($e, $r)); // F2-10
         $exceptions->render(fn (StockInsuficiente $e, Request $r) => $reglaDeNegocio($e, $r));
         $exceptions->render(fn (CuponInvalido $e, Request $r) => $reglaDeNegocio($e, $r));
         $exceptions->render(fn (PagoInvalido $e, Request $r) => $reglaDeNegocio($e, $r));

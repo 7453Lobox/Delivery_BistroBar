@@ -7,6 +7,7 @@ use App\Http\Requests\Repartidores\GuardarRepartidorRequest;
 use App\Models\Repartidor;
 use App\Models\User;
 use App\Support\ArchivosEmpresa;
+use App\Support\LimitesPlan;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -55,6 +56,7 @@ class RepartidorController extends Controller implements HasMiddleware
 
     public function store(GuardarRepartidorRequest $request)
     {
+        LimitesPlan::verificar('repartidores'); // F2-10: antes de subir la foto y la licencia
         $data = $request->validated();
         unset($data['foto'], $data['licencia']);
 
@@ -95,6 +97,9 @@ class RepartidorController extends Controller implements HasMiddleware
 
     public function update(GuardarRepartidorRequest $request, Repartidor $repartidor)
     {
+        if (! $repartidor->activo && $request->boolean('activo')) {
+            LimitesPlan::verificar('repartidores'); // F2-10: reactivar cuenta como uno más
+        }
         $data = $request->validated();
         unset($data['foto'], $data['licencia']);
 

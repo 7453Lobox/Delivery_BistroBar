@@ -4,11 +4,12 @@ namespace App\Console\Commands;
 
 use App\Models\Empresa;
 use App\Models\Plan;
+use App\Support\LimitesPlan;
 use App\Support\Modulos as Catalogo;
 use Illuminate\Console\Command;
 
 /**
- * F2-08: muestra los planes y los módulos activos de cada empresa.
+ * F2-08: muestra los planes y los módulos activos de cada empresa (y, desde F2-10, sus límites y el uso).
  * Cambiar planes y módulos se hará desde el panel del super-admin (F2-11/F2-12);
  * mientras tanto, por consola con --plan, --activar, --bloquear o --restablecer.
  */
@@ -64,8 +65,11 @@ class Modulos extends Command
 
     private function listar(): int
     {
-        $this->table(['Plan', 'Clave', 'Activo', 'Módulos opcionales'], Plan::orderBy('orden')->get()->map(fn (Plan $p) => [
-            $p->nombre, $p->clave, $p->activo ? 'sí' : 'no', implode(', ', array_map(Catalogo::nombre(...), $p->modulos())) ?: '—',
+        $tope = fn (?int $n) => $n ?? '∞';
+        $this->table(['Plan', 'Clave', 'Activo', 'Usuarios', 'Repartidores', 'Pedidos/mes', 'Sucursales', 'Módulos opcionales'], Plan::orderBy('orden')->get()->map(fn (Plan $p) => [
+            $p->nombre, $p->clave, $p->activo ? 'sí' : 'no',
+            $tope($p->max_usuarios), $tope($p->max_repartidores), $tope($p->max_pedidos_mes), $tope($p->max_sucursales),
+            implode(', ', array_map(Catalogo::nombre(...), $p->modulos())) ?: '—',
         ]));
         $this->table(['Empresa', 'Subdominio', 'Plan', 'Módulos opcionales activos'], Empresa::with('plan')->orderBy('id')->get()->map(fn (Empresa $e) => [
             $e->nombre, $e->subdominio, $e->plan->nombre ?? 'sin plan',
@@ -93,6 +97,11 @@ class Modulos extends Command
 
             return [Catalogo::nombre($clave), $clave, $empresa->tieneModulo($clave) ? 'sí' : 'no', $porQue];
         }, Catalogo::claves()));
+
+        // F2-10: uso frente a los límites del plan
+        $this->table(['Límite', 'Uso', 'Tope'], array_map(fn ($l) => [
+            $l['nombre'].($l['aplica'] ? '' : ' (aún no se aplica)'), $l['uso'], $l['limite'] ?? 'sin límite',
+        ], array_values(LimitesPlan::resumen($empresa))));
 
         return self::SUCCESS;
     }

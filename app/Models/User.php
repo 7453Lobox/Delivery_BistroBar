@@ -6,6 +6,7 @@ use App\Models\Concerns\RegistraActividad;
 use App\Models\Concerns\TieneUlid;
 use App\Support\Avatar;
 use App\Support\EmpresaActual;
+use App\Support\LimitesPlan;
 use App\Support\Permisos;
 use Closure;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -71,6 +72,16 @@ class User extends Authenticatable implements PasskeyUser
      * F2-04: equipo de permisos del usuario. Es su empresa, o 0 si no tiene
      * (super-admin de la plataforma). Sus roles viven en ese equipo.
      */
+    protected static function booted(): void
+    {
+        // F2-10: un usuario activo más (nuevo, reactivado o movido de empresa) cuenta para el límite del plan.
+        static::saving(function (User $user) {
+            if (LimitesPlan::empiezaAContar($user)) {
+                LimitesPlan::verificar('usuarios', $user->empresa_id);
+            }
+        });
+    }
+
     public function equipo(): int
     {
         return $this->empresa_id ?? 0;

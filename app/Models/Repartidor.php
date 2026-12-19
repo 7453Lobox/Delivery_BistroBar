@@ -6,6 +6,7 @@ use App\Models\Concerns\PerteneceAEmpresa;
 use App\Models\Concerns\RegistraActividad;
 use App\Models\Concerns\TieneUlid;
 use App\Support\Avatar;
+use App\Support\LimitesPlan;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -42,6 +43,16 @@ class Repartidor extends Model
         'activo' => 'boolean',
         'calificacion' => 'decimal:2',
     ];
+
+    protected static function booted(): void
+    {
+        // F2-10: un repartidor activo más (nuevo o reactivado) cuenta para el límite del plan.
+        static::saving(function (Repartidor $repartidor) {
+            if (LimitesPlan::empiezaAContar($repartidor)) {
+                LimitesPlan::verificar('repartidores', $repartidor->empresa_id);
+            }
+        });
+    }
 
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo

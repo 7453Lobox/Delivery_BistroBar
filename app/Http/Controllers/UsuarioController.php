@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Usuarios\GuardarUsuarioRequest;
 use App\Models\User;
 use App\Support\EmpresaActual;
+use App\Support\LimitesPlan;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -93,6 +94,13 @@ class UsuarioController extends Controller implements HasMiddleware
         $data = $request->validated();
 
         $esUnoMismo = $usuario->id === auth()->id();
+
+        // F2-10: reactivar o pasar a la empresa (un super-admin que deja de serlo) cuenta
+        // para el límite. Se revisa antes de tocar nada, para no dejar el cambio a medias.
+        $entraALaEmpresa = $data['rol'] !== 'super-admin' && $usuario->empresa_id === null && ! $esUnoMismo;
+        if ($request->boolean('activo') && (! $usuario->activo || $entraALaEmpresa)) {
+            LimitesPlan::verificar('usuarios');
+        }
 
         $usuario->update([
             'name' => $data['name'],

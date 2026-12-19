@@ -15,13 +15,17 @@ use Laravel\Pennant\Feature;
 /**
  * Plan que contrata una empresa (F2-08). Sus módulos opcionales están en
  * plan_modulo; los básicos (App\Support\Modulos) los trae siempre.
- * Los límites (usuarios, repartidores, pedidos al mes) llegan en F2-10.
+ * Límites (F2-10) en las columnas max_*: NULL = sin límite (ver App\Support\LimitesPlan).
  *
  * @property string $clave
  * @property string $nombre
  * @property string|null $descripcion
  * @property bool $activo
  * @property int $orden
+ * @property int|null $max_usuarios
+ * @property int|null $max_repartidores
+ * @property int|null $max_pedidos_mes
+ * @property int|null $max_sucursales
  */
 class Plan extends Model
 {
@@ -32,11 +36,18 @@ class Plan extends Model
 
     protected $table = 'planes';
 
-    protected $fillable = ['clave', 'nombre', 'descripcion', 'activo', 'orden'];
+    protected $fillable = [
+        'clave', 'nombre', 'descripcion', 'activo', 'orden',
+        'max_usuarios', 'max_repartidores', 'max_pedidos_mes', 'max_sucursales',
+    ];
 
     protected function casts(): array
     {
-        return ['activo' => 'boolean', 'orden' => 'integer'];
+        return [
+            'activo' => 'boolean', 'orden' => 'integer',
+            'max_usuarios' => 'integer', 'max_repartidores' => 'integer',
+            'max_pedidos_mes' => 'integer', 'max_sucursales' => 'integer',
+        ];
     }
 
     /** @return HasMany<Empresa, $this> */

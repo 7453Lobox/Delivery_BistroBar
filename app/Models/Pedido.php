@@ -7,6 +7,7 @@ use App\Models\Concerns\PerteneceAEmpresa;
 use App\Models\Concerns\RegistraActividad;
 use App\Models\Concerns\TieneUlid;
 use App\Support\EmpresaActual;
+use App\Support\LimitesPlan;
 use App\Support\Secuencia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -69,6 +70,9 @@ class Pedido extends Model
             if (empty($pedido->numero)) {
                 $pedido->numero = static::generarNumero($pedido->empresa_id);
             }
+            // F2-10: después de tomar el número (la secuencia queda bloqueada hasta el final
+            // de la transacción), así dos pedidos simultáneos no se saltan el límite del mes.
+            LimitesPlan::verificar('pedidos_mes', $pedido->empresa_id);
         });
     }
 

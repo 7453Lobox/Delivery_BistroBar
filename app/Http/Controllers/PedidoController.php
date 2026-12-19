@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\EstadoPedido;
 use App\Exceptions\CuponInvalido;
+use App\Exceptions\LimiteDelPlan;
 use App\Exceptions\StockInsuficiente;
 use App\Http\Requests\Pedidos\ActualizarPedidoRequest;
 use App\Http\Requests\Pedidos\CambiarEstadoPedidoRequest;
@@ -192,6 +193,10 @@ class PedidoController extends Controller implements HasMiddleware
             DB::rollBack();
 
             return back()->withErrors(['codigo_cupon' => $e->getMessage()])->with('error', $e->getMessage())->withInput();
+        } catch (LimiteDelPlan $e) {
+            DB::rollBack(); // F2-10: se llegó al tope de pedidos del mes
+
+            return back()->with('error', $e->getMessage())->withInput();
         } catch (\Exception $e) {
             DB::rollBack();
             report($e); // F4-08: queda en el log; al usuario no se le muestran detalles internos
