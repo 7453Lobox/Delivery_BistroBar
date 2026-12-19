@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar Sesión - {{ \App\Support\Marca::actual()['nombre'] }}</title>
+    <title>{{ __('Iniciar Sesión') }} - {{ \App\Support\Marca::actual()['nombre'] }}</title>
     <link href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
     <style @nonce>
@@ -65,7 +65,7 @@
             <div class="icon-wrap"><i class="bi bi-truck"></i></div>
         @endif
         <h1>{{ $marca['nombre'] }}</h1>
-        <p>{{ $empresaHost ? 'Acceso del personal' : 'Sistema de Gestión de Entregas' }}</p>
+        <p>{{ $empresaHost ? __('Acceso del personal') : __('Sistema de Gestión de Entregas') }}</p>
     </div>
 
     @if(session('status'))
@@ -75,7 +75,7 @@
     <form method="POST" action="{{ route('login') }}">
         @csrf
         <div class="mb-3">
-            <label class="form-label fw-semibold">Correo Electrónico</label>
+            <label class="form-label fw-semibold">{{ __('Correo Electrónico') }}</label>
             <div class="input-group">
                 <span class="input-group-text"><i class="bi bi-envelope text-muted"></i></span>
                 <input type="email" name="email" value="{{ old('email') }}"
@@ -85,13 +85,13 @@
             </div>
         </div>
         <div class="mb-3">
-            <label class="form-label fw-semibold">Contraseña</label>
+            <label class="form-label fw-semibold">{{ __('Contraseña') }}</label>
             <div class="input-group">
                 <span class="input-group-text"><i class="bi bi-lock text-muted"></i></span>
                 <input type="password" name="password" id="passwordField"
                     class="form-control @error('password') is-invalid @enderror"
                     placeholder="••••••••" required>
-                <button type="button" class="btn btn-outline-secondary" id="btnVerPwd" aria-label="Mostrar u ocultar la contraseña">
+                <button type="button" class="btn btn-outline-secondary" id="btnVerPwd" aria-label="{{ __('Mostrar u ocultar la contraseña') }}">
                     <i class="bi bi-eye" id="pwdIcon"></i>
                 </button>
                 @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
@@ -100,15 +100,15 @@
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div class="form-check">
                 <input class="form-check-input" type="checkbox" name="remember" id="remember">
-                <label class="form-check-label text-muted" for="remember">Recordarme</label>
+                <label class="form-check-label text-muted" for="remember">{{ __('Recordarme') }}</label>
             </div>
             @if(Route::has('password.request'))
-            <a href="{{ route('password.request') }}" class="text-primary text-decoration-none small">¿Olvidaste tu contraseña?</a>
+            <a href="{{ route('password.request') }}" class="text-primary text-decoration-none small">{{ __('¿Olvidaste tu contraseña?') }}</a>
             @endif
         </div>
         <x-turnstile />
         <button type="submit" class="btn btn-primary btn-login w-100">
-            <i class="bi bi-box-arrow-in-right me-2"></i>Ingresar al Sistema
+            <i class="bi bi-box-arrow-in-right me-2"></i>{{ __('Ingresar al Sistema') }}
         </button>
     </form>
 
@@ -116,18 +116,18 @@
     @if(\App\Support\HostEmpresa::passkeysDisponibles())
     <div id="bloquePasskey" class="d-none">
         <div class="d-flex align-items-center my-3 text-muted small">
-            <hr class="flex-grow-1"><span class="px-2">o</span><hr class="flex-grow-1">
+            <hr class="flex-grow-1"><span class="px-2">{{ __('o') }}</span><hr class="flex-grow-1">
         </div>
         <button type="button" id="btnPasskey" class="btn btn-outline-dark w-100"
                 data-opciones="{{ route('passkey.login-options') }}" data-entrar="{{ route('passkey.login') }}">
-            <i class="bi bi-fingerprint me-2"></i>Entrar con passkey
+            <i class="bi bi-fingerprint me-2"></i>{{ __('Entrar con passkey') }}
         </button>
         <div id="errorPasskey" class="text-danger small mt-2 d-none" role="alert"></div>
     </div>
     @endif
 
     <div class="footer-text">
-        <i class="bi bi-shield-lock me-1"></i>Acceso restringido al personal autorizado
+        <i class="bi bi-shield-lock me-1"></i>{{ __('Acceso restringido al personal autorizado') }}
     </div>
 </div>
 

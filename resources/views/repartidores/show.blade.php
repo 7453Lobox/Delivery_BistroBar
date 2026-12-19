@@ -1,9 +1,9 @@
 @extends('layouts.app')
-@section('title', 'Repartidor: ' . $repartidor->nombre_completo)
+@section('title', __('Repartidor: :nombre', ['nombre' => $repartidor->nombre_completo]))
 
 @section('breadcrumb')
     <nav aria-label="breadcrumb"><ol class="breadcrumb mb-0">
-        <li class="breadcrumb-item"><a href="{{ route('repartidores.index') }}">Repartidores</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('repartidores.index') }}">{{ __('Repartidores') }}</a></li>
         <li class="breadcrumb-item active">{{ $repartidor->nombre_completo }}</li>
     </ol></nav>
 @endsection
@@ -12,7 +12,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="page-title">{{ $repartidor->nombre_completo }}</h4>
     @can('editar repartidores')
-    <a href="{{ route('repartidores.edit', $repartidor) }}" class="btn btn-warning"><i class="bi bi-pencil me-1"></i>Editar</a>
+    <a href="{{ route('repartidores.edit', $repartidor) }}" class="btn btn-warning"><i class="bi bi-pencil me-1"></i>{{ __('Editar') }}</a>
     @endcan
 </div>
 <div class="row g-3">
@@ -25,39 +25,39 @@
                     {{ ucfirst($repartidor->estado) }}
                 </span>
                 <div class="text-start mt-3">
-                    <div class="mb-2 small"><i class="bi bi-card-text me-2 text-muted"></i>DNI: {{ $repartidor->dni }}</div>
+                    <div class="mb-2 small"><i class="bi bi-card-text me-2 text-muted"></i>{{ __('DNI: :dni', ['dni' => $repartidor->dni]) }}</div>
                     <div class="mb-2 small"><i class="bi bi-telephone me-2 text-muted"></i>{{ $repartidor->telefono }}</div>
                     @if($repartidor->email)<div class="mb-2 small"><i class="bi bi-envelope me-2 text-muted"></i>{{ $repartidor->email }}</div>@endif
                     <div class="mb-2 small"><i class="{{ $repartidor->vehiculo_icono }} me-2 text-muted"></i>{{ ucfirst($repartidor->tipo_vehiculo) }}{{ $repartidor->placa ? ' · ' . $repartidor->placa : '' }}</div>
                     @if($repartidor->zona_asignada)<div class="mb-2 small"><i class="bi bi-map me-2 text-muted"></i>{{ $repartidor->zona_asignada }}</div>@endif
                     @if($repartidor->licencia)
                     <div class="mb-2 small"><i class="bi bi-person-vcard me-2 text-muted"></i>
-                        <a href="{{ $repartidor->licencia_url }}" target="_blank" rel="noopener">Ver licencia de conducción</a>
+                        <a href="{{ $repartidor->licencia_url }}" target="_blank" rel="noopener">{{ __('Ver licencia de conducción') }}</a>
                     </div>
                     @elseif($repartidor->necesitaLicencia())
-                    <div class="mb-2 small text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Falta la licencia de conducción</div>
+                    <div class="mb-2 small text-danger"><i class="bi bi-exclamation-triangle me-2"></i>{{ __('Falta la licencia de conducción') }}</div>
                     @endif
                 </div>
             </div>
         </div>
         <div class="card mt-3">
-            <div class="card-header">Estadísticas del Mes</div>
+            <div class="card-header">{{ __('Estadísticas del Mes') }}</div>
             <div class="card-body">
                 <div class="row text-center g-2">
-                    <div class="col-6"><div class="fw-bold fs-4 text-success">{{ $estadisticas['entregas_mes'] }}</div><small class="text-muted">Entregas</small></div>
-                    <div class="col-6"><div class="fw-bold fs-4 text-primary">⭐ {{ number_format($estadisticas['calificacion_prom'] ?? 0, 1) }}</div><small class="text-muted">Calificación</small></div>
-                    <div class="col-6"><div class="fw-bold fs-4 text-warning">{{ $estadisticas['total_entregas'] }}</div><small class="text-muted">Total Entregas</small></div>
-                    <div class="col-6"><div class="fw-bold fs-4 text-info">{{ round($estadisticas['tiempo_promedio'] ?? 0) }} min</div><small class="text-muted">Tiempo Prom.</small></div>
+                    <div class="col-6"><div class="fw-bold fs-4 text-success">{{ $estadisticas['entregas_mes'] }}</div><small class="text-muted">{{ __('Entregas') }}</small></div>
+                    <div class="col-6"><div class="fw-bold fs-4 text-primary">⭐ {{ number_format($estadisticas['calificacion_prom'] ?? 0, 1) }}</div><small class="text-muted">{{ __('Calificación') }}</small></div>
+                    <div class="col-6"><div class="fw-bold fs-4 text-warning">{{ $estadisticas['total_entregas'] }}</div><small class="text-muted">{{ __('Total Entregas') }}</small></div>
+                    <div class="col-6"><div class="fw-bold fs-4 text-info">{{ __(':minutos min', ['minutos' => round($estadisticas['tiempo_promedio'] ?? 0)]) }}</div><small class="text-muted">{{ __('Tiempo Prom.') }}</small></div>
                 </div>
             </div>
         </div>
     </div>
     <div class="col-lg-8">
         <div class="card">
-            <div class="card-header"><i class="bi bi-clock-history me-2"></i>Últimas Entregas</div>
+            <div class="card-header"><i class="bi bi-clock-history me-2"></i>{{ __('Últimas Entregas') }}</div>
             <div class="card-body p-0">
                 <table class="table table-hover mb-0">
-                    <thead><tr><th class="ps-3">Pedido</th><th>Cliente</th><th>Estado</th><th>Fecha</th><th>Tiempo</th><th>Calif.</th></tr></thead>
+                    <thead><tr><th class="ps-3">{{ __('Pedido') }}</th><th>{{ __('Cliente') }}</th><th>{{ __('Estado') }}</th><th>{{ __('Fecha') }}</th><th>{{ __('Tiempo') }}</th><th>{{ __('Calif.') }}</th></tr></thead>
                     <tbody>
                     @forelse($entregas as $e)
                     <tr>
@@ -65,11 +65,11 @@
                         <td class="small">{{ $e->pedido?->cliente?->nombre_completo }}</td>
                         <td><span class="badge bg-{{ $e->estado_badge }}">{{ $e->estado }}</span></td>
                         <td class="small text-muted">{{ $e->fecha_asignacion->format('d/m H:i') }}</td>
-                        <td class="small">{{ $e->tiempo_minutos ? $e->tiempo_minutos . ' min' : '—' }}</td>
+                        <td class="small">{{ $e->tiempo_minutos ? __(':minutos min', ['minutos' => $e->tiempo_minutos]) : '—' }}</td>
                         <td class="small">{{ $e->calificacion ? '⭐ ' . $e->calificacion : '—' }}</td>
                     </tr>
                     @empty
-                    <tr><td colspan="6" class="text-center text-muted py-4">Sin entregas registradas</td></tr>
+                    <tr><td colspan="6" class="text-center text-muted py-4">{{ __('Sin entregas registradas') }}</td></tr>
                     @endforelse
                     </tbody>
                 </table>

@@ -1,18 +1,18 @@
 @extends('layouts.app')
-@section('title', 'Repartidores')
+@section('title', __('Repartidores'))
 
 @section('breadcrumb')
     <nav aria-label="breadcrumb"><ol class="breadcrumb mb-0">
-        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Inicio</a></li>
-        <li class="breadcrumb-item active">Repartidores</li>
+        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Inicio') }}</a></li>
+        <li class="breadcrumb-item active">{{ __('Repartidores') }}</li>
     </ol></nav>
 @endsection
 
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h4 class="page-title"><i class="bi bi-bicycle me-2 text-primary"></i>Repartidores</h4>
+    <h4 class="page-title"><i class="bi bi-bicycle me-2 text-primary"></i>{{ __('Repartidores') }}</h4>
     @can('crear repartidores')
-    <a href="{{ route('repartidores.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nuevo Repartidor</a>
+    <a href="{{ route('repartidores.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>{{ __('Nuevo Repartidor') }}</a>
     @endcan
 </div>
 
@@ -22,28 +22,28 @@
             <div class="col-md-4">
                 <div class="input-group">
                     <span class="input-group-text"><i class="bi bi-search text-muted"></i></span>
-                    <input type="text" name="buscar" value="{{ request('buscar') }}" class="form-control" placeholder="Nombre, DNI, teléfono...">
+                    <input type="text" name="buscar" value="{{ request('buscar') }}" class="form-control" placeholder="{{ __('Nombre, DNI, teléfono...') }}">
                 </div>
             </div>
             <div class="col-md-2">
                 <select name="estado" class="form-select">
-                    <option value="">Todos los estados</option>
-                    <option value="disponible" {{ request('estado')==='disponible'?'selected':'' }}>Disponible</option>
-                    <option value="ocupado" {{ request('estado')==='ocupado'?'selected':'' }}>Ocupado</option>
-                    <option value="descanso" {{ request('estado')==='descanso'?'selected':'' }}>Descanso</option>
-                    <option value="inactivo" {{ request('estado')==='inactivo'?'selected':'' }}>Inactivo</option>
+                    <option value="">{{ __('Todos los estados') }}</option>
+                    <option value="disponible" {{ request('estado')==='disponible'?'selected':'' }}>{{ __('Disponible') }}</option>
+                    <option value="ocupado" {{ request('estado')==='ocupado'?'selected':'' }}>{{ __('Ocupado') }}</option>
+                    <option value="descanso" {{ request('estado')==='descanso'?'selected':'' }}>{{ __('Descanso') }}</option>
+                    <option value="inactivo" {{ request('estado')==='inactivo'?'selected':'' }}>{{ __('Inactivo') }}</option>
                 </select>
             </div>
             <div class="col-md-2">
                 <select name="tipo_vehiculo" class="form-select">
-                    <option value="">Vehículo</option>
+                    <option value="">{{ __('Vehículo') }}</option>
                     @foreach(['moto','bicicleta','auto','pie'] as $v)
                     <option value="{{ $v }}" {{ request('tipo_vehiculo')===$v?'selected':'' }}>{{ ucfirst($v) }}</option>
                     @endforeach
                 </select>
             </div>
             <div class="col-auto">
-                <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+                <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>{{ __('Filtrar') }}</button>
                 <a href="{{ route('repartidores.index') }}" class="btn btn-outline-secondary ms-1"><i class="bi bi-x"></i></a>
             </div>
         </form>
@@ -75,21 +75,21 @@
                 <div class="d-flex justify-content-between text-center small">
                     <div>
                         <div class="fw-bold">{{ $rep->entregas_count }}</div>
-                        <div class="text-muted">Entregas</div>
+                        <div class="text-muted">{{ __('Entregas') }}</div>
                     </div>
                     <div>
                         <div class="fw-bold">⭐ {{ number_format($rep->calificacion, 1) }}</div>
-                        <div class="text-muted">Calificación</div>
+                        <div class="text-muted">{{ __('Calificación') }}</div>
                     </div>
                     <div>
-                        <div class="fw-bold">DNI {{ $rep->dni }}</div>
-                        <div class="text-muted">Documento</div>
+                        <div class="fw-bold">{{ __('DNI :dni', ['dni' => $rep->dni]) }}</div>
+                        <div class="text-muted">{{ __('Documento') }}</div>
                     </div>
                 </div>
                 <div class="d-flex gap-2 mt-3">
-                    <a href="{{ route('repartidores.show', $rep) }}" class="btn btn-sm btn-outline-info flex-fill"><i class="bi bi-eye me-1"></i>Ver</a>
+                    <a href="{{ route('repartidores.show', $rep) }}" class="btn btn-sm btn-outline-info flex-fill"><i class="bi bi-eye me-1"></i>{{ __('Ver') }}</a>
                     @can('editar repartidores')
-                    <a href="{{ route('repartidores.edit', $rep) }}" class="btn btn-sm btn-outline-warning flex-fill"><i class="bi bi-pencil me-1"></i>Editar</a>
+                    <a href="{{ route('repartidores.edit', $rep) }}" class="btn btn-sm btn-outline-warning flex-fill"><i class="bi bi-pencil me-1"></i>{{ __('Editar') }}</a>
                     @endcan
                 </div>
             </div>
@@ -98,7 +98,7 @@
     @empty
     <div class="col-12">
         <div class="card text-center py-5">
-            <div class="text-muted"><i class="bi bi-bicycle display-4 d-block mb-3"></i>No se encontraron repartidores</div>
+            <div class="text-muted"><i class="bi bi-bicycle display-4 d-block mb-3"></i>{{ __('No se encontraron repartidores') }}</div>
         </div>
     </div>
     @endforelse

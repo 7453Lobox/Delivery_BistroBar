@@ -39,7 +39,7 @@
     @yield('content')
 
     <div class="footer-text">
-        <a href="{{ route('login') }}" class="text-decoration-none text-muted"><i class="bi bi-arrow-left me-1"></i>Volver al inicio de sesión</a>
+        <a href="{{ route('login') }}" class="text-decoration-none text-muted"><i class="bi bi-arrow-left me-1"></i>{{ __('Volver al inicio de sesión') }}</a>
     </div>
 </div>
 @stack('scripts')

@@ -3,9 +3,9 @@
     @csrf
     @include('partials.logo-vista', ['logo' => $logo, 'nombre' => $nombre ?? ''])
     <div class="d-flex gap-2 mt-2">
-        <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-upload me-1"></i>Guardar logo</button>
+        <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-upload me-1"></i>{{ __('Guardar logo') }}</button>
         @if($logo)
-        <button type="submit" name="quitar_logo" value="1" class="btn btn-sm btn-outline-danger" data-confirmar="¿Quitar el logo?">Quitar</button>
+        <button type="submit" name="quitar_logo" value="1" class="btn btn-sm btn-outline-danger" data-confirmar="{{ __('¿Quitar el logo?') }}">{{ __('Quitar') }}</button>
         @endif
     </div>
 </form>

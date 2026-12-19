@@ -1,15 +1,15 @@
 @extends('layouts.app')
-@section('title', 'Panel del Repartidor')
+@section('title', __('Panel del Repartidor'))
 
 @section('breadcrumb')
     <nav aria-label="breadcrumb"><ol class="breadcrumb mb-0">
-        <li class="breadcrumb-item active">Mis entregas</li>
+        <li class="breadcrumb-item active">{{ __('Mis entregas') }}</li>
     </ol></nav>
 @endsection
 
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h4 class="page-title"><i class="bi bi-bicycle me-2 text-primary"></i>Hola, {{ $rep->nombre }}</h4>
+    <h4 class="page-title"><i class="bi bi-bicycle me-2 text-primary"></i>{{ __('Hola, :nombre', ['nombre' => $rep->nombre]) }}</h4>
     <div>
         <span class="badge bg-{{ $rep->estado === 'disponible' ? 'success' : ($rep->estado === 'ocupado' ? 'warning' : 'secondary') }} fs-6">
             {{ ucfirst($rep->estado) }}
@@ -21,21 +21,21 @@
     <div class="col-6 col-md-3">
         <div class="card text-center"><div class="card-body">
             <i class="bi bi-truck text-primary fs-2"></i>
-            <div class="text-muted small">Activas</div>
+            <div class="text-muted small">{{ __('Activas') }}</div>
             <h4 class="mb-0">{{ $entregas->count() }}</h4>
         </div></div>
     </div>
     <div class="col-6 col-md-3">
         <div class="card text-center"><div class="card-body">
             <i class="bi bi-check-circle text-success fs-2"></i>
-            <div class="text-muted small">Entregadas hoy</div>
+            <div class="text-muted small">{{ __('Entregadas hoy') }}</div>
             <h4 class="mb-0">{{ $hoy }}</h4>
         </div></div>
     </div>
 </div>
 
 <div class="card">
-    <div class="card-header"><i class="bi bi-list-check me-2"></i>Mis pedidos asignados</div>
+    <div class="card-header"><i class="bi bi-list-check me-2"></i>{{ __('Mis pedidos asignados') }}</div>
     <div class="list-group list-group-flush">
         @forelse($entregas as $e)
         <a href="{{ route('repartidor.entrega', $e) }}" class="list-group-item list-group-item-action">
@@ -60,7 +60,7 @@
         @empty
         <div class="list-group-item text-center text-muted py-4">
             <i class="bi bi-emoji-smile fs-2 d-block mb-2"></i>
-            No tienes entregas asignadas en este momento.
+            {{ __('No tienes entregas asignadas en este momento.') }}
         </div>
         @endforelse
     </div>

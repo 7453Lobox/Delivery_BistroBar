@@ -1,6 +1,6 @@
 {{-- Copia de la vista de error de Laravel con @nonce en <style> (F1-17, CSP estricta). --}}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">

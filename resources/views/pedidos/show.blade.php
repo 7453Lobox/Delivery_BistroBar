@@ -1,9 +1,9 @@
 @extends('layouts.app')
-@section('title', 'Pedido ' . $pedido->numero)
+@section('title', __('Pedido :numero', ['numero' => $pedido->numero]))
 
 @section('breadcrumb')
     <nav aria-label="breadcrumb"><ol class="breadcrumb mb-0">
-        <li class="breadcrumb-item"><a href="{{ route('pedidos.index') }}">Pedidos</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('pedidos.index') }}">{{ __('Pedidos') }}</a></li>
         <li class="breadcrumb-item active">{{ $pedido->numero }}</li>
     </ol></nav>
 @endsection
@@ -21,7 +21,7 @@
         @can('update', $pedido)
         <div class="dropdown">
             <button class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
-                <i class="bi bi-arrow-repeat me-1"></i>Cambiar Estado
+                <i class="bi bi-arrow-repeat me-1"></i>{{ __('Cambiar Estado') }}
             </button>
             <ul class="dropdown-menu">
                 @foreach($siguientes as $est)
@@ -37,19 +37,19 @@
         @endif
         <div class="dropdown">
             <button class="btn btn-outline-success dropdown-toggle" data-bs-toggle="dropdown">
-                <i class="bi bi-printer me-1"></i>Imprimir
+                <i class="bi bi-printer me-1"></i>{{ __('Imprimir') }}
             </button>
             <ul class="dropdown-menu">
-                <li><a class="dropdown-item" target="_blank" href="{{ route('pedidos.ticket', $pedido) }}"><i class="bi bi-receipt me-2"></i>Ticket 80mm</a></li>
-                <li><a class="dropdown-item" target="_blank" href="{{ route('pedidos.comprobante', $pedido) }}"><i class="bi bi-file-earmark-pdf me-2"></i>Comprobante A4</a></li>
+                <li><a class="dropdown-item" target="_blank" href="{{ route('pedidos.ticket', $pedido) }}"><i class="bi bi-receipt me-2"></i>{{ __('Ticket 80mm') }}</a></li>
+                <li><a class="dropdown-item" target="_blank" href="{{ route('pedidos.comprobante', $pedido) }}"><i class="bi bi-file-earmark-pdf me-2"></i>{{ __('Comprobante A4') }}</a></li>
             </ul>
         </div>
         @if($pedido->cliente && $pedido->cliente->telefono && \App\Support\Modulos::activo('notificaciones'))
-        <button type="button" class="btn btn-success" id="btnWhatsapp" title="Avisar al cliente por WhatsApp">
-            <i class="bi bi-whatsapp me-1"></i>Notificar
+        <button type="button" class="btn btn-success" id="btnWhatsapp" title="{{ __('Avisar al cliente por WhatsApp') }}">
+            <i class="bi bi-whatsapp me-1"></i>{{ __('Notificar') }}
         </button>
         @endif
-        <a href="{{ route('pedidos.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Volver</a>
+        <a href="{{ route('pedidos.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>{{ __('Volver') }}</a>
     </div>
 </div>
 
@@ -58,14 +58,14 @@
     <div class="col-lg-8">
         <!-- Items -->
         <div class="card mb-3">
-            <div class="card-header"><i class="bi bi-list-check me-2 text-primary"></i>Productos del Pedido</div>
+            <div class="card-header"><i class="bi bi-list-check me-2 text-primary"></i>{{ __('Productos del Pedido') }}</div>
             <div class="card-body p-0">
                 <table class="table mb-0">
                     <thead><tr>
-                        <th class="ps-3">Producto</th>
-                        <th class="text-center">Cantidad</th>
-                        <th class="text-end">Precio Unit.</th>
-                        <th class="text-end pe-3">Subtotal</th>
+                        <th class="ps-3">{{ __('Producto') }}</th>
+                        <th class="text-center">{{ __('Cantidad') }}</th>
+                        <th class="text-end">{{ __('Precio Unit.') }}</th>
+                        <th class="text-end pe-3">{{ __('Subtotal') }}</th>
                     </tr></thead>
                     <tbody>
                     @foreach($pedido->items as $item)
@@ -80,12 +80,12 @@
                     @endforeach
                     </tbody>
                     <tfoot class="table-light fw-bold">
-                        <tr><td colspan="3" class="text-end ps-3">Subtotal:</td><td class="text-end pe-3">S/ {{ number_format($pedido->subtotal, 2) }}</td></tr>
-                        <tr><td colspan="3" class="text-end">Delivery:</td><td class="text-end pe-3">S/ {{ number_format($pedido->costo_delivery, 2) }}</td></tr>
+                        <tr><td colspan="3" class="text-end ps-3">{{ __('Subtotal:') }}</td><td class="text-end pe-3">S/ {{ number_format($pedido->subtotal, 2) }}</td></tr>
+                        <tr><td colspan="3" class="text-end">{{ __('Delivery:') }}</td><td class="text-end pe-3">S/ {{ number_format($pedido->costo_delivery, 2) }}</td></tr>
                         @if($pedido->descuento > 0)
-                        <tr class="text-danger"><td colspan="3" class="text-end">Descuento{{ $pedido->codigo_cupon ? ' (cupón ' . $pedido->codigo_cupon . ')' : '' }}:</td><td class="text-end pe-3">- S/ {{ number_format($pedido->descuento, 2) }}</td></tr>
+                        <tr class="text-danger"><td colspan="3" class="text-end">{{ $pedido->codigo_cupon ? __('Descuento (cupón :codigo):', ['codigo' => $pedido->codigo_cupon]) : __('Descuento:') }}</td><td class="text-end pe-3">- S/ {{ number_format($pedido->descuento, 2) }}</td></tr>
                         @endif
-                        <tr class="table-primary"><td colspan="3" class="text-end fs-5">TOTAL:</td><td class="text-end pe-3 fs-5">S/ {{ number_format($pedido->total, 2) }}</td></tr>
+                        <tr class="table-primary"><td colspan="3" class="text-end fs-5">{{ __('TOTAL:') }}</td><td class="text-end pe-3 fs-5">S/ {{ number_format($pedido->total, 2) }}</td></tr>
                     </tfoot>
                 </table>
             </div>
@@ -95,7 +95,7 @@
         @feature('repartidores')
         <div class="card mb-3">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-bicycle me-2 text-primary"></i>Asignación de Entrega</span>
+                <span><i class="bi bi-bicycle me-2 text-primary"></i>{{ __('Asignación de Entrega') }}</span>
                 @php
                     // Se asigna repartidor si el pedido puede salir o ya va en camino (F4-01)
                     $puedeAsignar = $pedido->estado === 'en_camino'
@@ -104,11 +104,11 @@
                 @if($puedeAsignar)
                 @can('asignar entregas')
                 <button class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#formAsignar">
-                    <i class="bi bi-person-plus me-1"></i>Asignar Repartidor
+                    <i class="bi bi-person-plus me-1"></i>{{ __('Asignar Repartidor') }}
                 </button>
                 @endcan
                 @elseif($pedido->estado === 'pendiente')
-                <span class="small text-muted">Confirma el pedido para poder asignar repartidor.</span>
+                <span class="small text-muted">{{ __('Confirma el pedido para poder asignar repartidor.') }}</span>
                 @endif
             </div>
             @if($puedeAsignar)
@@ -120,7 +120,7 @@
                         <div class="row g-2">
                             <div class="col-md-5">
                                 <select name="repartidor_id" class="form-select" required>
-                                    <option value="">Seleccionar repartidor...</option>
+                                    <option value="">{{ __('Seleccionar repartidor...') }}</option>
                                     @foreach($repartidores as $rep)
                                     <option value="{{ $rep->id }}" {{ $pedido->repartidor_id === $rep->id ? 'selected' : '' }}>
                                         {{ $rep->nombre_completo }} — {{ $rep->zona_asignada }}
@@ -134,7 +134,7 @@
                             </div>
                             <div class="col-md-3">
                                 <button type="submit" class="btn btn-primary w-100">
-                                    <i class="bi bi-geo-alt me-1"></i>Asignar
+                                    <i class="bi bi-geo-alt me-1"></i>{{ __('Asignar') }}
                                 </button>
                             </div>
                         </div>
@@ -164,10 +164,10 @@
         <!-- Historial de entregas -->
         @if($pedido->entregas->isNotEmpty())
         <div class="card mb-3">
-            <div class="card-header"><i class="bi bi-geo me-2 text-primary"></i>Historial de Entrega</div>
+            <div class="card-header"><i class="bi bi-geo me-2 text-primary"></i>{{ __('Historial de Entrega') }}</div>
             <div class="card-body p-0">
                 <table class="table table-sm mb-0">
-                    <thead><tr><th class="ps-3">Estado</th><th>Repartidor</th><th>Asignado</th><th>Entregado</th><th>Tiempo</th><th class="pe-3">Acción</th></tr></thead>
+                    <thead><tr><th class="ps-3">{{ __('Estado') }}</th><th>{{ __('Repartidor') }}</th><th>{{ __('Asignado') }}</th><th>{{ __('Entregado') }}</th><th>{{ __('Tiempo') }}</th><th class="pe-3">{{ __('Acción') }}</th></tr></thead>
                     <tbody>
                     @foreach($pedido->entregas as $entrega)
                     <tr>
@@ -175,7 +175,7 @@
                         <td>{{ $entrega->repartidor?->nombre }}</td>
                         <td class="small text-muted">{{ $entrega->fecha_asignacion->format('H:i') }}</td>
                         <td class="small text-muted">{{ $entrega->fecha_entrega_real?->format('H:i') ?? '—' }}</td>
-                        <td class="small">{{ $entrega->tiempo_minutos ? $entrega->tiempo_minutos . ' min' : '—' }}</td>
+                        <td class="small">{{ $entrega->tiempo_minutos ? __(':minutos min', ['minutos' => $entrega->tiempo_minutos]) : '—' }}</td>
                         <td class="pe-3">
                             @if(!in_array($entrega->estado, ['entregado','fallido','devuelto']) && \App\Support\Modulos::activo('repartidores'))
                             @can('actualizar entregas')
@@ -183,7 +183,7 @@
                                 @csrf
                                 {{-- F4-06: solo los estados válidos; "Devuelto" se marca con el botón del pedido (pide motivo) --}}
                                 <select name="estado" class="form-select form-select-sm d-inline w-auto" data-autoenviar="con-valor">
-                                    <option value="">Cambiar…</option>
+                                    <option value="">{{ __('Cambiar…') }}</option>
                                     @foreach(\App\Services\EntregaService::siguientes($entrega) as $e)
                                     <option value="{{ $e }}">{{ \App\Services\EntregaService::texto($e) }}</option>
                                     @endforeach
@@ -205,16 +205,16 @@
     <div class="col-lg-4">
         <!-- Info cliente -->
         <div class="card mb-3">
-            <div class="card-header"><i class="bi bi-person me-2"></i>Cliente</div>
+            <div class="card-header"><i class="bi bi-person me-2"></i>{{ __('Cliente') }}</div>
             <div class="card-body">
                 @if($pedido->cliente)
                 <div class="fw-bold">{{ $pedido->cliente->nombre_completo }}</div>
                 <div class="text-muted small mb-1"><i class="bi bi-telephone me-1"></i>{{ $pedido->cliente->telefono }}</div>
                 <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ $pedido->direccion_entrega }}</div>
                 @if($pedido->distrito_entrega)<div class="text-muted small">{{ $pedido->distrito_entrega }}</div>@endif
-                @if($pedido->zona)<div class="text-muted small"><i class="bi bi-geo me-1"></i>Zona: {{ $pedido->zona->nombre }}</div>@endif
+                @if($pedido->zona)<div class="text-muted small"><i class="bi bi-geo me-1"></i>{{ __('Zona: :zona', ['zona' => $pedido->zona->nombre]) }}</div>@endif
                 @if($pedido->referencia_entrega)<div class="text-info small mt-1"><i class="bi bi-info-circle me-1"></i>{{ $pedido->referencia_entrega }}</div>@endif
-                <a href="{{ route('clientes.show', $pedido->cliente) }}" class="btn btn-sm btn-outline-info mt-2">Ver cliente</a>
+                <a href="{{ route('clientes.show', $pedido->cliente) }}" class="btn btn-sm btn-outline-info mt-2">{{ __('Ver cliente') }}</a>
                 @endif
             </div>
         </div>
@@ -222,14 +222,14 @@
         <!-- Pago -->
         <div class="card mb-3">
             <div class="card-header d-flex justify-content-between">
-                <span><i class="bi bi-cash me-2"></i>Pago</span>
+                <span><i class="bi bi-cash me-2"></i>{{ __('Pago') }}</span>
                 <span class="badge bg-{{ $pedido->estado_pago === 'pagado' ? 'success' : ($pedido->estado_pago === 'parcial' ? 'warning' : 'danger') }}">
                     {{ ucfirst($pedido->estado_pago) }}
                 </span>
             </div>
             <div class="card-body">
-                <div class="mb-2 small"><strong>Método:</strong> {{ ucfirst($pedido->tipo_pago) }}</div>
-                <div class="mb-2 small"><strong>Total:</strong> S/ {{ number_format($pedido->total, 2) }}</div>
+                <div class="mb-2 small"><strong>{{ __('Método:') }}</strong> {{ ucfirst($pedido->tipo_pago) }}</div>
+                <div class="mb-2 small"><strong>{{ __('Total:') }}</strong> S/ {{ number_format($pedido->total, 2) }}</div>
                 @php
                     // F4-07: lo que falta por pagar; el servidor no acepta más que esto.
                     $saldoPago = \App\Services\PagoService::saldo($pedido);
@@ -238,67 +238,67 @@
                 @foreach($pedido->pagos as $pago)
                 <div class="small {{ $pago->estado === 'completado' ? 'text-success' : 'text-muted' }}">
                     <i class="bi {{ $pago->metodo_icono }} me-1"></i>S/ {{ number_format($pago->monto, 2) }} · {{ ucfirst($pago->metodo) }}
-                    @if($pago->vuelto > 0)<span class="text-muted">(vuelto S/ {{ number_format($pago->vuelto, 2) }})</span>@endif
+                    @if($pago->vuelto > 0)<span class="text-muted">{{ __('(vuelto :monto)', ['monto' => 'S/ '.number_format($pago->vuelto, 2)]) }}</span>@endif
                     — {{ $pago->fecha_pago->timezone(config('app.zona_horaria_visual'))->format('d/m h:i a') }}
                     @if($pago->estado !== 'completado')<span class="badge bg-secondary">{{ $pago->estado }}</span>@endif
                 </div>
                 @endforeach
                 @if($pedido->pagos->isNotEmpty() && $saldoPago > 0)
-                <div class="mt-1 small fw-semibold text-danger">Falta por pagar: S/ {{ number_format($saldoPago, 2) }}</div>
+                <div class="mt-1 small fw-semibold text-danger">{{ __('Falta por pagar: :monto', ['monto' => 'S/ '.number_format($saldoPago, 2)]) }}</div>
                 @endif
                 @if($saldoPago > 0 && ! $sinCobro && \App\Support\Modulos::activo('pagos'))
                 @can('registrar pagos')
                 <button class="btn btn-sm btn-success mt-2 w-100" data-bs-toggle="collapse" data-bs-target="#formPago">
-                    <i class="bi bi-plus me-1"></i>Registrar Pago
+                    <i class="bi bi-plus me-1"></i>{{ __('Registrar Pago') }}
                 </button>
                 <div class="collapse mt-2 {{ $errors->has('monto') || session('error') ? 'show' : '' }}" id="formPago">
                     <form method="POST" action="{{ route('pagos.store') }}">
                         @csrf
                         <input type="hidden" name="pedido_id" value="{{ $pedido->id }}">
-                        <label class="form-label small mb-1" for="pagoMetodo">Método</label>
+                        <label class="form-label small mb-1" for="pagoMetodo">{{ __('Método') }}</label>
                         <select name="metodo" id="pagoMetodo" class="form-select form-select-sm mb-2">
                             @foreach(['efectivo','tarjeta','transferencia','yape','plin'] as $m)
                             <option value="{{ $m }}" {{ old('metodo', $pedido->tipo_pago) === $m ? 'selected' : '' }}>{{ ucfirst($m) }}</option>
                             @endforeach
                         </select>
-                        <label class="form-label small mb-1" for="pagoMonto">Monto (máx. S/ {{ number_format($saldoPago, 2) }})</label>
+                        <label class="form-label small mb-1" for="pagoMonto">{{ __('Monto (máx. :monto)', ['monto' => 'S/ '.number_format($saldoPago, 2)]) }}</label>
                         <input type="number" step="0.01" min="0.01" max="{{ $saldoPago }}" name="monto" id="pagoMonto"
                             value="{{ old('monto', number_format($saldoPago, 2, '.', '')) }}"
                             class="form-control form-control-sm mb-2 @error('monto') is-invalid @enderror" required>
                         <div id="grupoRecibido">
-                            <label class="form-label small mb-1" for="pagoRecibido">Recibido en efectivo (opcional)</label>
+                            <label class="form-label small mb-1" for="pagoRecibido">{{ __('Recibido en efectivo (opcional)') }}</label>
                             <input type="number" step="0.01" min="0" name="recibido" id="pagoRecibido" value="{{ old('recibido') }}"
-                                class="form-control form-control-sm mb-1" placeholder="Para calcular el vuelto">
+                                class="form-control form-control-sm mb-1" placeholder="{{ __('Para calcular el vuelto') }}">
                             <div class="small text-muted mb-2" id="pagoVuelto"></div>
                         </div>
                         <input type="text" name="referencia" value="{{ old('referencia') }}" maxlength="60"
-                            class="form-control form-control-sm mb-2" placeholder="Referencia / N° de operación (opcional)">
-                        <button type="submit" class="btn btn-success btn-sm w-100">Confirmar Pago</button>
+                            class="form-control form-control-sm mb-2" placeholder="{{ __('Referencia / N° de operación (opcional)') }}">
+                        <button type="submit" class="btn btn-success btn-sm w-100">{{ __('Confirmar Pago') }}</button>
                     </form>
                 </div>
                 @endcan
                 @elseif($saldoPago > 0 && $sinCobro && $pedido->pagos->isNotEmpty())
-                <div class="small text-muted mt-2">Pedido {{ $pedido->estado }}: no se registran más pagos.</div>
+                <div class="small text-muted mt-2">{{ __('Pedido :estado: no se registran más pagos.', ['estado' => $pedido->estado]) }}</div>
                 @endif
             </div>
         </div>
 
         <!-- Info adicional -->
         <div class="card">
-            <div class="card-header"><i class="bi bi-info-circle me-2"></i>Información</div>
+            <div class="card-header"><i class="bi bi-info-circle me-2"></i>{{ __('Información') }}</div>
             <div class="card-body small">
-                <div class="mb-1"><strong>Creado:</strong> {{ $pedido->created_at->format('d/m/Y H:i') }}</div>
-                <div class="mb-1"><strong>Operador:</strong> {{ $pedido->operador?->name }}</div>
-                @if($pedido->fecha_programada)<div class="mb-1"><strong>Programado:</strong> {{ $pedido->fecha_programada->format('d/m H:i') }}</div>@endif
-                @if($pedido->fecha_entrega)<div class="mb-1"><strong>Entregado:</strong> {{ $pedido->fecha_entrega->format('d/m/Y H:i') }}</div>@endif
-                @if($pedido->notas)<div class="mt-2 p-2 bg-light rounded"><small><strong>Notas:</strong> {{ $pedido->notas }}</small></div>@endif
-                @if($pedido->motivo_cancelacion)<div class="mt-2 p-2 bg-danger-subtle rounded"><small><strong>Cancelación:</strong> {{ $pedido->motivo_cancelacion }}</small></div>@endif
+                <div class="mb-1"><strong>{{ __('Creado:') }}</strong> {{ $pedido->created_at->format('d/m/Y H:i') }}</div>
+                <div class="mb-1"><strong>{{ __('Operador:') }}</strong> {{ $pedido->operador?->name }}</div>
+                @if($pedido->fecha_programada)<div class="mb-1"><strong>{{ __('Programado:') }}</strong> {{ $pedido->fecha_programada->format('d/m H:i') }}</div>@endif
+                @if($pedido->fecha_entrega)<div class="mb-1"><strong>{{ __('Entregado:') }}</strong> {{ $pedido->fecha_entrega->format('d/m/Y H:i') }}</div>@endif
+                @if($pedido->notas)<div class="mt-2 p-2 bg-light rounded"><small><strong>{{ __('Notas:') }}</strong> {{ $pedido->notas }}</small></div>@endif
+                @if($pedido->motivo_cancelacion)<div class="mt-2 p-2 bg-danger-subtle rounded"><small><strong>{{ __('Cancelación:') }}</strong> {{ $pedido->motivo_cancelacion }}</small></div>@endif
             </div>
         </div>
 
         <!-- Cambios de estado (F4-01) -->
         <div class="card mt-3">
-            <div class="card-header"><i class="bi bi-signpost-split me-2"></i>Estados del pedido</div>
+            <div class="card-header"><i class="bi bi-signpost-split me-2"></i>{{ __('Estados del pedido') }}</div>
             <ul class="list-group list-group-flush small">
                 @forelse($pedido->historialEstados as $h)
                 <li class="list-group-item">
@@ -311,11 +311,11 @@
                         </span>
                         <span class="text-muted text-nowrap">{{ $h->created_at->timezone(config('app.zona_horaria_visual'))->format('d/m h:i a') }}</span>
                     </div>
-                    <div class="text-muted">{{ $h->usuario?->name ?? 'Sistema' }} · {{ $h->origen_texto }}</div>
-                    @if($h->motivo)<div class="mt-1"><strong>Motivo:</strong> {{ $h->motivo }}</div>@endif
+                    <div class="text-muted">{{ $h->usuario?->name ?? __('Sistema') }} · {{ $h->origen_texto }}</div>
+                    @if($h->motivo)<div class="mt-1"><strong>{{ __('Motivo:') }}</strong> {{ $h->motivo }}</div>@endif
                 </li>
                 @empty
-                <li class="list-group-item text-muted">Sin cambios de estado registrados. El historial empieza con los cambios hechos desde esta versión.</li>
+                <li class="list-group-item text-muted">{{ __('Sin cambios de estado registrados. El historial empieza con los cambios hechos desde esta versión.') }}</li>
                 @endforelse
             </ul>
         </div>
@@ -338,7 +338,7 @@
         grupo.style.display = metodo.value === 'efectivo' ? '' : 'none';
         const m = parseFloat(monto.value) || 0, r = parseFloat(recibido.value);
         if (metodo.value !== 'efectivo' || isNaN(r)) { vuelto.textContent = ''; return; }
-        vuelto.textContent = r >= m ? 'Vuelto: S/ ' + (r - m).toFixed(2) : 'Lo recibido es menos que el monto.';
+        vuelto.textContent = r >= m ? @json(__('Vuelto: :monto')).replace(':monto', 'S/ ' + (r - m).toFixed(2)) : @json(__('Lo recibido es menos que el monto.'));
         vuelto.className = 'small mb-2 ' + (r >= m ? 'text-muted' : 'text-danger');
     }
     [metodo, monto, recibido].forEach(el => el.addEventListener('input', refrescar));
@@ -354,10 +354,10 @@ document.getElementById('btnWhatsapp')?.addEventListener('click', notificarWhats
 function cambiarEstado(estado, texto, exigeMotivo) {
     let motivo = null;
     if (exigeMotivo) {
-        motivo = prompt('Motivo para dejar el pedido como "' + texto + '":');
+        motivo = prompt(@json(__('Motivo para dejar el pedido como ":estado":')).replace(':estado', texto));
         if (motivo === null) return;
-        if (!motivo.trim()) { alert('El motivo es obligatorio.'); return; }
-    } else if (!confirm('¿Cambiar el estado a "' + texto + '"?')) {
+        if (!motivo.trim()) { alert(@json(__('El motivo es obligatorio.'))); return; }
+    } else if (!confirm(@json(__('¿Cambiar el estado a ":estado"?')).replace(':estado', texto))) {
         return;
     }
     fetch('{{ route("pedidos.cambiar-estado", $pedido) }}', {
@@ -372,9 +372,9 @@ function cambiarEstado(estado, texto, exigeMotivo) {
     .then(r => r.json().then(d => ({ok: r.ok, d: d})))
     .then(({ok, d}) => {
         if (ok && d.success) { location.reload(); return; }
-        alert(d.message || 'No se pudo cambiar el estado.');
+        alert(d.message || @json(__('No se pudo cambiar el estado.')));
     })
-    .catch(() => alert('No se pudo conectar con el servidor.'));
+    .catch(() => alert(@json(__('No se pudo conectar con el servidor.'))));
 }
 function notificarWhatsapp() {
     fetch('{{ route("pedidos.notificar", $pedido) }}', {headers: {'Accept':'application/json'}})
@@ -382,7 +382,7 @@ function notificarWhatsapp() {
         if (d.whatsapp) {
             window.open(d.whatsapp, '_blank');
         } else {
-            alert('No se pudo construir el enlace de WhatsApp.');
+            alert(@json(__('No se pudo construir el enlace de WhatsApp.')));
         }
     });
 }

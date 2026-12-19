@@ -3,7 +3,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>Bitácora de auditoría</title>
+<title>{{ __('Bitácora de auditoría') }}</title>
 <style>
     @page { margin: 18mm 12mm 16mm 12mm; }
     body { font-family: "DejaVu Sans", sans-serif; font-size: 8px; color: #1a2035; }
@@ -23,26 +23,26 @@
 </head>
 <body>
 <footer>
-    {{ config('app.name') }} · Bitácora de auditoría · generada el {{ $generadoEn->format('d/m/Y h:i a') }} por {{ $generadoPor }} · página <span class="pagina"></span>
+    {{ config('app.name') }} · {{ __('Bitácora de auditoría') }} · {{ __('generada el :fecha por :usuario', ['fecha' => $generadoEn->format('d/m/Y h:i a'), 'usuario' => $generadoPor]) }} · {{ __('página') }} <span class="pagina"></span>
 </footer>
 
-<h1>Bitácora de auditoría</h1>
+<h1>{{ __('Bitácora de auditoría') }}</h1>
 <div class="meta">
-    Generada el {{ $generadoEn->format('d/m/Y h:i:s a') }} por {{ $generadoPor }}<br>
-    Filtros: {{ $filtros }}<br>
-    Registros: {{ $registros->count() }}@if($total > $limite) de {{ $total }} (el PDF incluye hasta {{ $limite }}; para todos use Excel)@endif
+    {{ __('Generada el :fecha por :usuario', ['fecha' => $generadoEn->format('d/m/Y h:i:s a'), 'usuario' => $generadoPor]) }}<br>
+    {{ __('Filtros: :filtros', ['filtros' => $filtros]) }}<br>
+    {{ __('Registros: :cantidad', ['cantidad' => $registros->count()]) }}@if($total > $limite) {{ __('de :total (el PDF incluye hasta :limite; para todos use Excel)', ['total' => $total, 'limite' => $limite]) }}@endif
 </div>
 
 <table>
     <thead>
         <tr>
-            <th style="width:70px">Fecha</th>
-            <th style="width:90px">Usuario</th>
-            <th style="width:60px">Módulo</th>
-            <th style="width:70px">Evento</th>
-            <th style="width:120px">Registro</th>
-            <th>Cambios</th>
-            <th style="width:95px">Origen</th>
+            <th style="width:70px">{{ __('Fecha') }}</th>
+            <th style="width:90px">{{ __('Usuario') }}</th>
+            <th style="width:60px">{{ __('Módulo') }}</th>
+            <th style="width:70px">{{ __('Evento') }}</th>
+            <th style="width:120px">{{ __('Registro') }}</th>
+            <th>{{ __('Cambios') }}</th>
+            <th style="width:95px">{{ __('Origen') }}</th>
         </tr>
     </thead>
     <tbody>
@@ -50,7 +50,7 @@
         @php [$evento] = Bitacora::evento($a->event); $fecha = $a->created_at->timezone(config('app.zona_horaria_visual')); @endphp
         <tr class="{{ in_array($a->event, Bitacora::EVENTOS_ALERTA, true) ? 'alerta' : '' }}">
             <td>{{ $fecha->format('d/m/Y') }}<br><span class="muted">{{ $fecha->format('h:i:s a') }}</span></td>
-            <td>{{ $a->causer?->name ?? ($a->origen === 'consola' ? 'Sistema' : 'Sin sesión') }}<br><span class="muted">{{ $a->causer?->getRoleNames()->first() }}</span></td>
+            <td>{{ $a->causer?->name ?? ($a->origen === 'consola' ? __('Sistema') : __('Sin sesión')) }}<br><span class="muted">{{ $a->causer?->getRoleNames()->first() }}</span></td>
             <td><span class="badge">{{ Bitacora::modulo($a->log_name) }}</span></td>
             <td>{{ $evento }}</td>
             <td>{{ Bitacora::registro($a) }}<br><span class="muted">#{{ $a->id }}</span></td>

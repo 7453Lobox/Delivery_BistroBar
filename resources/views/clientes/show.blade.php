@@ -1,9 +1,9 @@
 @extends('layouts.app')
-@section('title', 'Cliente: ' . $cliente->nombre_completo)
+@section('title', __('Cliente: :nombre', ['nombre' => $cliente->nombre_completo]))
 
 @section('breadcrumb')
     <nav aria-label="breadcrumb"><ol class="breadcrumb mb-0">
-        <li class="breadcrumb-item"><a href="{{ route('clientes.index') }}">Clientes</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('clientes.index') }}">{{ __('Clientes') }}</a></li>
         <li class="breadcrumb-item active">{{ $cliente->nombre_completo }}</li>
     </ol></nav>
 @endsection
@@ -13,11 +13,11 @@
     <h4 class="page-title"><i class="bi bi-person me-2 text-primary"></i>{{ $cliente->nombre_completo }}</h4>
     <div>
         @can('editar clientes')
-        <a href="{{ route('clientes.edit', $cliente) }}" class="btn btn-warning"><i class="bi bi-pencil me-1"></i>Editar</a>
+        <a href="{{ route('clientes.edit', $cliente) }}" class="btn btn-warning"><i class="bi bi-pencil me-1"></i>{{ __('Editar') }}</a>
         @endcan
         @can('crear pedidos')
         <a href="{{ route('pedidos.create', ['cliente' => $cliente->ulid]) }}" class="btn btn-primary ms-2">
-            <i class="bi bi-plus-lg me-1"></i>Nuevo Pedido
+            <i class="bi bi-plus-lg me-1"></i>{{ __('Nuevo Pedido') }}
         </a>
         @endcan
     </div>
@@ -45,16 +45,16 @@
         </div>
         <!-- Estadísticas -->
         <div class="card mt-3">
-            <div class="card-header">Estadísticas</div>
+            <div class="card-header">{{ __('Estadísticas') }}</div>
             <div class="card-body">
                 <div class="row text-center g-2">
                     <div class="col-6">
                         <div class="fw-bold fs-4 text-primary">{{ $cliente->total_pedidos }}</div>
-                        <small class="text-muted">Total Pedidos</small>
+                        <small class="text-muted">{{ __('Total Pedidos') }}</small>
                     </div>
                     <div class="col-6">
                         <div class="fw-bold fs-4 text-success">S/ {{ number_format($cliente->total_gastado, 2) }}</div>
-                        <small class="text-muted">Total Gastado</small>
+                        <small class="text-muted">{{ __('Total Gastado') }}</small>
                     </div>
                 </div>
             </div>
@@ -65,19 +65,19 @@
     <div class="col-lg-8">
         <div class="card">
             <div class="card-header">
-                <i class="bi bi-clock-history me-2 text-primary"></i>Historial de Pedidos
+                <i class="bi bi-clock-history me-2 text-primary"></i>{{ __('Historial de Pedidos') }}
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table table-hover mb-0">
                         <thead>
                             <tr>
-                                <th class="ps-3">N° Pedido</th>
-                                <th>Fecha</th>
-                                <th>Items</th>
-                                <th>Total</th>
-                                <th>Estado Pago</th>
-                                <th>Estado</th>
+                                <th class="ps-3">{{ __('N° Pedido') }}</th>
+                                <th>{{ __('Fecha') }}</th>
+                                <th>{{ __('Items') }}</th>
+                                <th>{{ __('Total') }}</th>
+                                <th>{{ __('Estado Pago') }}</th>
+                                <th>{{ __('Estado') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -87,7 +87,7 @@
                                     <a href="{{ route('pedidos.show', $pedido) }}" class="fw-semibold text-decoration-none">{{ $pedido->numero }}</a>
                                 </td>
                                 <td class="small text-muted">{{ $pedido->created_at->format('d/m/Y H:i') }}</td>
-                                <td class="small">{{ $pedido->items->count() }} producto(s)</td>
+                                <td class="small">{{ __(':cantidad producto(s)', ['cantidad' => $pedido->items->count()]) }}</td>
                                 <td><strong>S/ {{ number_format($pedido->total, 2) }}</strong></td>
                                 <td><span class="badge bg-{{ $pedido->estado_pago === 'pagado' ? 'success' : ($pedido->estado_pago === 'parcial' ? 'warning' : 'danger') }}">
                                     {{ ucfirst($pedido->estado_pago) }}
@@ -95,7 +95,7 @@
                                 <td><span class="badge bg-{{ $pedido->estado_badge }}">{{ $pedido->estado_texto }}</span></td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="text-center text-muted py-4">Sin pedidos registrados</td></tr>
+                            <tr><td colspan="6" class="text-center text-muted py-4">{{ __('Sin pedidos registrados') }}</td></tr>
                         @endforelse
                         </tbody>
                     </table>
@@ -104,7 +104,7 @@
         </div>
         @if($cliente->notas)
         <div class="card mt-3">
-            <div class="card-header"><i class="bi bi-sticky me-2"></i>Notas Internas</div>
+            <div class="card-header"><i class="bi bi-sticky me-2"></i>{{ __('Notas Internas') }}</div>
             <div class="card-body text-muted">{{ $cliente->notas }}</div>
         </div>
         @endif

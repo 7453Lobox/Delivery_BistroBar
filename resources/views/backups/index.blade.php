@@ -1,48 +1,48 @@
 @extends('layouts.app')
-@section('title', 'Backup y Mantenimiento')
+@section('title', __('Backup y Mantenimiento'))
 
 @section('breadcrumb')
     <nav aria-label="breadcrumb"><ol class="breadcrumb mb-0">
-        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Inicio</a></li>
-        <li class="breadcrumb-item active">Backup y Mantenimiento</li>
+        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Inicio') }}</a></li>
+        <li class="breadcrumb-item active">{{ __('Backup y Mantenimiento') }}</li>
     </ol></nav>
 @endsection
 
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h4 class="page-title"><i class="bi bi-shield-lock me-2 text-primary"></i>Backup y Mantenimiento</h4>
+    <h4 class="page-title"><i class="bi bi-shield-lock me-2 text-primary"></i>{{ __('Backup y Mantenimiento') }}</h4>
 </div>
 
 {{-- Stats del sistema --}}
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-2"><div class="card text-center h-100"><div class="card-body py-3">
         <i class="bi bi-people text-primary fs-2"></i>
-        <div class="text-muted small">Clientes</div>
+        <div class="text-muted small">{{ __('Clientes') }}</div>
         <h5 class="mb-0">{{ number_format($stats['clientes']) }}</h5>
     </div></div></div>
     <div class="col-6 col-md-2"><div class="card text-center h-100"><div class="card-body py-3">
         <i class="bi bi-grid text-success fs-2"></i>
-        <div class="text-muted small">Productos</div>
+        <div class="text-muted small">{{ __('Productos') }}</div>
         <h5 class="mb-0">{{ number_format($stats['productos']) }}</h5>
     </div></div></div>
     <div class="col-6 col-md-2"><div class="card text-center h-100"><div class="card-body py-3">
         <i class="bi bi-receipt text-warning fs-2"></i>
-        <div class="text-muted small">Pedidos</div>
+        <div class="text-muted small">{{ __('Pedidos') }}</div>
         <h5 class="mb-0">{{ number_format($stats['pedidos']) }}</h5>
     </div></div></div>
     <div class="col-6 col-md-2"><div class="card text-center h-100"><div class="card-body py-3">
         <i class="bi bi-bicycle text-info fs-2"></i>
-        <div class="text-muted small">Repartidores</div>
+        <div class="text-muted small">{{ __('Repartidores') }}</div>
         <h5 class="mb-0">{{ number_format($stats['repartidores']) }}</h5>
     </div></div></div>
     <div class="col-6 col-md-2"><div class="card text-center h-100"><div class="card-body py-3">
         <i class="bi bi-person-badge text-secondary fs-2"></i>
-        <div class="text-muted small">Usuarios</div>
+        <div class="text-muted small">{{ __('Usuarios') }}</div>
         <h5 class="mb-0">{{ number_format($stats['usuarios']) }}</h5>
     </div></div></div>
     <div class="col-6 col-md-2"><div class="card text-center h-100 border-primary"><div class="card-body py-3">
         <i class="bi bi-database text-primary fs-2"></i>
-        <div class="text-muted small">Tamaño BD</div>
+        <div class="text-muted small">{{ __('Tamaño BD') }}</div>
         <h5 class="mb-0 text-primary">{{ $stats['tamano_bd'] }}</h5>
     </div></div></div>
 </div>
@@ -57,28 +57,28 @@
                         <i class="bi bi-cloud-download text-primary fs-2"></i>
                     </div>
                     <div>
-                        <h5 class="mb-0">Generar Copia de Seguridad</h5>
-                        <small class="text-muted">Exporta toda la base de datos a un archivo SQL.</small>
+                        <h5 class="mb-0">{{ __('Generar Copia de Seguridad') }}</h5>
+                        <small class="text-muted">{{ __('Exporta toda la base de datos a un archivo SQL.') }}</small>
                     </div>
                 </div>
 
                 <form method="POST" action="{{ route('backups.crear') }}">
                     @csrf
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold">Descripción (opcional)</label>
-                        <input type="text" name="descripcion" class="form-control" placeholder="Ej: Antes de actualizar" maxlength="120">
+                        <label class="form-label small fw-semibold">{{ __('Descripción (opcional)') }}</label>
+                        <input type="text" name="descripcion" class="form-control" placeholder="{{ __('Ej: Antes de actualizar') }}" maxlength="120">
                     </div>
-                    <button type="submit" class="btn btn-primary w-100" data-cargando="Generando...">
-                        <i class="bi bi-cloud-download me-1"></i>Crear Backup Ahora
+                    <button type="submit" class="btn btn-primary w-100" data-cargando="{{ __('Generando...') }}">
+                        <i class="bi bi-cloud-download me-1"></i>{{ __('Crear Backup Ahora') }}
                     </button>
                 </form>
 
                 <hr>
-                <h6 class="text-muted mb-2"><i class="bi bi-folder me-1"></i>Backups disponibles ({{ $files->count() }})</h6>
+                <h6 class="text-muted mb-2"><i class="bi bi-folder me-1"></i>{{ __('Backups disponibles (:cantidad)', ['cantidad' => $files->count()]) }}</h6>
                 @if($files->isEmpty())
                     <div class="text-center text-muted py-3 small">
                         <i class="bi bi-inbox fs-3 d-block mb-1"></i>
-                        Aún no hay backups generados.
+                        {{ __('Aún no hay backups generados.') }}
                     </div>
                 @else
                     <div class="list-group list-group-flush" style="max-height:280px;overflow-y:auto">
@@ -90,10 +90,10 @@
                                 <div class="text-muted small">{{ $f['fecha']->format('d/m/Y H:i') }} — {{ $f['tamaño'] }}</div>
                             </div>
                             <div class="d-flex gap-1">
-                                <a href="{{ route('backups.descargar', $f['nombre']) }}" class="btn btn-sm btn-outline-primary" title="Descargar"><i class="bi bi-download"></i></a>
-                                <form method="POST" action="{{ route('backups.eliminar', $f['nombre']) }}" class="d-inline" data-confirmar="¿Eliminar este backup?">
+                                <a href="{{ route('backups.descargar', $f['nombre']) }}" class="btn btn-sm btn-outline-primary" title="{{ __('Descargar') }}"><i class="bi bi-download"></i></a>
+                                <form method="POST" action="{{ route('backups.eliminar', $f['nombre']) }}" class="d-inline" data-confirmar="{{ __('¿Eliminar este backup?') }}">
                                     @csrf @method('DELETE')
-                                    <button class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="bi bi-trash"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger" title="{{ __('Eliminar') }}"><i class="bi bi-trash"></i></button>
                                 </form>
                             </div>
                         </div>
@@ -113,19 +113,19 @@
                         <i class="bi bi-cloud-upload text-success fs-2"></i>
                     </div>
                     <div>
-                        <h5 class="mb-0">Restaurar Copia de Seguridad</h5>
-                        <small class="text-muted">Solo desde la consola del servidor.</small>
+                        <h5 class="mb-0">{{ __('Restaurar Copia de Seguridad') }}</h5>
+                        <small class="text-muted">{{ __('Solo desde la consola del servidor.') }}</small>
                     </div>
                 </div>
 
                 <div class="alert alert-warning small mb-3">
                     <i class="bi bi-exclamation-triangle me-1"></i>
-                    <strong>¡Atención!</strong> La restauración sobreescribe los datos actuales. Asegúrate de tener un backup reciente antes.
+                    <strong>{{ __('¡Atención!') }}</strong> {{ __('La restauración sobreescribe los datos actuales. Asegúrate de tener un backup reciente antes.') }}
                 </div>
 
-                <p class="small mb-2">Por seguridad, la restauración ya no se hace desde el navegador. Desde una terminal en la carpeta del proyecto:</p>
+                <p class="small mb-2">{{ __('Por seguridad, la restauración ya no se hace desde el navegador. Desde una terminal en la carpeta del proyecto:') }}</p>
                 <pre class="bg-light border rounded p-2 small mb-2"><code>php artisan crm:restaurar-backup nombre_del_backup.sql</code></pre>
-                <p class="small text-muted mb-0">El comando pide confirmación y usa el cliente oficial de MySQL. Los backups están en <code>storage/app/backups</code>.</p>
+                <p class="small text-muted mb-0">{{ __('El comando pide confirmación y usa el cliente oficial de MySQL. Los backups están en') }} <code>storage/app/backups</code>.</p>
             </div>
         </div>
     </div>
@@ -139,8 +139,8 @@
                         <i class="bi bi-arrow-clockwise text-danger fs-2"></i>
                     </div>
                     <div>
-                        <h5 class="mb-0">Resetear Sistema</h5>
-                        <small class="text-muted">Limpia datos para empezar de cero o preparar el sistema para una nueva empresa.</small>
+                        <h5 class="mb-0">{{ __('Resetear Sistema') }}</h5>
+                        <small class="text-muted">{{ __('Limpia datos para empezar de cero o preparar el sistema para una nueva empresa.') }}</small>
                     </div>
                 </div>
 
@@ -152,10 +152,10 @@
                                 <input type="radio" name="nivel" value="transaccional" class="d-none" required>
                                 <div class="card-body">
                                     <i class="bi bi-receipt text-warning fs-1"></i>
-                                    <h6 class="mt-2">Solo Transaccional</h6>
+                                    <h6 class="mt-2">{{ __('Solo Transaccional') }}</h6>
                                     <p class="small text-muted mb-0">
-                                        Borra: <strong>pedidos, pagos, entregas, movimientos de stock</strong>.<br>
-                                        <span class="text-success">Mantiene clientes, productos, repartidores, configuración.</span>
+                                        {{ __('Borra:') }} <strong>{{ __('pedidos, pagos, entregas, movimientos de stock') }}</strong>.<br>
+                                        <span class="text-success">{{ __('Mantiene clientes, productos, repartidores, configuración.') }}</span>
                                     </p>
                                 </div>
                             </label>
@@ -165,10 +165,10 @@
                                 <input type="radio" name="nivel" value="operativo" class="d-none" required>
                                 <div class="card-body">
                                     <i class="bi bi-database-x text-warning fs-1"></i>
-                                    <h6 class="mt-2">Operativo</h6>
+                                    <h6 class="mt-2">{{ __('Operativo') }}</h6>
                                     <p class="small text-muted mb-0">
-                                        Borra: <strong>todo lo transaccional + clientes, productos, repartidores y cupones</strong>.<br>
-                                        <span class="text-success">Mantiene categorías, zonas, configuración y usuarios.</span>
+                                        {{ __('Borra:') }} <strong>{{ __('todo lo transaccional + clientes, productos, repartidores y cupones') }}</strong>.<br>
+                                        <span class="text-success">{{ __('Mantiene categorías, zonas, configuración y usuarios.') }}</span>
                                     </p>
                                 </div>
                             </label>
@@ -178,10 +178,10 @@
                                 <input type="radio" name="nivel" value="total" class="d-none" required>
                                 <div class="card-body">
                                     <i class="bi bi-fire text-danger fs-1"></i>
-                                    <h6 class="mt-2 text-danger">Total / Nueva Empresa</h6>
+                                    <h6 class="mt-2 text-danger">{{ __('Total / Nueva Empresa') }}</h6>
                                     <p class="small text-muted mb-0">
-                                        Borra: <strong>todo excepto usuarios y roles</strong>.<br>
-                                        <span class="text-danger">Recrea categorías y configuración por defecto. Listo para empresa nueva.</span>
+                                        {{ __('Borra:') }} <strong>{{ __('todo excepto usuarios y roles') }}</strong>.<br>
+                                        <span class="text-danger">{{ __('Recrea categorías y configuración por defecto. Listo para empresa nueva.') }}</span>
                                     </p>
                                 </div>
                             </label>
@@ -189,13 +189,13 @@
 
                         <div class="col-md-9">
                             <label class="form-label small fw-semibold text-danger">
-                                Para confirmar el reset, escribe: <code>RESET</code>
+                                {{ __('Para confirmar el reset, escribe:') }} <code>RESET</code>
                             </label>
                             <input type="text" name="confirmacion" class="form-control" placeholder="RESET" required pattern="RESET">
                         </div>
                         <div class="col-md-3 d-flex align-items-end">
-                            <button type="submit" class="btn btn-danger w-100" data-confirmar="¿Confirmas el reset? Esta acción NO se puede deshacer.">
-                                <i class="bi bi-trash3 me-1"></i>Ejecutar Reset
+                            <button type="submit" class="btn btn-danger w-100" data-confirmar="{{ __('¿Confirmas el reset? Esta acción NO se puede deshacer.') }}">
+                                <i class="bi bi-trash3 me-1"></i>{{ __('Ejecutar Reset') }}
                             </button>
                         </div>
                     </div>

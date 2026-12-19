@@ -1,10 +1,10 @@
 @extends('layouts.app')
-@section('title', 'Nuevo Pedido')
+@section('title', __('Nuevo Pedido'))
 
 @section('breadcrumb')
     <nav aria-label="breadcrumb"><ol class="breadcrumb mb-0">
-        <li class="breadcrumb-item"><a href="{{ route('pedidos.index') }}">Pedidos</a></li>
-        <li class="breadcrumb-item active">Nuevo Pedido</li>
+        <li class="breadcrumb-item"><a href="{{ route('pedidos.index') }}">{{ __('Pedidos') }}</a></li>
+        <li class="breadcrumb-item active">{{ __('Nuevo Pedido') }}</li>
     </ol></nav>
 @endsection
 
@@ -19,8 +19,8 @@
 
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h4 class="page-title"><i class="bi bi-plus-circle me-2 text-primary"></i>Nuevo Pedido</h4>
-    <a href="{{ route('pedidos.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Volver</a>
+    <h4 class="page-title"><i class="bi bi-plus-circle me-2 text-primary"></i>{{ __('Nuevo Pedido') }}</h4>
+    <a href="{{ route('pedidos.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>{{ __('Volver') }}</a>
 </div>
 
 <form method="POST" action="{{ route('pedidos.store') }}" id="pedidoForm">
@@ -30,13 +30,13 @@
         <div class="col-lg-8">
             <!-- Cliente -->
             <div class="card mb-3">
-                <div class="card-header"><i class="bi bi-person me-2 text-primary"></i>Datos del Cliente</div>
+                <div class="card-header"><i class="bi bi-person me-2 text-primary"></i>{{ __('Datos del Cliente') }}</div>
                 <div class="card-body">
                     <div class="row g-3">
                         <div class="col-md-8">
-                            <label class="form-label fw-semibold">Cliente *</label>
+                            <label class="form-label fw-semibold">{{ __('Cliente *') }}</label>
                             <select name="cliente_id" class="form-select @error('cliente_id') is-invalid @enderror" id="selectCliente" required>
-                                <option value="">Seleccionar cliente...</option>
+                                <option value="">{{ __('Seleccionar cliente...') }}</option>
                                 @foreach($clientes as $c)
                                 <option value="{{ $c->id }}"
                                     data-dir="{{ $c->direccion }}"
@@ -51,25 +51,25 @@
                         </div>
                         {{-- F4-03: el repartidor se asigna desde la ficha, después de confirmar el pedido --}}
                         <div class="col-12">
-                            <label class="form-label fw-semibold">Dirección de Entrega *</label>
+                            <label class="form-label fw-semibold">{{ __('Dirección de Entrega *') }}</label>
                             <input type="text" name="direccion_entrega" id="dirEntrega" value="{{ old('direccion_entrega') }}"
                                 class="form-control @error('direccion_entrega') is-invalid @enderror" required>
                             @error('direccion_entrega')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Referencia</label>
-                            <input type="text" name="referencia_entrega" value="{{ old('referencia_entrega') }}" class="form-control" placeholder="Frente al parque...">
+                            <label class="form-label fw-semibold">{{ __('Referencia') }}</label>
+                            <input type="text" name="referencia_entrega" value="{{ old('referencia_entrega') }}" class="form-control" placeholder="{{ __('Frente al parque...') }}">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Distrito</label>
+                            <label class="form-label fw-semibold">{{ __('Distrito') }}</label>
                             <input type="text" name="distrito_entrega" id="distEntrega" value="{{ old('distrito_entrega') }}" class="form-control">
                         </div>
                         {{-- F4-05: la zona fija el costo de envío y el pedido mínimo (el servidor los vuelve a tomar de la zona) --}}
                         @if($zonas->isNotEmpty())
                         <div class="col-12">
-                            <label class="form-label fw-semibold">Zona de entrega *</label>
+                            <label class="form-label fw-semibold">{{ __('Zona de entrega *') }}</label>
                             <select name="zona_id" id="selectZona" class="form-select @error('zona_id') is-invalid @enderror" required>
-                                <option value="" data-costo="0" data-minimo="0">Seleccionar zona...</option>
+                                <option value="" data-costo="0" data-minimo="0">{{ __('Seleccionar zona...') }}</option>
                                 @foreach($zonas as $z)
                                 <option value="{{ $z->id }}"
                                     data-costo="{{ (float) $z->costo_delivery }}"
@@ -77,7 +77,7 @@
                                     data-distrito="{{ mb_strtolower(trim((string) $z->distrito)) }}"
                                     data-tiempo="{{ $z->tiempo_estimado_min }}"
                                     {{ old('zona_id')==$z->id?'selected':'' }}>
-                                    {{ $z->nombre }}{{ $z->distrito ? ' — '.$z->distrito : '' }} · envío S/ {{ number_format($z->costo_delivery, 2) }}{{ $z->monto_minimo_pedido > 0 ? ' · mínimo S/ '.number_format($z->monto_minimo_pedido, 2) : '' }}
+                                    {{ $z->nombre }}{{ $z->distrito ? ' — '.$z->distrito : '' }} · {{ __('envío :monto', ['monto' => 'S/ '.number_format($z->costo_delivery, 2)]) }}{{ $z->monto_minimo_pedido > 0 ? ' · '.__('mínimo :monto', ['monto' => 'S/ '.number_format($z->monto_minimo_pedido, 2)]) : '' }}
                                 </option>
                                 @endforeach
                             </select>
@@ -91,10 +91,10 @@
 
             <!-- Productos -->
             <div class="card mb-3">
-                <div class="card-header"><i class="bi bi-grid me-2 text-primary"></i>Agregar Productos</div>
+                <div class="card-header"><i class="bi bi-grid me-2 text-primary"></i>{{ __('Agregar Productos') }}</div>
                 <div class="card-body">
                     <!-- Búsqueda de productos -->
-                    <input type="text" id="buscarProducto" class="form-control mb-3" placeholder="🔍 Buscar producto por nombre o código...">
+                    <input type="text" id="buscarProducto" class="form-control mb-3" placeholder="🔍 {{ __('Buscar producto por nombre o código...') }}">
                     <div class="row g-2 mb-3" id="listaProductos">
                         @foreach($productos as $p)
                         <div class="col-md-6 producto-card" data-nombre="{{ strtolower($p->nombre) }}" data-codigo="{{ strtolower($p->codigo) }}">
@@ -116,22 +116,22 @@
             <!-- Items del pedido -->
             <div class="card">
                 <div class="card-header d-flex justify-content-between">
-                    <span><i class="bi bi-list-check me-2 text-primary"></i>Items del Pedido</span>
-                    <span class="badge bg-primary" id="contadorItems">0 items</span>
+                    <span><i class="bi bi-list-check me-2 text-primary"></i>{{ __('Items del Pedido') }}</span>
+                    <span class="badge bg-primary" id="contadorItems">{{ __(':cantidad items', ['cantidad' => 0]) }}</span>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
                         <table class="table mb-0">
                             <thead><tr>
-                                <th class="ps-3">Producto</th>
-                                <th>Precio Unit.</th>
-                                <th width="100">Cantidad</th>
-                                <th>Subtotal</th>
+                                <th class="ps-3">{{ __('Producto') }}</th>
+                                <th>{{ __('Precio Unit.') }}</th>
+                                <th width="100">{{ __('Cantidad') }}</th>
+                                <th>{{ __('Subtotal') }}</th>
                                 <th></th>
                             </tr></thead>
                             <tbody id="itemsContainer">
                                 <tr id="emptyRow"><td colspan="5" class="text-center text-muted py-4">
-                                    <i class="bi bi-cart-x d-block fs-3 mb-2"></i>Agrega productos al pedido
+                                    <i class="bi bi-cart-x d-block fs-3 mb-2"></i>{{ __('Agrega productos al pedido') }}
                                 </td></tr>
                             </tbody>
                         </table>
@@ -143,41 +143,41 @@
         <!-- Columna derecha -->
         <div class="col-lg-4">
             <div class="card mb-3">
-                <div class="card-header"><i class="bi bi-receipt me-2 text-primary"></i>Resumen del Pedido</div>
+                <div class="card-header"><i class="bi bi-receipt me-2 text-primary"></i>{{ __('Resumen del Pedido') }}</div>
                 <div class="card-body">
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Subtotal:</span>
+                        <span class="text-muted">{{ __('Subtotal:') }}</span>
                         <strong id="resumenSubtotal">S/ 0.00</strong>
                     </div>
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-muted">Delivery:</span>
+                        <span class="text-muted">{{ __('Delivery:') }}</span>
                         <div class="d-flex align-items-center gap-2">
                             <span>S/</span>
                             <input type="number" step="0.50" name="costo_delivery" id="costoDelivery" value="{{ old('costo_delivery', $zonas->isNotEmpty() ? 0 : 5) }}"
                                 class="form-control form-control-sm text-end" style="width:80px" min="0"
-                                @if($zonas->isNotEmpty()) readonly title="Lo fija la zona de entrega" @endif>
+                                @if($zonas->isNotEmpty()) readonly title="{{ __('Lo fija la zona de entrega') }}" @endif>
                         </div>
                     </div>
                     {{-- F4-04: el cupón se valida y se cuenta en el servidor al guardar; aquí solo se ve una vista previa --}}
                     {{-- F2-09: solo con el módulo de cupones --}}
                     @feature('cupones')
                     <div class="mb-2">
-                        <label class="text-muted small mb-1" for="codigoCupon">Cupón:</label>
+                        <label class="text-muted small mb-1" for="codigoCupon">{{ __('Cupón:') }}</label>
                         <div class="input-group input-group-sm">
                             <input type="text" name="codigo_cupon" id="codigoCupon" value="{{ old('codigo_cupon') }}" maxlength="30"
-                                class="form-control text-uppercase @error('codigo_cupon') is-invalid @enderror" placeholder="Código" autocomplete="off">
-                            <button type="button" class="btn btn-outline-primary" id="btnCupon">Aplicar</button>
+                                class="form-control text-uppercase @error('codigo_cupon') is-invalid @enderror" placeholder="{{ __('Código') }}" autocomplete="off">
+                            <button type="button" class="btn btn-outline-primary" id="btnCupon">{{ __('Aplicar') }}</button>
                             @error('codigo_cupon')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="small mt-1" id="cuponMensaje"></div>
                     </div>
                     <div class="d-flex justify-content-between mb-2 text-success" id="filaCupon" style="display:none !important">
-                        <span>Desc. cupón:</span>
+                        <span>{{ __('Desc. cupón:') }}</span>
                         <strong id="resumenCupon">- S/ 0.00</strong>
                     </div>
                     @endfeature
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <span class="text-muted">Descuento manual:</span>
+                        <span class="text-muted">{{ __('Descuento manual:') }}</span>
                         <div class="d-flex align-items-center gap-2">
                             <span>S/</span>
                             <input type="number" step="0.50" name="descuento" id="descuento" value="{{ old('descuento', 0) }}"
@@ -186,30 +186,30 @@
                     </div>
                     <hr>
                     <div class="d-flex justify-content-between mb-1">
-                        <span class="fw-bold fs-5">TOTAL:</span>
+                        <span class="fw-bold fs-5">{{ __('TOTAL:') }}</span>
                         <strong class="fs-5 text-primary" id="resumenTotal">S/ 0.00</strong>
                     </div>
                 </div>
             </div>
 
             <div class="card mb-3">
-                <div class="card-header"><i class="bi bi-credit-card me-2 text-primary"></i>Pago y Entrega</div>
+                <div class="card-header"><i class="bi bi-credit-card me-2 text-primary"></i>{{ __('Pago y Entrega') }}</div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Método de Pago *</label>
+                        <label class="form-label fw-semibold">{{ __('Método de Pago *') }}</label>
                         <select name="tipo_pago" class="form-select" required>
-                            @foreach(['efectivo'=>'💵 Efectivo','tarjeta'=>'💳 Tarjeta','transferencia'=>'🏦 Transferencia','yape'=>'📱 Yape','plin'=>'📱 Plin'] as $val=>$lbl)
+                            @foreach(['efectivo'=>'💵 '.__('Efectivo'),'tarjeta'=>'💳 '.__('Tarjeta'),'transferencia'=>'🏦 '.__('Transferencia'),'yape'=>'📱 Yape','plin'=>'📱 Plin'] as $val=>$lbl)
                             <option value="{{ $val }}" {{ old('tipo_pago')===$val?'selected':'' }}>{{ $lbl }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Fecha Programada (opcional)</label>
+                        <label class="form-label fw-semibold">{{ __('Fecha Programada (opcional)') }}</label>
                         <input type="datetime-local" name="fecha_programada" value="{{ old('fecha_programada') }}" class="form-control">
                     </div>
                     <div>
-                        <label class="form-label fw-semibold">Notas del Pedido</label>
-                        <textarea name="notas" rows="3" class="form-control" placeholder="Instrucciones especiales...">{{ old('notas') }}</textarea>
+                        <label class="form-label fw-semibold">{{ __('Notas del Pedido') }}</label>
+                        <textarea name="notas" rows="3" class="form-control" placeholder="{{ __('Instrucciones especiales...') }}">{{ old('notas') }}</textarea>
                     </div>
                 </div>
             </div>
@@ -217,9 +217,9 @@
             <div class="card">
                 <div class="card-body">
                     <button type="submit" class="btn btn-primary w-100 btn-lg">
-                        <i class="bi bi-check-circle me-2"></i>Crear Pedido
+                        <i class="bi bi-check-circle me-2"></i>{{ __('Crear Pedido') }}
                     </button>
-                    <a href="{{ route('pedidos.index') }}" class="btn btn-outline-secondary w-100 mt-2">Cancelar</a>
+                    <a href="{{ route('pedidos.index') }}" class="btn btn-outline-secondary w-100 mt-2">{{ __('Cancelar') }}</a>
                 </div>
             </div>
         </div>
@@ -358,10 +358,10 @@ async function aplicarCupon() {
         if (data.ok) {
             mostrarCupon(parseFloat(data.descuento) || 0, data.mensaje, true);
         } else {
-            mostrarCupon(0, data.mensaje || data.message || 'No se pudo validar el cupón.', false);
+            mostrarCupon(0, data.mensaje || data.message || @json(__('No se pudo validar el cupón.')), false);
         }
     } catch (e) {
-        mostrarCupon(0, 'No se pudo validar el cupón ahora; se revisará al guardar.', false);
+        mostrarCupon(0, @json(__('No se pudo validar el cupón ahora; se revisará al guardar.')), false);
     }
     actualizarTotales(false);
 }
@@ -383,7 +383,7 @@ function actualizarTotales(revisarCupon = true) {
 
     document.getElementById('resumenSubtotal').textContent = 'S/ ' + subtotal.toFixed(2);
     document.getElementById('resumenTotal').textContent    = 'S/ ' + total.toFixed(2);
-    document.getElementById('contadorItems').textContent   = count + ' item' + (count !== 1 ? 's' : '');
+    document.getElementById('contadorItems').textContent   = (count !== 1 ? @json(__(':cantidad items')) : @json(__(':cantidad item'))).replace(':cantidad', count);
 }
 
 document.getElementById('costoDelivery').addEventListener('input', () => actualizarTotales(false));
@@ -417,9 +417,11 @@ function revisarMinimoZona(subtotal) {
     if (!opt || !info) return;
     if (!opt.value) { info.textContent = ''; info.className = 'form-text'; return; }
     const minimo = parseFloat(opt.dataset.minimo) || 0;
-    let texto = 'Entrega estimada: ' + opt.dataset.tiempo + ' min.';
+    let texto = @json(__('Entrega estimada: :minutos min.')).replace(':minutos', opt.dataset.tiempo);
     if (minimo > 0 && subtotal < minimo) {
-        texto += ' Faltan S/ ' + (minimo - subtotal).toFixed(2) + ' para el pedido mínimo (S/ ' + minimo.toFixed(2) + ').';
+        texto += ' ' + @json(__('Faltan :faltan para el pedido mínimo (:minimo).'))
+            .replace(':faltan', 'S/ ' + (minimo - subtotal).toFixed(2))
+            .replace(':minimo', 'S/ ' + minimo.toFixed(2));
         info.className = 'form-text text-danger';
     } else {
         info.className = 'form-text';

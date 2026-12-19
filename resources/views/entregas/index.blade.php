@@ -1,16 +1,16 @@
 @extends('layouts.app')
-@section('title', 'Entregas')
+@section('title', __('Entregas'))
 
 @section('breadcrumb')
     <nav aria-label="breadcrumb"><ol class="breadcrumb mb-0">
-        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Inicio</a></li>
-        <li class="breadcrumb-item active">Entregas</li>
+        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Inicio') }}</a></li>
+        <li class="breadcrumb-item active">{{ __('Entregas') }}</li>
     </ol></nav>
 @endsection
 
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h4 class="page-title"><i class="bi bi-geo-alt me-2 text-primary"></i>Gestión de Entregas</h4>
+    <h4 class="page-title"><i class="bi bi-geo-alt me-2 text-primary"></i>{{ __('Gestión de Entregas') }}</h4>
 </div>
 
 <div class="card mb-3">
@@ -18,7 +18,7 @@
         <form method="GET" class="row g-2 align-items-end">
             <div class="col-md-3">
                 <select name="estado" class="form-select">
-                    <option value="">Todos los estados</option>
+                    <option value="">{{ __('Todos los estados') }}</option>
                     @foreach(['asignado','recogido','en_camino','entregado','fallido','devuelto'] as $e)
                     <option value="{{ $e }}" {{ request('estado')===$e?'selected':'' }}>{{ ucfirst($e) }}</option>
                     @endforeach
@@ -26,7 +26,7 @@
             </div>
             <div class="col-md-3">
                 <select name="repartidor_id" class="form-select">
-                    <option value="">Todos los repartidores</option>
+                    <option value="">{{ __('Todos los repartidores') }}</option>
                     @foreach($repartidores as $rep)
                     <option value="{{ $rep->id }}" {{ request('repartidor_id')==$rep->id?'selected':'' }}>{{ $rep->nombre_completo }}</option>
                     @endforeach
@@ -36,7 +36,7 @@
                 <input type="date" name="fecha" value="{{ request('fecha', date('Y-m-d')) }}" class="form-control">
             </div>
             <div class="col-auto">
-                <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+                <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>{{ __('Filtrar') }}</button>
                 <a href="{{ route('entregas.index') }}" class="btn btn-outline-secondary ms-1"><i class="bi bi-x"></i></a>
             </div>
         </form>
@@ -49,14 +49,14 @@
             <table class="table table-hover mb-0">
                 <thead>
                     <tr>
-                        <th class="ps-3">Pedido</th>
-                        <th>Cliente</th>
-                        <th>Dirección</th>
-                        <th>Repartidor</th>
-                        <th>Asignado</th>
-                        <th>Est. Entrega</th>
-                        <th>Estado</th>
-                        <th class="pe-3">Actualizar</th>
+                        <th class="ps-3">{{ __('Pedido') }}</th>
+                        <th>{{ __('Cliente') }}</th>
+                        <th>{{ __('Dirección') }}</th>
+                        <th>{{ __('Repartidor') }}</th>
+                        <th>{{ __('Asignado') }}</th>
+                        <th>{{ __('Est. Entrega') }}</th>
+                        <th>{{ __('Estado') }}</th>
+                        <th class="pe-3">{{ __('Actualizar') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -86,7 +86,7 @@
                                 @csrf
                                 <div class="d-flex gap-1">
                                     <select name="estado" class="form-select form-select-sm" style="width:130px" required>
-                                        <option value="">Cambiar…</option>
+                                        <option value="">{{ __('Cambiar…') }}</option>
                                         @foreach(\App\Services\EntregaService::siguientes($entrega) as $e)
                                         <option value="{{ $e }}">{{ \App\Services\EntregaService::texto($e) }}</option>
                                         @endforeach
@@ -96,13 +96,13 @@
                             </form>
                             @endcan
                             @else
-                            <span class="text-muted small">Finalizado</span>
+                            <span class="text-muted small">{{ __('Finalizado') }}</span>
                             @endif
                         </td>
                     </tr>
                 @empty
                     <tr><td colspan="8" class="text-center text-muted py-5">
-                        <i class="bi bi-geo display-4 d-block mb-2"></i>No hay entregas para mostrar
+                        <i class="bi bi-geo display-4 d-block mb-2"></i>{{ __('No hay entregas para mostrar') }}
                     </td></tr>
                 @endforelse
                 </tbody>
@@ -111,7 +111,7 @@
     </div>
     @if($entregas->hasPages())
     <div class="card-footer d-flex justify-content-between">
-        <small class="text-muted">{{ $entregas->total() }} entregas</small>
+        <small class="text-muted">{{ __(':total entregas', ['total' => $entregas->total()]) }}</small>
         {{ $entregas->links() }}
     </div>
     @endif

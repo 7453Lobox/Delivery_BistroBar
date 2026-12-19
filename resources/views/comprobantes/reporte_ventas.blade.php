@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Reporte de ventas</title>
+    <title>{{ __('Reporte de ventas') }}</title>
     <style>
         * { font-family: 'DejaVu Sans', sans-serif; font-size: 10px; }
         body { margin: 20px; }
@@ -16,17 +16,17 @@
     </style>
 </head>
 <body>
-    <h1>{{ $empresa['nombre'] }} - Reporte de Ventas</h1>
-    <div class="meta">Período: {{ \Carbon\Carbon::parse($desde)->format('d/m/Y') }} al {{ \Carbon\Carbon::parse($hasta)->format('d/m/Y') }} | Generado: {{ now()->format('d/m/Y H:i') }}</div>
+    <h1>{{ $empresa['nombre'] }} - {{ __('Reporte de Ventas') }}</h1>
+    <div class="meta">{{ __('Período: :desde al :hasta', ['desde' => \Carbon\Carbon::parse($desde)->format('d/m/Y'), 'hasta' => \Carbon\Carbon::parse($hasta)->format('d/m/Y')]) }} | {{ __('Generado: :fecha', ['fecha' => now()->format('d/m/Y H:i')]) }}</div>
 
     <table>
         <thead>
             <tr>
-                <th>N° Pedido</th>
-                <th>Fecha</th>
-                <th>Cliente</th>
-                <th>Pago</th>
-                <th class="text-right">Total</th>
+                <th>{{ __('N° Pedido') }}</th>
+                <th>{{ __('Fecha') }}</th>
+                <th>{{ __('Cliente') }}</th>
+                <th>{{ __('Pago') }}</th>
+                <th class="text-right">{{ __('Total') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -42,7 +42,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="4">TOTAL ({{ $totales['pedidos'] }} pedidos)</td>
+                <td colspan="4">{{ __('TOTAL (:cantidad pedidos)', ['cantidad' => $totales['pedidos']]) }}</td>
                 <td class="text-right">S/ {{ number_format($totales['monto'], 2) }}</td>
             </tr>
         </tfoot>

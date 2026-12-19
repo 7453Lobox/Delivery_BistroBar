@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @php $marca = \App\Support\Marca::actual(); @endphp
-    <title>@yield('title', 'Dashboard') - {{ $marca['nombre'] }}</title>
+    <title>@yield('title', __('Dashboard')) - {{ $marca['nombre'] }}</title>
     <!-- Bootstrap 5 -->
     <link href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
     <!-- Bootstrap Icons -->
@@ -183,19 +183,19 @@
         @feature('repartidores')
         @role('repartidor')
         <li><a href="{{ route('repartidor.index') }}" class="nav-link {{ request()->routeIs('repartidor.*') ? 'active' : '' }}">
-            <i class="bi bi-bicycle"></i><span>Mis Entregas</span>
+            <i class="bi bi-bicycle"></i><span>{{ __('Mis Entregas') }}</span>
         </a></li>
         @endrole
         @endfeature
 
         <li><a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-            <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+            <i class="bi bi-speedometer2"></i><span>{{ __('Dashboard') }}</span>
         </a></li>
 
         @can('ver pedidos')
-        <div class="sidebar-section">Operaciones</div>
+        <div class="sidebar-section">{{ __('Operaciones') }}</div>
         <li><a href="{{ route('pedidos.index') }}" class="nav-link {{ request()->routeIs('pedidos.*') ? 'active' : '' }}">
-            <i class="bi bi-bag-check"></i><span>Pedidos</span>
+            <i class="bi bi-bag-check"></i><span>{{ __('Pedidos') }}</span>
             @php $pendientes = \App\Models\Pedido::where('estado','pendiente')->count(); @endphp
             @if($pendientes > 0) <span class="badge bg-danger ms-auto">{{ $pendientes }}</span> @endif
         </a></li>
@@ -205,7 +205,7 @@
         @feature('repartidores')
         @can('ver entregas')
         <li><a href="{{ route('entregas.index') }}" class="nav-link {{ request()->routeIs('entregas.*') ? 'active' : '' }}">
-            <i class="bi bi-geo-alt"></i><span>Entregas</span>
+            <i class="bi bi-geo-alt"></i><span>{{ __('Entregas') }}</span>
         </a></li>
         @endcan
         @endfeature
@@ -214,7 +214,7 @@
         @feature('pagos')
         @can('ver pagos')
         <li><a href="{{ route('pagos.index') }}" class="nav-link {{ request()->routeIs('pagos.*') ? 'active' : '' }}">
-            <i class="bi bi-cash-coin"></i><span>Pagos</span>
+            <i class="bi bi-cash-coin"></i><span>{{ __('Pagos') }}</span>
         </a></li>
         @endcan
         @endfeature
@@ -223,15 +223,15 @@
         @feature('cupones')
         @can('gestionar cupones')
         <li><a href="{{ route('cupones.index') }}" class="nav-link {{ request()->routeIs('cupones.*') ? 'active' : '' }}">
-            <i class="bi bi-ticket-perforated"></i><span>Cupones</span>
+            <i class="bi bi-ticket-perforated"></i><span>{{ __('Cupones') }}</span>
         </a></li>
         @endcan
         @endfeature
 
         @can('ver clientes')
-        <div class="sidebar-section">Gestión</div>
+        <div class="sidebar-section">{{ __('Gestión') }}</div>
         <li><a href="{{ route('clientes.index') }}" class="nav-link {{ request()->routeIs('clientes.*') ? 'active' : '' }}">
-            <i class="bi bi-people"></i><span>Clientes</span>
+            <i class="bi bi-people"></i><span>{{ __('Clientes') }}</span>
         </a></li>
         @endcan
 
@@ -239,22 +239,22 @@
         @feature('repartidores')
         @can('ver repartidores')
         <li><a href="{{ route('repartidores.index') }}" class="nav-link {{ request()->routeIs('repartidores.*') ? 'active' : '' }}">
-            <i class="bi bi-bicycle"></i><span>Repartidores</span>
+            <i class="bi bi-bicycle"></i><span>{{ __('Repartidores') }}</span>
         </a></li>
         @endcan
         @endfeature
 
         @can('ver productos')
         <li><a href="{{ route('productos.index') }}" class="nav-link {{ request()->routeIs('productos.*') ? 'active' : '' }}">
-            <i class="bi bi-grid"></i><span>Productos</span>
+            <i class="bi bi-grid"></i><span>{{ __('Productos') }}</span>
         </a></li>
         <li><a href="{{ route('categorias.index') }}" class="nav-link {{ request()->routeIs('categorias.*') ? 'active' : '' }}">
-            <i class="bi bi-tags"></i><span>Categorías</span>
+            <i class="bi bi-tags"></i><span>{{ __('Categorías') }}</span>
         </a></li>
         {{-- F2-09: solo si la empresa tiene el módulo --}}
         @feature('inventario')
         <li><a href="{{ route('inventario.index') }}" class="nav-link {{ request()->routeIs('inventario.*') ? 'active' : '' }}">
-            <i class="bi bi-boxes"></i><span>Inventario</span>
+            <i class="bi bi-boxes"></i><span>{{ __('Inventario') }}</span>
         </a></li>
         @endfeature
         @endcan
@@ -262,23 +262,23 @@
         {{-- F2-09: solo si la empresa tiene el módulo --}}
         @feature('reportes')
         @can('ver reportes')
-        <div class="sidebar-section">Análisis</div>
+        <div class="sidebar-section">{{ __('Análisis') }}</div>
         <li><a href="{{ route('reportes.index') }}" class="nav-link {{ request()->routeIs('reportes.*') ? 'active' : '' }}">
-            <i class="bi bi-bar-chart-line"></i><span>Reportes</span>
+            <i class="bi bi-bar-chart-line"></i><span>{{ __('Reportes') }}</span>
         </a></li>
         @endcan
         @endfeature
 
         @can('ver usuarios')
-        <div class="sidebar-section">Administración</div>
+        <div class="sidebar-section">{{ __('Administración') }}</div>
         <li><a href="{{ route('usuarios.index') }}" class="nav-link {{ request()->routeIs('usuarios.*') ? 'active' : '' }}">
-            <i class="bi bi-person-badge"></i><span>Usuarios</span>
+            <i class="bi bi-person-badge"></i><span>{{ __('Usuarios') }}</span>
         </a></li>
         @endcan
 
         @can('ver bitacora')
         <li><a href="{{ route('bitacora.index') }}" class="nav-link {{ request()->routeIs('bitacora.*') ? 'active' : '' }}">
-            <i class="bi bi-journal-text"></i><span>Bitácora</span>
+            <i class="bi bi-journal-text"></i><span>{{ __('Bitácora') }}</span>
         </a></li>
         @endcan
 
@@ -286,11 +286,11 @@
         {{-- F2-09: solo si la empresa tiene el módulo --}}
         @feature('zonas')
         <li><a href="{{ route('zonas.index') }}" class="nav-link {{ request()->routeIs('zonas.*') ? 'active' : '' }}">
-            <i class="bi bi-geo-alt"></i><span>Zonas Delivery</span>
+            <i class="bi bi-geo-alt"></i><span>{{ __('Zonas Delivery') }}</span>
         </a></li>
         @endfeature
         <li><a href="{{ route('configuracion.index') }}" class="nav-link {{ request()->routeIs('configuracion.*') ? 'active' : '' }}">
-            <i class="bi bi-gear"></i><span>Configuración</span>
+            <i class="bi bi-gear"></i><span>{{ __('Configuración') }}</span>
         </a></li>
         @endcan
 
@@ -298,24 +298,24 @@
         @feature('integraciones')
         @can('gestionar integraciones')
         <li><a href="{{ route('integraciones.index') }}" class="nav-link {{ request()->routeIs('integraciones.*') ? 'active' : '' }}">
-            <i class="bi bi-plug"></i><span>Integraciones (API)</span>
+            <i class="bi bi-plug"></i><span>{{ __('Integraciones (API)') }}</span>
         </a></li>
         @endcan
         @endfeature
 
         @role('super-admin')
-        <div class="sidebar-section">Plataforma</div>
+        <div class="sidebar-section">{{ __('Plataforma') }}</div>
         <li><a href="{{ route('plataforma.empresas.index') }}" class="nav-link {{ request()->routeIs('plataforma.empresas.*') ? 'active' : '' }}">
-            <i class="bi bi-buildings"></i><span>Empresas</span>
+            <i class="bi bi-buildings"></i><span>{{ __('Empresas') }}</span>
         </a></li>
         <li><a href="{{ route('plataforma.planes.index') }}" class="nav-link {{ request()->routeIs('plataforma.planes.*') ? 'active' : '' }}">
-            <i class="bi bi-box-seam"></i><span>Planes</span>
+            <i class="bi bi-box-seam"></i><span>{{ __('Planes') }}</span>
         </a></li>
         <li><a href="{{ route('plataforma.ajustes.index') }}" class="nav-link {{ request()->routeIs('plataforma.ajustes.*') ? 'active' : '' }}">
-            <i class="bi bi-sliders2"></i><span>Ajustes de la plataforma</span>
+            <i class="bi bi-sliders2"></i><span>{{ __('Ajustes de la plataforma') }}</span>
         </a></li>
         <li><a href="{{ route('backups.index') }}" class="nav-link {{ request()->routeIs('backups.*') ? 'active' : '' }}">
-            <i class="bi bi-shield-lock"></i><span>Backup / Reset</span>
+            <i class="bi bi-shield-lock"></i><span>{{ __('Backup / Reset') }}</span>
         </a></li>
         @endrole
 
@@ -326,7 +326,7 @@
 
 <!-- TOPBAR -->
 <header id="topbar">
-    <button type="button" class="topbar-toggle" id="toggleSidebar" aria-label="Abrir o cerrar el menú" aria-controls="sidebar" aria-expanded="false">
+    <button type="button" class="topbar-toggle" id="toggleSidebar" aria-label="{{ __('Abrir o cerrar el menú') }}" aria-controls="sidebar" aria-expanded="false">
         <i class="bi bi-list"></i>
     </button>
     <div class="me-auto">
@@ -349,12 +349,12 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end shadow border-0">
                 <li><h6 class="dropdown-header">{{ auth()->user()->nombre_rol }}</h6></li>
-                <li><a class="dropdown-item" href="{{ route('profile.edit') }}"><i class="bi bi-person me-2"></i>Mi Perfil</a></li>
+                <li><a class="dropdown-item" href="{{ route('profile.edit') }}"><i class="bi bi-person me-2"></i>{{ __('Mi Perfil') }}</a></li>
                 <li><hr class="dropdown-divider"></li>
                 <li>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión</button>
+                        <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>{{ __('Cerrar Sesión') }}</button>
                     </form>
                 </li>
             </ul>
@@ -368,11 +368,11 @@
     @if(auth()->user()->hasRole('super-admin') && ($idSoporte = \App\Support\EmpresaActual::elegidaEnSesion()))
     @php($empresaSoporte = \App\Models\Empresa::find($idSoporte))
     <div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3" role="status">
-        <span><i class="bi bi-headset me-2"></i>Estás dentro de <strong>{{ $empresaSoporte->nombre }}</strong>
-            ({{ $empresaSoporte->estado->texto() }}) como soporte de la plataforma. Todo queda en su bitácora a tu nombre.</span>
+        <span><i class="bi bi-headset me-2"></i>{{ __('Estás dentro de') }} <strong>{{ $empresaSoporte->nombre }}</strong>
+            ({{ $empresaSoporte->estado->texto() }}) {{ __('como soporte de la plataforma. Todo queda en su bitácora a tu nombre.') }}</span>
         <form method="POST" action="{{ route('plataforma.salir') }}" class="m-0">
             @csrf
-            <button type="submit" class="btn btn-sm btn-outline-dark"><i class="bi bi-box-arrow-left me-1"></i>Salir de la empresa</button>
+            <button type="submit" class="btn btn-sm btn-outline-dark"><i class="bi bi-box-arrow-left me-1"></i>{{ __('Salir de la empresa') }}</button>
         </form>
     </div>
     @endif
@@ -397,7 +397,7 @@
     @if($errors->any())
         <div class="alert alert-danger alert-dismissible fade show mb-3">
             <i class="bi bi-exclamation-circle me-2"></i>
-            <strong>Por favor corrige los siguientes errores:</strong>
+            <strong>{{ __('Por favor corrige los siguientes errores:') }}</strong>
             <ul class="mb-0 mt-1">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -472,17 +472,17 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="tituloInactividad"><i class="bi bi-hourglass-split me-2 text-warning"></i>¿Sigues ahí?</h5>
+                <h5 class="modal-title" id="tituloInactividad"><i class="bi bi-hourglass-split me-2 text-warning"></i>{{ __('¿Sigues ahí?') }}</h5>
             </div>
             <div class="modal-body">
-                Por seguridad, tu sesión se cerrará en <strong id="inactividadCuenta">2:00</strong> por falta de actividad.
+                {{ __('Por seguridad, tu sesión se cerrará en') }} <strong id="inactividadCuenta">2:00</strong> {{ __('por falta de actividad.') }}
             </div>
             <div class="modal-footer">
                 <form method="POST" action="{{ route('logout') }}" class="me-auto">
                     @csrf
-                    <button type="submit" class="btn btn-outline-secondary">Cerrar sesión</button>
+                    <button type="submit" class="btn btn-outline-secondary">{{ __('Cerrar sesión') }}</button>
                 </form>
-                <button type="button" class="btn btn-primary" id="btnSeguirConectado">Seguir conectado</button>
+                <button type="button" class="btn btn-primary" id="btnSeguirConectado">{{ __('Seguir conectado') }}</button>
             </div>
         </div>
     </div>

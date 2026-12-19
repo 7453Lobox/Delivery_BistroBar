@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Comprobante {{ $pedido->numero }}</title>
+    <title>{{ __('Comprobante :numero', ['numero' => $pedido->numero]) }}</title>
     <style>
         * { font-family: 'DejaVu Sans', sans-serif; font-size: 11px; color:#222; }
         body { margin: 25px; }
@@ -28,13 +28,13 @@
         <table style="width:100%"><tr>
             <td style="width:60%">
                 <div class="title">{{ $empresa['nombre'] }}</div>
-                @if($empresa['ruc'])<div>RUC: {{ $empresa['ruc'] }}</div>@endif
+                @if($empresa['ruc'])<div>{{ __('RUC:') }} {{ $empresa['ruc'] }}</div>@endif
                 @if($empresa['direccion'])<div>{{ $empresa['direccion'] }}</div>@endif
-                @if($empresa['telefono'])<div>Tel: {{ $empresa['telefono'] }} @if($empresa['email']) | {{ $empresa['email'] }}@endif</div>@endif
+                @if($empresa['telefono'])<div>{{ __('Tel:') }} {{ $empresa['telefono'] }} @if($empresa['email']) | {{ $empresa['email'] }}@endif</div>@endif
             </td>
             <td style="width:40%; text-align:right">
                 <div style="font-size:14px; font-weight:bold; border:2px solid #0d6efd; padding:8px;">
-                    COMPROBANTE DE VENTA<br>
+                    {{ __('COMPROBANTE DE VENTA') }}<br>
                     <span style="color:#0d6efd; font-size:18px">{{ $pedido->numero }}</span>
                 </div>
                 <div style="margin-top:6px">{{ $pedido->created_at->format('d/m/Y H:i') }}</div>
@@ -45,19 +45,19 @@
     <div class="row">
         <div class="col-half">
             <div class="box">
-                <div class="label">Cliente</div>
+                <div class="label">{{ __('Cliente') }}</div>
                 <strong>{{ $pedido->cliente->nombre }}</strong><br>
-                @if($pedido->cliente->documento) DNI/RUC: {{ $pedido->cliente->documento }}<br>@endif
-                @if($pedido->cliente->telefono) Tel: {{ $pedido->cliente->telefono }}<br>@endif
+                @if($pedido->cliente->documento) {{ __('DNI/RUC:') }} {{ $pedido->cliente->documento }}<br>@endif
+                @if($pedido->cliente->telefono) {{ __('Tel:') }} {{ $pedido->cliente->telefono }}<br>@endif
                 @if($pedido->cliente->email) {{ $pedido->cliente->email }}@endif
             </div>
         </div>
         <div class="col-half">
             <div class="box">
-                <div class="label">Entrega</div>
+                <div class="label">{{ __('Entrega') }}</div>
                 {{ $pedido->direccion_entrega }}<br>
-                @if($pedido->referencia_entrega)<small>Ref: {{ $pedido->referencia_entrega }}</small><br>@endif
-                @if($pedido->repartidor)Repartidor: <strong>{{ $pedido->repartidor->nombre }}</strong>@endif
+                @if($pedido->referencia_entrega)<small>{{ __('Ref:') }} {{ $pedido->referencia_entrega }}</small><br>@endif
+                @if($pedido->repartidor){{ __('Repartidor:') }} <strong>{{ $pedido->repartidor->nombre }}</strong>@endif
             </div>
         </div>
     </div>
@@ -65,10 +65,10 @@
     <table class="items">
         <thead>
             <tr>
-                <th style="width:10%">Cant</th>
-                <th>Producto</th>
-                <th style="width:20%" class="text-right">P. Unit</th>
-                <th style="width:20%" class="text-right">Subtotal</th>
+                <th style="width:10%">{{ __('Cant') }}</th>
+                <th>{{ __('Producto') }}</th>
+                <th style="width:20%" class="text-right">{{ __('P. Unit') }}</th>
+                <th style="width:20%" class="text-right">{{ __('Subtotal') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -84,18 +84,18 @@
     </table>
 
     <table class="totals">
-        <tr><td>Subtotal:</td><td class="text-right">S/ {{ number_format($pedido->subtotal,2) }}</td></tr>
-        <tr><td>Delivery:</td><td class="text-right">S/ {{ number_format($pedido->costo_delivery,2) }}</td></tr>
+        <tr><td>{{ __('Subtotal:') }}</td><td class="text-right">S/ {{ number_format($pedido->subtotal,2) }}</td></tr>
+        <tr><td>{{ __('Delivery:') }}</td><td class="text-right">S/ {{ number_format($pedido->costo_delivery,2) }}</td></tr>
         @if($pedido->descuento > 0)
-        <tr><td>Descuento:</td><td class="text-right">- S/ {{ number_format($pedido->descuento,2) }}</td></tr>
+        <tr><td>{{ __('Descuento:') }}</td><td class="text-right">- S/ {{ number_format($pedido->descuento,2) }}</td></tr>
         @endif
-        <tr class="total"><td>TOTAL:</td><td class="text-right">S/ {{ number_format($pedido->total,2) }}</td></tr>
+        <tr class="total"><td>{{ __('TOTAL:') }}</td><td class="text-right">S/ {{ number_format($pedido->total,2) }}</td></tr>
     </table>
 
     <div style="clear:both"></div>
 
     <div class="box" style="margin-top:20px">
-        <div class="label">Forma de pago</div>
+        <div class="label">{{ __('Forma de pago') }}</div>
         {{ ucfirst($pedido->tipo_pago) }}
         <span class="estado" style="background:{{ $pedido->estado_pago === 'pagado' ? '#198754' : '#fd7e14' }}">
             {{ strtoupper($pedido->estado_pago) }}
@@ -104,7 +104,7 @@
     </div>
 
     <div class="footer">
-        Documento generado el {{ now()->format('d/m/Y H:i') }} - {{ $empresa['nombre'] }}
+        {{ __('Documento generado el :fecha', ['fecha' => now()->format('d/m/Y H:i')]) }} - {{ $empresa['nombre'] }}
     </div>
 </body>
 </html>

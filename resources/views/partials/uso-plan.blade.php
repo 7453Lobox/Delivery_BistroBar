@@ -6,13 +6,13 @@
     <div class="col-md-6 col-xl-3">
         <div class="small d-flex justify-content-between">
             <span class="fw-semibold">{{ $limite['nombre'] }}</span>
-            <span class="text-muted">{{ $limite['uso'] }} / {{ $limite['limite'] ?? 'sin límite' }}</span>
+            <span class="text-muted">{{ $limite['uso'] }} / {{ $limite['limite'] ?? __('sin límite') }}</span>
         </div>
         <div class="progress mt-1" role="progressbar" aria-label="{{ $limite['nombre'] }}" aria-valuenow="{{ $limite['porcentaje'] ?? 0 }}" aria-valuemin="0" aria-valuemax="100">
             <div class="progress-bar {{ $color }}" style="width: {{ $limite['porcentaje'] ?? 100 }}%"></div>
         </div>
         @if($limite['porcentaje'] !== null && $limite['porcentaje'] >= 100)
-        <div class="text-danger small mt-1">Se llegó al límite del plan.</div>
+        <div class="text-danger small mt-1">{{ __('Se llegó al límite del plan.') }}</div>
         @endif
     </div>
     @endforeach

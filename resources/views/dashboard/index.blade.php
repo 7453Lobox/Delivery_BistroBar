@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard')
+@section('title', __('Dashboard'))
 
 @section('breadcrumb')
-    <h5 class="page-title mb-0"><i class="bi bi-speedometer2 me-2 text-primary"></i>Dashboard</h5>
+    <h5 class="page-title mb-0"><i class="bi bi-speedometer2 me-2 text-primary"></i>{{ __('Dashboard') }}</h5>
 @endsection
 
 @section('content')
@@ -12,28 +12,28 @@
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
         <div class="kpi-card" style="background: linear-gradient(135deg,#0d6efd,#0a58ca)">
-            <div class="kpi-label">Pedidos Hoy</div>
+            <div class="kpi-label">{{ __('Pedidos Hoy') }}</div>
             <div class="kpi-value">{{ $kpis['pedidos_hoy'] }}</div>
             <i class="bi bi-bag-check kpi-icon"></i>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="kpi-card" style="background: linear-gradient(135deg,#ffc107,#e0a800)">
-            <div class="kpi-label">Pendientes</div>
+            <div class="kpi-label">{{ __('Pendientes') }}</div>
             <div class="kpi-value">{{ $kpis['pedidos_pendientes'] }}</div>
             <i class="bi bi-clock-history kpi-icon"></i>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="kpi-card" style="background: linear-gradient(135deg,#198754,#146c43)">
-            <div class="kpi-label">Entregados Hoy</div>
+            <div class="kpi-label">{{ __('Entregados Hoy') }}</div>
             <div class="kpi-value">{{ $kpis['entregados_hoy'] }}</div>
             <i class="bi bi-check-circle kpi-icon"></i>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="kpi-card" style="background: linear-gradient(135deg,#dc3545,#b02a37)">
-            <div class="kpi-label">En Camino</div>
+            <div class="kpi-label">{{ __('En Camino') }}</div>
             <div class="kpi-value">{{ $kpis['en_camino'] }}</div>
             <i class="bi bi-geo-alt kpi-icon"></i>
         </div>
@@ -43,21 +43,21 @@
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
         <div class="kpi-card" style="background: linear-gradient(135deg,#6f42c1,#59359a)">
-            <div class="kpi-label">Ingresos Hoy</div>
+            <div class="kpi-label">{{ __('Ingresos Hoy') }}</div>
             <div class="kpi-value">S/ {{ number_format($kpis['ingresos_hoy'], 0) }}</div>
             <i class="bi bi-currency-dollar kpi-icon"></i>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="kpi-card" style="background: linear-gradient(135deg,#0dcaf0,#0aa2c0)">
-            <div class="kpi-label">Ingresos del Mes</div>
+            <div class="kpi-label">{{ __('Ingresos del Mes') }}</div>
             <div class="kpi-value">S/ {{ number_format($kpis['ingresos_mes'], 0) }}</div>
             <i class="bi bi-graph-up kpi-icon"></i>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="kpi-card" style="background: linear-gradient(135deg,#20c997,#1aa179)">
-            <div class="kpi-label">Clientes Activos</div>
+            <div class="kpi-label">{{ __('Clientes Activos') }}</div>
             <div class="kpi-value">{{ $kpis['clientes_total'] }}</div>
             <i class="bi bi-people kpi-icon"></i>
         </div>
@@ -65,7 +65,7 @@
     @feature('repartidores')
     <div class="col-6 col-lg-3">
         <div class="kpi-card" style="background: linear-gradient(135deg,#fd7e14,#e96b0c)">
-            <div class="kpi-label">Repartidores Disp.</div>
+            <div class="kpi-label">{{ __('Repartidores Disp.') }}</div>
             <div class="kpi-value">{{ $kpis['repartidores_disp'] }}</div>
             <i class="bi bi-bicycle kpi-icon"></i>
         </div>
@@ -79,7 +79,7 @@
     <div class="col-lg-8">
         <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-bar-chart me-2 text-primary"></i>Pedidos — Últimos 7 días</span>
+                <span><i class="bi bi-bar-chart me-2 text-primary"></i>{{ __('Pedidos — Últimos 7 días') }}</span>
             </div>
             <div class="card-body">
                 <canvas id="chartPedidos" height="110"></canvas>
@@ -90,7 +90,7 @@
     <div class="col-lg-4">
         <div class="card h-100">
             <div class="card-header">
-                <i class="bi bi-pie-chart me-2 text-primary"></i>Estado de Pedidos
+                <i class="bi bi-pie-chart me-2 text-primary"></i>{{ __('Estado de Pedidos') }}
             </div>
             <div class="card-body d-flex align-items-center justify-content-center">
                 <canvas id="chartEstados" style="max-height:200px"></canvas>
@@ -105,20 +105,20 @@
     <div class="col-lg-{{ \App\Support\Modulos::activo('repartidores') ? 8 : 12 }}">
         <div class="card">
             <div class="card-header d-flex justify-content-between">
-                <span><i class="bi bi-list-check me-2 text-primary"></i>Últimos Pedidos</span>
-                <a href="{{ route('pedidos.index') }}" class="btn btn-sm btn-outline-primary">Ver todos</a>
+                <span><i class="bi bi-list-check me-2 text-primary"></i>{{ __('Últimos Pedidos') }}</span>
+                <a href="{{ route('pedidos.index') }}" class="btn btn-sm btn-outline-primary">{{ __('Ver todos') }}</a>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table table-hover mb-0">
                         <thead>
                             <tr>
-                                <th class="ps-3">N° Pedido</th>
-                                <th>Cliente</th>
-                                <th>Repartidor</th>
-                                <th>Total</th>
-                                <th>Estado</th>
-                                <th>Hora</th>
+                                <th class="ps-3">{{ __('N° Pedido') }}</th>
+                                <th>{{ __('Cliente') }}</th>
+                                <th>{{ __('Repartidor') }}</th>
+                                <th>{{ __('Total') }}</th>
+                                <th>{{ __('Estado') }}</th>
+                                <th>{{ __('Hora') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -134,7 +134,7 @@
                                 <td class="text-muted small">{{ $pedido->created_at->format('H:i') }}</td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="text-center text-muted py-4">No hay pedidos hoy</td></tr>
+                            <tr><td colspan="6" class="text-center text-muted py-4">{{ __('No hay pedidos hoy') }}</td></tr>
                         @endforelse
                         </tbody>
                     </table>
@@ -148,8 +148,8 @@
     <div class="col-lg-4">
         <div class="card">
             <div class="card-header d-flex justify-content-between">
-                <span><i class="bi bi-trophy me-2 text-warning"></i>Top Repartidores (mes)</span>
-                <a href="{{ route('repartidores.index') }}" class="btn btn-sm btn-outline-secondary">Ver todos</a>
+                <span><i class="bi bi-trophy me-2 text-warning"></i>{{ __('Top Repartidores (mes)') }}</span>
+                <a href="{{ route('repartidores.index') }}" class="btn btn-sm btn-outline-secondary">{{ __('Ver todos') }}</a>
             </div>
             <div class="card-body">
                 @forelse($topRepartidores as $i => $rep)
@@ -160,10 +160,10 @@
                         <div class="fw-semibold small">{{ $rep->nombre_completo }}</div>
                         <div class="text-muted" style="font-size:0.78rem;">{{ $rep->zona_asignada }}</div>
                     </div>
-                    <span class="badge bg-success">{{ $rep->entregas_count }} entregas</span>
+                    <span class="badge bg-success">{{ __(':cantidad entregas', ['cantidad' => $rep->entregas_count]) }}</span>
                 </div>
                 @empty
-                <p class="text-muted text-center small py-3">Sin datos este mes</p>
+                <p class="text-muted text-center small py-3">{{ __('Sin datos este mes') }}</p>
                 @endforelse
             </div>
         </div>
@@ -176,12 +176,12 @@
     <div class="col-12">
         <div class="card border-warning">
             <div class="card-header bg-warning-subtle d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-exclamation-triangle text-warning me-2"></i><strong>Alertas de stock</strong></span>
-                <a href="{{ route('inventario.index', ['filtro' => 'bajo']) }}" class="btn btn-sm btn-outline-warning">Ver todos</a>
+                <span><i class="bi bi-exclamation-triangle text-warning me-2"></i><strong>{{ __('Alertas de stock') }}</strong></span>
+                <a href="{{ route('inventario.index', ['filtro' => 'bajo']) }}" class="btn btn-sm btn-outline-warning">{{ __('Ver todos') }}</a>
             </div>
             <div class="card-body p-0">
                 <table class="table table-sm mb-0">
-                    <thead class="table-light"><tr><th class="ps-3">Producto</th><th>Categoría</th><th class="text-center">Stock actual</th><th class="text-center">Mínimo</th><th class="text-end pe-3">Acción</th></tr></thead>
+                    <thead class="table-light"><tr><th class="ps-3">{{ __('Producto') }}</th><th>{{ __('Categoría') }}</th><th class="text-center">{{ __('Stock actual') }}</th><th class="text-center">{{ __('Mínimo') }}</th><th class="text-end pe-3">{{ __('Acción') }}</th></tr></thead>
                     <tbody>
                     @foreach($stockBajo as $p)
                         <tr>
@@ -189,7 +189,7 @@
                             <td><small class="text-muted">{{ $p->categoria->nombre ?? '—' }}</small></td>
                             <td class="text-center"><span class="badge bg-{{ $p->stock == 0 ? 'danger' : 'warning' }}">{{ $p->stock }}</span></td>
                             <td class="text-center text-muted">{{ $p->stock_minimo }}</td>
-                            <td class="text-end pe-3"><a href="{{ route('inventario.kardex', $p) }}" class="btn btn-sm btn-outline-primary">Reponer</a></td>
+                            <td class="text-end pe-3"><a href="{{ route('inventario.kardex', $p) }}" class="btn btn-sm btn-outline-primary">{{ __('Reponer') }}</a></td>
                         </tr>
                     @endforeach
                     </tbody>
@@ -212,12 +212,12 @@ new Chart(ctx1, {
     data: {
         labels: {!! json_encode($labels7dias) !!},
         datasets: [{
-            label: 'Pedidos',
+            label: @json(__('Pedidos')),
             data: {!! json_encode($pedidos7dias) !!},
             backgroundColor: 'rgba(13,110,253,0.7)',
             borderRadius: 6,
         }, {
-            label: 'Ingresos (S/)',
+            label: @json(__('Ingresos (S/)')),
             data: {!! json_encode($ingresos7dias) !!},
             type: 'line',
             borderColor: '#198754',
