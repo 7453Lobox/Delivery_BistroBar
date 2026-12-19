@@ -22,6 +22,9 @@ $PHP artisan migrate --force
 # F1-08: roles y permisos según App\Support\Permisos
 $PHP artisan crm:sincronizar-permisos
 
+echo "==> Archivos públicos (logos, fotos de productos): enlace public/storage"
+[ -e public/storage ] || $PHP artisan storage:link --relative
+
 echo "==> Cachés"
 $PHP artisan optimize:clear
 $PHP artisan optimize
