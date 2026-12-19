@@ -23,7 +23,7 @@ $PHP artisan migrate --force
 $PHP artisan crm:sincronizar-permisos
 
 echo "==> Archivos públicos (logos, fotos de productos): enlace public/storage"
-[ -e public/storage ] || $PHP artisan storage:link --relative
+[ -e public/storage ] || $PHP artisan storage:link
 
 echo "==> Cachés"
 $PHP artisan optimize:clear
