@@ -161,6 +161,40 @@ class Empresa extends Model
         $this->olvidarModulos();
     }
 
+    /**
+     * F2-11: cambia el estado (activar, poner en prueba, suspender, cancelar) y deja
+     * en la bitácora de la empresa el cambio con su motivo. Al suspender o cancelar,
+     * sus usuarios quedan fuera en su siguiente petición (middleware 'activo').
+     */
+    public function cambiarEstado(EstadoEmpresa $estado, ?string $motivo = null): void
+    {
+        $antes = $this->estado;
+        if ($antes === $estado) {
+            return;
+        }
+
+        $this->disableLogging();
+        try {
+            $this->forceFill(['estado' => $estado])->save();
+        } finally {
+            $this->enableLogging();
+        }
+        EmpresaActual::olvidar($this->id);
+
+        activity('empresas')->performedOn($this)->event('estado_cambiado')
+            ->withProperties(array_filter([
+                'old' => ['estado' => $antes->texto()],
+                'attributes' => ['estado' => $estado->texto()],
+                'motivo' => $motivo,
+            ]))
+            ->log(match ($estado) {
+                EstadoEmpresa::Suspendida => 'suspendió la empresa',
+                EstadoEmpresa::Cancelada => 'canceló la empresa',
+                EstadoEmpresa::Prueba => 'puso la empresa en prueba',
+                EstadoEmpresa::Activa => 'activó la empresa',
+            });
+    }
+
     /** Descarta lo calculado (aquí y en Pennant) tras un cambio de plan o de módulos. */
     public function olvidarModulos(): void
     {

@@ -65,12 +65,22 @@ class Actividad extends Activity
     }
 
     /**
-     * Empresa del registro: la del objeto afectado; si no, la empresa actual;
+     * Empresa del registro: la del objeto afectado (o la empresa misma); si no, la empresa actual;
      * si no, la de quien hizo la acción. Los eventos de plataforma quedan sin empresa.
      */
     private function empresaDelRegistro(): ?int
     {
         $subject = $this->relationLoaded('subject') ? $this->getRelation('subject') : null;
+
+        // F2-11: lo que se hace sobre una empresa (estado, plan, módulos) queda en su
+        // propia bitácora; los planes son de la plataforma (sin empresa).
+        if ($subject instanceof Empresa) {
+            return $subject->id;
+        }
+        if ($subject instanceof Plan) {
+            return null;
+        }
+
         $deSubject = $subject instanceof Model ? $subject->getAttribute('empresa_id') : null;
         if ($deSubject !== null) {
             return (int) $deSubject;

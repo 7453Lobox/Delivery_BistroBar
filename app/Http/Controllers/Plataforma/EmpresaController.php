@@ -1,0 +1,100 @@
+<?php
+
+namespace App\Http\Controllers\Plataforma;
+
+use App\Enums\EstadoEmpresa;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Plataforma\ActualizarEmpresaRequest;
+use App\Http\Requests\Plataforma\CambiarEstadoEmpresaRequest;
+use App\Http\Requests\Plataforma\CambiarPlanEmpresaRequest;
+use App\Models\Actividad;
+use App\Models\Empresa;
+use App\Models\Plan;
+use App\Models\Scopes\EmpresaScope;
+use App\Models\User;
+use App\Support\LimitesPlan;
+use App\Support\Paises;
+use Illuminate\Http\Request;
+
+/**
+ * F2-11: panel de empresas del super-admin (solo rol super-admin, ver rutas).
+ * Lista, ficha con uso del plan, datos, estado (suspender/reactivar) y plan.
+ */
+class EmpresaController extends Controller
+{
+    public function index(Request $request)
+    {
+        $empresas = Empresa::with('plan')
+            ->withCount(['usuarios as usuarios_activos' => fn ($q) => $q->where('activo', true)])
+            ->whereBuscar(['nombre', 'subdominio'], $request->input('buscar'))
+            ->when(is_string($request->input('estado')) && EstadoEmpresa::tryFrom($request->input('estado')),
+                fn ($q) => $q->where('estado', $request->input('estado')))
+            ->when($request->filled('plan'), fn ($q) => $request->input('plan') === 'ninguno'
+                ? $q->whereNull('plan_id')
+                : $q->whereHas('plan', fn ($p) => $p->where('clave', (string) $request->input('plan'))))
+            ->orderBy('nombre')
+            ->paginate(20)->withQueryString();
+
+        $pedidosMes = $empresas->getCollection()
+            ->mapWithKeys(fn (Empresa $e) => [$e->id => LimitesPlan::uso($e, 'pedidos_mes')]);
+
+        $totales = [
+            'empresas' => Empresa::count(),
+            'operativas' => Empresa::operativas()->count(),
+            'suspendidas' => Empresa::where('estado', EstadoEmpresa::Suspendida->value)->count(),
+        ];
+
+        return view('plataforma.empresas.index', [
+            'empresas' => $empresas,
+            'pedidosMes' => $pedidosMes,
+            'totales' => $totales,
+            'planes' => Plan::orderBy('orden')->get(),
+            'estados' => EstadoEmpresa::cases(),
+        ]);
+    }
+
+    public function show(Empresa $empresa)
+    {
+        $empresa->load('plan', 'ajustesModulos.usuario');
+
+        $administradores = User::where('empresa_id', $empresa->id)->conRol('admin')->orderBy('name')->get();
+        $actividad = Actividad::withoutGlobalScope(EmpresaScope::class)
+            ->with('causer')
+            ->where('subject_type', Empresa::class)->where('subject_id', $empresa->id)
+            ->latest('id')->limit(15)->get();
+
+        return view('plataforma.empresas.show', [
+            'empresa' => $empresa,
+            'uso' => LimitesPlan::resumen($empresa),
+            'administradores' => $administradores,
+            'actividad' => $actividad,
+            'planes' => Plan::orderBy('orden')->get(),
+            'estados' => EstadoEmpresa::cases(),
+            'paises' => Paises::LISTA,
+        ]);
+    }
+
+    public function update(ActualizarEmpresaRequest $request, Empresa $empresa)
+    {
+        $empresa->update($request->validated());
+
+        return back()->with('success', 'Datos de la empresa guardados.');
+    }
+
+    public function cambiarEstado(CambiarEstadoEmpresaRequest $request, Empresa $empresa)
+    {
+        $datos = $request->validated();
+        $estado = EstadoEmpresa::from($datos['estado']);
+        $empresa->cambiarEstado($estado, $datos['motivo'] ?? null);
+
+        return back()->with('success', "La empresa quedó «{$estado->texto()}».");
+    }
+
+    public function cambiarPlan(CambiarPlanEmpresaRequest $request, Empresa $empresa)
+    {
+        $plan = ($id = $request->validated('plan_id')) ? Plan::findOrFail($id) : null;
+        $empresa->cambiarPlan($plan);
+
+        return back()->with('success', $plan ? "Plan cambiado a {$plan->nombre}." : 'La empresa quedó sin plan (solo módulos básicos).');
+    }
+}

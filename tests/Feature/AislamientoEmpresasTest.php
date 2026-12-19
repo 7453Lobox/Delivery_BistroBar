@@ -243,6 +243,7 @@ it('ninguna ruta con parámetros queda fuera del recorrido sin una razón', func
     // Parámetros que no son registros de una empresa, y por qué no se recorren
     $fueraDelRecorrido = [
         'archivo' => 'backups: solo super-admin (role:super-admin)',
+        'empresa' => 'plataforma: solo super-admin (role:super-admin); prueba en PlataformaEmpresasTest',
         'llave' => 'integraciones: prueba propia más abajo',
         'token' => 'reset-password: token de Fortify, no es un registro',
         'passkey' => 'passkeys de Fortify: se buscan entre las del propio usuario',
