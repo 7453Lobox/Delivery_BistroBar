@@ -31,6 +31,9 @@ class EmpresaActual
     /** @var array<int, int|null> */
     private array $porUsuario = [];
 
+    /** @var array<int, Empresa|null> empresas ya leídas en esta petición */
+    private array $cargadas = [];
+
     public static function instancia(): self
     {
         return app(self::class);
@@ -45,7 +48,18 @@ class EmpresaActual
     {
         $id = self::id();
 
-        return $id ? Empresa::find($id) : null;
+        if (! $id) {
+            return null;
+        }
+        $yo = self::instancia();
+
+        return array_key_exists($id, $yo->cargadas) ? $yo->cargadas[$id] : $yo->cargadas[$id] = Empresa::find($id);
+    }
+
+    /** Descarta la empresa leída (tras cambiarle el plan, los módulos o el estado). */
+    public static function olvidar(int $id): void
+    {
+        unset(self::instancia()->cargadas[$id]);
     }
 
     /** Fija la empresa hasta nuevo aviso (null la suelta). */

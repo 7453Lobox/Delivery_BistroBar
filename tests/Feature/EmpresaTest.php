@@ -30,7 +30,7 @@ it('crea una empresa con ULID, valores por defecto y datos normalizados', functi
         ->pais->toBe('MX')
         ->moneda->toBe('MXN')
         ->estado->toBe(EstadoEmpresa::Activa)
-        ->plan->toBe('basico')
+        ->plan_id->toBeNull() // sin plan: solo módulos básicos (F2-08)
         ->and($empresa->getRouteKey())->toBe($empresa->ulid);
 });
 

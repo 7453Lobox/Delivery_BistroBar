@@ -75,4 +75,32 @@
         </div>
     </div>
 </form>
+
+@if($empresa)
+{{-- F2-08: plan y módulos de la empresa (los cambia la plataforma, no la empresa) --}}
+<div class="card mt-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-grid-3x3-gap me-2 text-primary"></i>Plan y módulos</span>
+        <span class="badge bg-primary">{{ $empresa->plan?->nombre ?? 'Sin plan' }}</span>
+    </div>
+    <div class="card-body">
+        <div class="row g-2">
+            @foreach(\App\Support\Modulos::claves() as $clave)
+            @php($activo = $empresa->tieneModulo($clave))
+            <div class="col-md-6 col-xl-4">
+                <div class="d-flex align-items-start gap-2 small">
+                    <i class="bi {{ $activo ? 'bi-check-circle-fill text-success' : 'bi-x-circle text-muted' }} mt-1"></i>
+                    <div>
+                        <span class="fw-semibold {{ $activo ? '' : 'text-muted' }}">{{ \App\Support\Modulos::nombre($clave) }}</span>
+                        @if(\App\Support\Modulos::esBasico($clave))<span class="badge bg-light text-secondary border ms-1">básico</span>@endif
+                        <div class="text-muted">{{ \App\Support\Modulos::descripcion($clave) }}</div>
+                    </div>
+                </div>
+            </div>
+            @endforeach
+        </div>
+        <div class="form-text mt-3">Para cambiar de plan o activar un módulo, comunícate con el soporte de la plataforma.</div>
+    </div>
+</div>
+@endif
 @endsection

@@ -3,8 +3,10 @@
 namespace App\Providers;
 
 use App\Listeners\RegistrarEventosSeguridad;
+use App\Models\Empresa;
 use App\Support\Busqueda;
 use App\Support\EmpresaActual;
+use App\Support\Modulos;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
@@ -15,6 +17,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Pennant\Feature;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -31,6 +34,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Usar Bootstrap 5 para la paginación
         Paginator::useBootstrapFive();
+
+        $this->definirModulos();
 
         $this->configurarLimitesDePeticiones();
 
@@ -99,5 +104,24 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('gps', function (Request $request) {
             return Limit::perMinute(12)->by($request->user()?->id ?: $request->ip());
         });
+    }
+
+    /**
+     * F2-08: cada módulo es una "feature" de Pennant cuyo alcance es la empresa.
+     * Feature::active('inventario') pregunta por la empresa actual;
+     * Feature::for($empresa)->active('inventario') por otra.
+     * La verdad está en planes, plan_modulo y empresa_modulo: Pennant usa el
+     * driver "array" (solo recuerda durante la petición) para no guardar copias
+     * que queden viejas al cambiar un plan.
+     */
+    private function definirModulos(): void
+    {
+        Feature::resolveScopeUsing(fn () => app(EmpresaActual::class)->empresa());
+
+        foreach (Modulos::claves() as $clave) {
+            Feature::define($clave, fn (?Empresa $empresa) => $empresa
+                ? $empresa->tieneModulo($clave)
+                : Modulos::esBasico($clave));
+        }
     }
 }

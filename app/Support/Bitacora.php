@@ -47,6 +47,10 @@ class Bitacora
         'bitacora_exportada' => ['Bitácora exportada', 'info'],
         'bitacora_verificada' => ['Bitácora verificada', 'info'],
         'reset_sistema' => ['Reset del sistema', 'danger'],
+        'modulo_activado' => ['Módulo activado', 'success'],
+        'modulo_bloqueado' => ['Módulo bloqueado', 'warning'],
+        'modulo_restablecido' => ['Módulo según el plan', 'info'],
+        'plan_modulos' => ['Módulos del plan cambiados', 'warning'],
     ];
 
     /** Eventos que se muestran resaltados como alertas de seguridad. */
@@ -68,7 +72,7 @@ class Bitacora
         'valido_desde' => 'Válido desde', 'valido_hasta' => 'Válido hasta', 'clave' => 'Clave',
         'tiempo_estimado_min' => 'Tiempo estimado (min)', 'monto_minimo_pedido' => 'Pedido mínimo',
         'observaciones' => 'Observaciones', 'documento' => 'Documento', 'direccion' => 'Dirección',
-        'correo' => 'Correo intentado', 'foto' => 'Foto', 'licencia' => 'Licencia de conducción',
+        'correo' => 'Correo intentado', 'foto' => 'Foto', 'plan_id' => 'Plan', 'licencia' => 'Licencia de conducción',
         'dni' => 'Documento', 'tipo_vehiculo' => 'Vehículo', 'placa' => 'Placa', 'dispositivo' => 'Dispositivo',
         'filtros' => 'Filtros', 'resultado' => 'Resultado', 'registros' => 'Registros', 'formato' => 'Formato',
     ];

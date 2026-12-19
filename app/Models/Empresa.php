@@ -5,14 +5,19 @@ namespace App\Models;
 use App\Enums\EstadoEmpresa;
 use App\Models\Concerns\RegistraActividad;
 use App\Models\Concerns\TieneUlid;
+use App\Support\EmpresaActual;
+use App\Support\Modulos;
 use App\Support\Paises;
 use App\Support\Secuencia;
 use Database\Factories\EmpresaFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
+use InvalidArgumentException;
+use Laravel\Pennant\Feature;
 
 /**
  * Empresa cliente de la plataforma (F2-01). Cada negocio de delivery es una
@@ -27,7 +32,8 @@ use Illuminate\Support\Facades\Storage;
  * @property string $idioma
  * @property string|null $logo
  * @property EstadoEmpresa $estado
- * @property string $plan
+ * @property int|null $plan_id
+ * @property-read Plan|null $plan
  */
 class Empresa extends Model
 {
@@ -42,7 +48,7 @@ class Empresa extends Model
     protected $table = 'empresas';
 
     protected $fillable = [
-        'nombre', 'subdominio', 'pais', 'moneda', 'zona_horaria', 'idioma', 'logo', 'estado', 'plan',
+        'nombre', 'subdominio', 'pais', 'moneda', 'zona_horaria', 'idioma', 'logo', 'estado',
     ];
 
     protected $attributes = [
@@ -51,7 +57,6 @@ class Empresa extends Model
         'zona_horaria' => 'America/Bogota',
         'idioma' => 'es-CO',
         'estado' => 'activa',
-        'plan' => 'basico',
     ];
 
     protected function casts(): array
@@ -77,6 +82,123 @@ class Empresa extends Model
     public function usuarios(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    /** @return BelongsTo<Plan, $this> */
+    public function plan(): BelongsTo
+    {
+        return $this->belongsTo(Plan::class);
+    }
+
+    /** @return HasMany<EmpresaModulo, $this> */
+    public function ajustesModulos(): HasMany
+    {
+        return $this->hasMany(EmpresaModulo::class);
+    }
+
+    /** @var list<string>|null módulos ya calculados en esta petición */
+    private ?array $modulosCalculados = null;
+
+    /**
+     * Módulos activos (F2-08): los básicos, más los del plan, más los
+     * activados aparte, menos los bloqueados. Sin plan: solo los básicos.
+     * Úsese a través de Pennant (Feature::active('inventario')).
+     *
+     * @return list<string>
+     */
+    public function modulosActivos(): array
+    {
+        if ($this->modulosCalculados !== null) {
+            return $this->modulosCalculados;
+        }
+
+        $activos = array_fill_keys($this->plan?->modulos() ?? [], true);
+        foreach ($this->ajustesModulos()->get() as $ajuste) {
+            if (Modulos::existe($ajuste->modulo) && ! Modulos::esBasico($ajuste->modulo)) {
+                $activos[$ajuste->modulo] = $ajuste->activo;
+            }
+        }
+
+        $opcionales = array_keys(array_filter($activos));
+
+        return $this->modulosCalculados = array_values(array_filter(
+            Modulos::claves(),
+            fn ($clave) => Modulos::esBasico($clave) || in_array($clave, $opcionales, true)
+        ));
+    }
+
+    public function tieneModulo(string $clave): bool
+    {
+        return in_array($clave, $this->modulosActivos(), true);
+    }
+
+    /** Activa un módulo que el plan no trae (o quita un bloqueo). */
+    public function activarModulo(string $clave, ?string $motivo = null): void
+    {
+        $this->ajustarModulo($clave, true, $motivo);
+    }
+
+    /** Bloquea un módulo, aunque el plan lo traiga. Los básicos no se bloquean. */
+    public function bloquearModulo(string $clave, ?string $motivo = null): void
+    {
+        $this->ajustarModulo($clave, false, $motivo);
+    }
+
+    /** Quita el ajuste: el módulo vuelve a depender solo del plan. */
+    public function restablecerModulo(string $clave): void
+    {
+        $this->validarModuloOpcional($clave);
+        $this->ajustesModulos()->where('modulo', $clave)->delete();
+        $this->registrarCambioModulo('modulo_restablecido', $clave, null);
+        $this->olvidarModulos();
+    }
+
+    /** Cambia el plan de la empresa. */
+    public function cambiarPlan(Plan $plan): void
+    {
+        $this->plan()->associate($plan)->save(); // la bitácora del modelo registra plan_id
+        $this->olvidarModulos();
+    }
+
+    /** Descarta lo calculado (aquí y en Pennant) tras un cambio de plan o de módulos. */
+    public function olvidarModulos(): void
+    {
+        $this->modulosCalculados = null;
+        $this->unsetRelation('plan');
+        EmpresaActual::olvidar($this->id);
+        Feature::for($this)->forget(Modulos::claves());
+    }
+
+    private function ajustarModulo(string $clave, bool $activo, ?string $motivo): void
+    {
+        $this->validarModuloOpcional($clave);
+        $this->ajustesModulos()->updateOrCreate(
+            ['modulo' => $clave],
+            ['activo' => $activo, 'motivo' => $motivo, 'user_id' => auth()->id()]
+        );
+        $this->registrarCambioModulo($activo ? 'modulo_activado' : 'modulo_bloqueado', $clave, $motivo);
+        $this->olvidarModulos();
+    }
+
+    private function validarModuloOpcional(string $clave): void
+    {
+        if (! Modulos::existe($clave)) {
+            throw new InvalidArgumentException("El módulo «{$clave}» no existe.");
+        }
+        if (Modulos::esBasico($clave)) {
+            throw new InvalidArgumentException('«'.Modulos::nombre($clave).'» es un módulo básico: siempre está activo.');
+        }
+    }
+
+    private function registrarCambioModulo(string $evento, string $clave, ?string $motivo): void
+    {
+        activity('empresas')->performedOn($this)->event($evento)
+            ->withProperties(array_filter(['modulo' => Modulos::nombre($clave), 'motivo' => $motivo]))
+            ->log(match ($evento) {
+                'modulo_activado' => 'activó el módulo '.Modulos::nombre($clave),
+                'modulo_bloqueado' => 'bloqueó el módulo '.Modulos::nombre($clave),
+                default => 'restableció el módulo '.Modulos::nombre($clave).' según el plan',
+            });
     }
 
     /** @param Builder<Empresa> $query */

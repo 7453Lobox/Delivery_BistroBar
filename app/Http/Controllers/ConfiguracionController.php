@@ -4,14 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Configuracion\ActualizarConfiguracionRequest;
 use App\Models\Configuracion;
+use App\Support\EmpresaActual;
 
 class ConfiguracionController extends Controller
 {
     public function index()
     {
         $configs = Configuracion::all()->groupBy('grupo');
+        $empresa = EmpresaActual::empresa(); // plan y módulos (F2-08), solo lectura
 
-        return view('configuracion.index', compact('configs'));
+        return view('configuracion.index', compact('configs', 'empresa'));
     }
 
     /**
