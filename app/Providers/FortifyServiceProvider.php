@@ -8,6 +8,7 @@ use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Http\Responses\RespuestaEnlaceRecuperacion;
 use App\Models\User;
+use App\Support\HostEmpresa;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -47,6 +48,13 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::authenticateUsing(function (Request $request) {
             $user = User::where('email', $request->input(Fortify::username()))->first();
 
+            // En la dirección de una empresa solo entran sus usuarios (mismo mensaje que una
+            // contraseña errada: no se revela que el correo existe en otra empresa).
+            $empresaHost = HostEmpresa::actual();
+            if ($user && $empresaHost && $user->empresa_id !== $empresaHost->id) {
+                return null;
+            }
+
             if ($user && $user->puedeEntrar() && Hash::check((string) $request->input('password'), $user->password)) {
                 return $user;
             }
@@ -58,6 +66,7 @@ class FortifyServiceProvider extends ServiceProvider
         // Passkeys (F1-07): un usuario desactivado tampoco entra con passkey.
         Passkeys::authorizeLoginUsing(
             fn (Request $request, $user) => $user instanceof User && $user->puedeEntrar()
+                && (HostEmpresa::actual() === null || HostEmpresa::actual()->id === $user->empresa_id)
         );
 
         Fortify::loginView(fn () => view('auth.login'));

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar Sesión - CRM Delivery</title>
+    <title>Iniciar Sesión - {{ \App\Support\HostEmpresa::actual()?->nombre ?? 'CRM Delivery' }}</title>
     <link href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
     <style @nonce>
@@ -57,9 +57,14 @@
 <body>
 <div class="login-card">
     <div class="login-logo">
-        <div class="icon-wrap"><i class="bi bi-truck"></i></div>
-        <h1>CRM Delivery</h1>
-        <p>Sistema de Gestión de Entregas</p>
+        @php($empresaHost = \App\Support\HostEmpresa::actual())
+        @if($empresaHost?->logoUrl())
+            <img src="{{ $empresaHost->logoUrl() }}" alt="" class="mb-3" style="max-height: 72px; max-width: 200px">
+        @else
+            <div class="icon-wrap"><i class="bi bi-truck"></i></div>
+        @endif
+        <h1>{{ $empresaHost?->nombre ?? 'CRM Delivery' }}</h1>
+        <p>{{ $empresaHost ? 'Acceso del personal' : 'Sistema de Gestión de Entregas' }}</p>
     </div>
 
     @if(session('status'))
@@ -106,7 +111,8 @@
         </button>
     </form>
 
-    {{-- F1-07: entrar con passkey (se muestra solo si el navegador lo permite) --}}
+    {{-- F1-07: entrar con passkey (si el navegador lo permite y en el dominio de las passkeys) --}}
+    @if(\App\Support\HostEmpresa::passkeysDisponibles())
     <div id="bloquePasskey" class="d-none">
         <div class="d-flex align-items-center my-3 text-muted small">
             <hr class="flex-grow-1"><span class="px-2">o</span><hr class="flex-grow-1">
@@ -117,6 +123,7 @@
         </button>
         <div id="errorPasskey" class="text-danger small mt-2 d-none" role="alert"></div>
     </div>
+    @endif
 
     <div class="footer-text">
         <i class="bi bi-shield-lock me-1"></i>Acceso restringido al personal autorizado
@@ -126,7 +133,7 @@
 <script @nonce src="{{ asset('js/passkeys.js') }}"></script>
 <script @nonce>
 (function () {
-    if (!window.CrmPasskeys || !CrmPasskeys.soportado()) return;
+    if (!document.getElementById('bloquePasskey') || !window.CrmPasskeys || !CrmPasskeys.soportado()) return;
     const btn = document.getElementById('btnPasskey');
     const error = document.getElementById('errorPasskey');
     document.getElementById('bloquePasskey').classList.remove('d-none');

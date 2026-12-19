@@ -243,7 +243,8 @@
         </div>
     </div>
 
-    <!-- Passkeys (F1-07) -->
+    <!-- Passkeys (F1-07): solo donde funcionan (atadas al dominio principal) -->
+    @if(\App\Support\HostEmpresa::passkeysDisponibles())
     <div class="col-12">
         <div class="card" id="passkeys">
             <div class="card-header d-flex justify-content-between align-items-center">
@@ -310,6 +311,7 @@
             </div>
         </div>
     </div>
+    @endif
 </div>
 @endsection
 
@@ -318,6 +320,7 @@
 <script @nonce>
 (function () {
     const form = document.getElementById('formPasskey');
+    if (!document.getElementById('passkeys')) return; // dirección de empresa: sin passkeys
     if (!window.CrmPasskeys || !CrmPasskeys.soportado()) {
         document.getElementById('passkeyNoSoportado').classList.remove('d-none');
         return;

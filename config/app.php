@@ -117,6 +117,13 @@ return [
     'zona_horaria_visual' => env('APP_ZONA_HORARIA_VISUAL', 'America/Bogota'),
 
     /*
+    | Dirección propia de cada empresa, con {subdominio} donde va el suyo.
+    | Pruebas: crm-{subdominio}.xatrix.co. Vacío: apagado (todo por APP_URL).
+    | Cada dirección necesita su registro DNS y estar como alias en el servidor.
+    */
+    'patron_empresas' => env('EMPRESA_HOST_PATRON'),
+
+    /*
     |--------------------------------------------------------------------------
     | Encryption Key
     |--------------------------------------------------------------------------

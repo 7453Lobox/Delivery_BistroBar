@@ -13,6 +13,8 @@ use App\Http\Middleware\ExigirDobleFactor;
 use App\Http\Middleware\ExigirEmpresaElegida;
 use App\Http\Middleware\ExigirModulo;
 use App\Http\Middleware\ExigirModuloIntegraciones;
+use App\Http\Middleware\ExigirUsuarioDeLaEmpresaDelHost;
+use App\Http\Middleware\IdentificarEmpresaPorHost;
 use App\Http\Middleware\VerificarTurnstile;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -57,7 +59,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(CabecerasSeguridad::class);
 
         // Bitácora: agrupa los cambios de una misma petición
-        $middleware->web(append: [AgruparBitacora::class, VerificarTurnstile::class]);
+        // Empresa por la dirección (crm-happywok.xatrix.co): se reconoce antes de la sesión;
+        // con la sesión ya abierta, solo se permiten usuarios de esa empresa.
+        $middleware->web(
+            prepend: [IdentificarEmpresaPorHost::class],
+            append: [ExigirUsuarioDeLaEmpresaDelHost::class, AgruparBitacora::class, VerificarTurnstile::class],
+        );
         $middleware->api(append: [AgruparBitacora::class]);
 
         // Límite general de la API (limitador 'api' en AppServiceProvider)

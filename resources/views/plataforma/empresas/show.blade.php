@@ -15,6 +15,9 @@
         <h4 class="page-title mb-1"><i class="bi bi-building me-2 text-primary"></i>{{ $empresa->nombre }}</h4>
         <span class="badge bg-{{ $empresa->estado->color() }}">{{ $empresa->estado->texto() }}</span>
         <span class="badge bg-light text-secondary border">{{ $empresa->subdominio }}</span>
+        @if($urlEmpresa = \App\Support\HostEmpresa::url($empresa))
+        <a href="{{ $urlEmpresa }}" class="small ms-1" target="_blank" rel="noopener">{{ $urlEmpresa }} <i class="bi bi-box-arrow-up-right"></i></a>
+        @endif
         <span class="badge bg-light text-secondary border">{{ $empresa->plan?->nombre ?? 'Sin plan' }}</span>
     </div>
     {{-- F2-13: entrar a la empresa como soporte (queda en su bitácora) --}}

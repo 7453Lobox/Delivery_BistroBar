@@ -144,7 +144,11 @@
         @php($plan = $planes->firstWhere('id', (int) $datos['plan_id']) ?? \App\Models\Plan::find($datos['plan_id']))
         <dl class="row mb-4">
             <dt class="col-sm-4">Nombre</dt><dd class="col-sm-8">{{ $datos['nombre'] }}</dd>
-            <dt class="col-sm-4">Subdominio</dt><dd class="col-sm-8">{{ $datos['subdominio'] }}</dd>
+            <dt class="col-sm-4">Subdominio</dt><dd class="col-sm-8">{{ $datos['subdominio'] }}
+                @if($patron = \App\Support\HostEmpresa::patron())
+                <div class="small text-muted">Dirección: {{ str_replace('{subdominio}', $datos['subdominio'], $patron) }} (necesita su registro DNS y el alias en el servidor)</div>
+                @endif
+            </dd>
             <dt class="col-sm-4">País</dt><dd class="col-sm-8">{{ $paises[$datos['pais']]['nombre'] ?? $datos['pais'] }}</dd>
             <dt class="col-sm-4">Región</dt><dd class="col-sm-8">{{ $datos['moneda'] }} · {{ $datos['zona_horaria'] }} · {{ $datos['idioma'] }}</dd>
             <dt class="col-sm-4">Plan</dt><dd class="col-sm-8">{{ $plan?->nombre }} ({{ $datos['estado'] === 'prueba' ? 'en prueba' : 'activa' }})</dd>

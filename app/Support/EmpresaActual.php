@@ -17,7 +17,9 @@ use Illuminate\Support\Facades\Auth;
  *     de la plataforma ("Entrar", F2-13), guardada en su sesión. Sin elegir,
  *     no ve datos de ninguna empresa (el middleware empresa.elegida lo manda
  *     al panel).
- *  3. La "por defecto": solo la usan los seeders y las pruebas.
+ *  3. La de la dirección (crm-happywok.xatrix.co), para quien aún no entró:
+ *     la pantalla de login de esa empresa (IdentificarEmpresaPorHost).
+ *  4. La "por defecto": solo la usan los seeders y las pruebas.
  *
  * Si no hay ninguna (consola sin fijar), id() devuelve null: las consultas
  * no se filtran y crear un registro de una empresa falla (SinEmpresa).
@@ -32,6 +34,8 @@ class EmpresaActual
     private ?int $fijada = null;
 
     private ?int $porDefecto = null;
+
+    private ?int $delHost = null;
 
     /** @var array<int, int|null> */
     private array $porUsuario = [];
@@ -73,6 +77,12 @@ class EmpresaActual
         self::instancia()->fijada = $empresa instanceof Empresa ? $empresa->id : $empresa;
     }
 
+    /** Empresa de la dirección de la petición (la fija IdentificarEmpresaPorHost). */
+    public static function delHost(?int $empresa): void
+    {
+        self::instancia()->delHost = $empresa;
+    }
+
     /** Empresa a usar cuando no hay usuario conectado (seeders y pruebas). */
     public static function porDefecto(Empresa|int|null $empresa): void
     {
@@ -111,7 +121,7 @@ class EmpresaActual
             return $this->porUsuario[$user->id] ??= $this->deUsuario($user);
         }
 
-        return $this->porDefecto;
+        return $this->delHost ?? $this->porDefecto;
     }
 
     private function deUsuario(User $user): ?int
