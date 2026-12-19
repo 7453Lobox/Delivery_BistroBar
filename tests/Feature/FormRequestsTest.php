@@ -38,8 +38,9 @@ it('ningún controlador valida en línea ni usa only()/all() sin validar', funct
 
 it('cada acción que recibe datos (POST/PUT/PATCH) usa un FormRequest', function () {
     // Acciones que no leen datos del formulario: cerrar sesión, verificar la
-    // cadena de la bitácora y renovar el plazo de inactividad.
-    $sinDatos = ['logout', 'api/logout', 'bitacora/verificar', 'sesion/mantener'];
+    // cadena de la bitácora, renovar el plazo de inactividad y salir de la
+    // empresa en la que entró el super-admin (F2-13).
+    $sinDatos = ['logout', 'api/logout', 'bitacora/verificar', 'sesion/mantener', 'plataforma/salir'];
 
     $faltan = collect(Route::getRoutes())
         ->filter(fn ($r) => array_intersect($r->methods(), ['POST', 'PUT', 'PATCH']) && str_starts_with((string) $r->getActionName(), 'App\\'))

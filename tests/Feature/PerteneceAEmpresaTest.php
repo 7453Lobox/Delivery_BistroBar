@@ -198,7 +198,7 @@ it('el reset del sistema solo borra los datos de la empresa actual', function ()
     pedidoEn($this->a, $this->clienteA, $this->operadorA);
     pedidoEn($this->b, $this->clienteB, $this->operadorB);
 
-    // El super-admin (sin empresa) trabaja sobre la primera empresa: la A.
+    // El super-admin (sin empresa) trabaja sobre la empresa actual: en las pruebas, la A (por defecto).
     $this->actingAs(usuarioConRol('super-admin'))->post(route('backups.reset'), ['nivel' => 'operativo', 'confirmacion' => 'RESET'])
         ->assertSessionHas('success');
 

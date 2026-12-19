@@ -17,7 +17,13 @@
         <span class="badge bg-light text-secondary border">{{ $empresa->subdominio }}</span>
         <span class="badge bg-light text-secondary border">{{ $empresa->plan?->nombre ?? 'Sin plan' }}</span>
     </div>
-    @stack('acciones-empresa')
+    {{-- F2-13: entrar a la empresa como soporte (queda en su bitácora) --}}
+    <form method="POST" action="{{ route('plataforma.empresas.entrar', $empresa) }}" class="d-flex gap-2"
+          data-confirmar="¿Entrar a {{ $empresa->nombre }}? Verás sus datos y todo lo que hagas quedará en su bitácora a tu nombre.">
+        @csrf
+        <input type="text" name="motivo" class="form-control" maxlength="255" placeholder="Motivo (opcional)" aria-label="Motivo para entrar">
+        <button type="submit" class="btn btn-primary text-nowrap"><i class="bi bi-box-arrow-in-right me-1"></i>Entrar a la empresa</button>
+    </form>
 </div>
 
 <div class="row g-3">

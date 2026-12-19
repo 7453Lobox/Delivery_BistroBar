@@ -13,8 +13,10 @@ use Illuminate\Support\Facades\Auth;
  * Se resuelve en este orden:
  *  1. La fijada a mano con fijar() o con(): trabajos en cola, comandos, pruebas.
  *  2. La del usuario conectado (web o API).
- *     Un super-admin no tiene empresa: por ahora trabaja sobre la primera;
- *     en F2-13 podrá elegirla (impersonar) con registro en la bitácora.
+ *     Un super-admin no tiene empresa: trabaja sobre la que eligió en el panel
+ *     de la plataforma ("Entrar", F2-13), guardada en su sesión. Sin elegir,
+ *     no ve datos de ninguna empresa (el middleware empresa.elegida lo manda
+ *     al panel).
  *  3. La "por defecto": solo la usan los seeders y las pruebas.
  *
  * Si no hay ninguna (consola sin fijar), id() devuelve null: las consultas
@@ -24,6 +26,9 @@ use Illuminate\Support\Facades\Auth;
  */
 class EmpresaActual
 {
+    /** Clave de sesión con la empresa en la que entró el super-admin (F2-13). */
+    public const SESION = 'plataforma.empresa_id';
+
     private ?int $fijada = null;
 
     private ?int $porDefecto = null;
@@ -116,9 +121,33 @@ class EmpresaActual
         }
 
         if ($user->hasRole('super-admin')) {
-            return Empresa::query()->orderBy('id')->value('id') ?? $this->porDefecto;
+            return self::elegidaEnSesion() ?? $this->porDefecto;
         }
 
         return $this->porDefecto;
+    }
+
+    /** F2-13: empresa en la que entró el super-admin (si sigue existiendo). */
+    public static function elegidaEnSesion(): ?int
+    {
+        $request = app()->bound('request') ? request() : null;
+        if (! $request || ! $request->hasSession()) {
+            return null;
+        }
+
+        $id = $request->session()->get(self::SESION);
+
+        return is_int($id) && Empresa::whereKey($id)->exists() ? $id : null;
+    }
+
+    /** F2-13: guarda la empresa elegida por el super-admin en su sesión. */
+    public static function elegir(?Empresa $empresa): void
+    {
+        $empresa
+            ? request()->session()->put(self::SESION, $empresa->id)
+            : request()->session()->forget(self::SESION);
+
+        $yo = self::instancia();
+        $yo->porUsuario = [];
     }
 }

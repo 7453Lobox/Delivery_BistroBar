@@ -354,6 +354,18 @@
 
 <!-- MAIN -->
 <main id="main-content">
+    {{-- F2-13: el super-admin está dentro de una empresa como soporte --}}
+    @if(auth()->user()->hasRole('super-admin') && ($idSoporte = \App\Support\EmpresaActual::elegidaEnSesion()))
+    @php($empresaSoporte = \App\Models\Empresa::find($idSoporte))
+    <div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3" role="status">
+        <span><i class="bi bi-headset me-2"></i>Estás dentro de <strong>{{ $empresaSoporte->nombre }}</strong>
+            ({{ $empresaSoporte->estado->texto() }}) como soporte de la plataforma. Todo queda en su bitácora a tu nombre.</span>
+        <form method="POST" action="{{ route('plataforma.salir') }}" class="m-0">
+            @csrf
+            <button type="submit" class="btn btn-sm btn-outline-dark"><i class="bi bi-box-arrow-left me-1"></i>Salir de la empresa</button>
+        </form>
+    </div>
+    @endif
     <!-- Flash messages -->
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">

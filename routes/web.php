@@ -16,6 +16,7 @@ use App\Http\Controllers\PagoController;
 use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\Plataforma\EmpresaController as PlataformaEmpresaController;
 use App\Http\Controllers\Plataforma\PlanController as PlataformaPlanController;
+use App\Http\Controllers\Plataforma\SoporteController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RepartidorController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\RepartidorPanelController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\ZonaController;
+use App\Support\EmpresaActual;
 use Illuminate\Support\Facades\Route;
 
 // Redirect raíz al dashboard
@@ -30,13 +32,18 @@ Route::get('/', fn () => redirect()->route('inicio'));
 
 // Página de inicio según el rol: el repartidor va a su panel, el resto al dashboard
 Route::get('/inicio', function () {
+    // F2-13: el super-admin sin empresa elegida empieza en el panel de la plataforma
+    if (auth()->user()->hasRole('super-admin') && EmpresaActual::id() === null) {
+        return redirect()->route('plataforma.empresas.index');
+    }
+
     return auth()->user()->can('ver dashboard')
         ? redirect()->route('dashboard')
         : redirect()->route('repartidor.index');
 })->middleware(['auth', 'inactividad', 'activo', 'exigir2fa'])->name('inicio');
 
 // Rutas autenticadas
-Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa'])->group(function () {
+Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa', 'empresa.elegida'])->group(function () {
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])
@@ -183,6 +190,8 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa']
         Route::post('/empresas/{empresa}/estado', [PlataformaEmpresaController::class, 'cambiarEstado'])->name('empresas.estado');
         Route::post('/empresas/{empresa}/plan', [PlataformaEmpresaController::class, 'cambiarPlan'])->name('empresas.plan');
         Route::post('/empresas/{empresa}/modulos', [PlataformaEmpresaController::class, 'ajustarModulo'])->name('empresas.modulos');
+        Route::post('/empresas/{empresa}/entrar', [SoporteController::class, 'entrar'])->name('empresas.entrar');
+        Route::post('/salir', [SoporteController::class, 'salir'])->name('salir');
         Route::get('/planes', [PlataformaPlanController::class, 'index'])->name('planes.index');
         Route::put('/planes/{plan}', [PlataformaPlanController::class, 'update'])->name('planes.update');
     });

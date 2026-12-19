@@ -10,6 +10,7 @@ use App\Http\Middleware\AsegurarUsuarioActivo;
 use App\Http\Middleware\CabecerasSeguridad;
 use App\Http\Middleware\CerrarSesionPorInactividad;
 use App\Http\Middleware\ExigirDobleFactor;
+use App\Http\Middleware\ExigirEmpresaElegida;
 use App\Http\Middleware\ExigirModulo;
 use App\Http\Middleware\ExigirModuloIntegraciones;
 use App\Http\Middleware\VerificarTurnstile;
@@ -79,6 +80,8 @@ return Application::configure(basePath: dirname(__DIR__))
             // Módulos contratados por la empresa (F2-09)
             'modulo' => ExigirModulo::class,
             'llave.integracion' => ExigirModuloIntegraciones::class,
+            // El super-admin elige la empresa antes de ver datos de un negocio (F2-13)
+            'empresa.elegida' => ExigirEmpresaElegida::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
