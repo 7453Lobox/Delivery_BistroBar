@@ -29,10 +29,11 @@ beforeEach(function () {
 
 function datosRepartidor(array $extra = []): array
 {
-    return [
+    // $extra primero: en PHP, con +, gana la clave del arreglo de la izquierda
+    return $extra + [
         'nombre' => 'Pedro', 'apellido' => 'Ruiz', 'dni' => (string) random_int(10000000, 99999999),
-        'telefono' => '3001112233', 'tipo_vehiculo' => 'moto',
-    ] + $extra;
+        'telefono' => '3001112233', 'tipo_vehiculo' => 'bicicleta',
+    ];
 }
 
 it('la foto del repartidor queda privada en la carpeta de su empresa', function () {

@@ -18,7 +18,17 @@ class ArchivoController extends Controller
 {
     public function fotoRepartidor(Repartidor $repartidor): StreamedResponse
     {
-        $ruta = $repartidor->foto;
+        return $this->servir($repartidor, $repartidor->foto);
+    }
+
+    /** Licencia de conducción (imagen o PDF). La ruta exige además "ver repartidores". */
+    public function licenciaRepartidor(Repartidor $repartidor): StreamedResponse
+    {
+        return $this->servir($repartidor, $repartidor->licencia);
+    }
+
+    private function servir(Repartidor $repartidor, ?string $ruta): StreamedResponse
+    {
         $disco = Storage::disk(ArchivosEmpresa::PRIVADO);
 
         abort_unless(
@@ -26,9 +36,10 @@ class ArchivoController extends Controller
             404
         );
 
+        // inline: se abre en el navegador (imagen o PDF), no se descarga
         return $disco->response($ruta, null, [
             'Cache-Control' => 'private, max-age=86400',
             'X-Content-Type-Options' => 'nosniff',
-        ]);
+        ], 'inline');
     }
 }

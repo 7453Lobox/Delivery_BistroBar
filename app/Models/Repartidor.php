@@ -34,7 +34,7 @@ class Repartidor extends Model
 
     protected $fillable = [
         'user_id', 'nombre', 'apellido', 'dni', 'telefono', 'telefono_alt',
-        'email', 'foto', 'tipo_vehiculo', 'placa', 'zona_asignada',
+        'email', 'foto', 'licencia', 'tipo_vehiculo', 'placa', 'zona_asignada',
         'estado', 'calificacion', 'total_entregas', 'activo',
     ];
 
@@ -74,6 +74,27 @@ class Repartidor extends Model
         }
 
         return Avatar::url($this->nombre.' '.$this->apellido, Avatar::VERDE);
+    }
+
+    /** Vehículos que exigen licencia de conducción. */
+    public const VEHICULOS_CON_LICENCIA = ['moto', 'auto'];
+
+    public function necesitaLicencia(): bool
+    {
+        return in_array($this->tipo_vehiculo, self::VEHICULOS_CON_LICENCIA, true);
+    }
+
+    /** Enlace a la licencia (archivo privado), o null si no tiene. */
+    public function getLicenciaUrlAttribute(): ?string
+    {
+        return $this->licencia
+            ? route('archivos.repartidor.licencia', ['repartidor' => $this, 'v' => substr(md5($this->licencia), 0, 8)])
+            : null;
+    }
+
+    public function licenciaEsPdf(): bool
+    {
+        return str_ends_with(strtolower((string) $this->licencia), '.pdf');
     }
 
     public function getVehiculoIconoAttribute(): string

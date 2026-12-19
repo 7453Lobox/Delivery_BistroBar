@@ -87,7 +87,16 @@
             <div class="card">
                 <div class="card-header">Foto del Repartidor</div>
                 <div class="card-body">
-                    <input type="file" name="foto" class="form-control" accept="image/*">
+                    <input type="file" name="foto" class="form-control @error('foto') is-invalid @enderror" accept="image/*">
+                    @error('foto')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+            </div>
+            <div class="card mt-3">
+                <div class="card-header">Licencia de Conducción</div>
+                <div class="card-body">
+                    <input type="file" name="licencia" class="form-control @error('licencia') is-invalid @enderror" accept="image/*,application/pdf">
+                    @error('licencia')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <div class="form-text">Foto o PDF de la licencia. Obligatoria para moto y auto.</div>
                 </div>
             </div>
             <div class="card mt-3">

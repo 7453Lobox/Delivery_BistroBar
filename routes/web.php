@@ -195,6 +195,8 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa']
     // F2-06: archivos privados de la empresa (solo usuarios conectados de la misma empresa)
     Route::get('/archivos/repartidores/{repartidor}/foto', [ArchivoController::class, 'fotoRepartidor'])
         ->name('archivos.repartidor.foto');
+    Route::get('/archivos/repartidores/{repartidor}/licencia', [ArchivoController::class, 'licenciaRepartidor'])
+        ->middleware('can:ver repartidores')->name('archivos.repartidor.licencia');
 
     // Perfil de usuario (Breeze)
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

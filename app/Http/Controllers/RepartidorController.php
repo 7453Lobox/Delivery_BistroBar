@@ -56,10 +56,13 @@ class RepartidorController extends Controller implements HasMiddleware
     public function store(GuardarRepartidorRequest $request)
     {
         $data = $request->validated();
-        unset($data['foto']);
+        unset($data['foto'], $data['licencia']);
 
         if ($request->hasFile('foto')) {
             $data['foto'] = ArchivosEmpresa::guardar($request->file('foto'), 'repartidores', ArchivosEmpresa::PRIVADO);
+        }
+        if ($request->hasFile('licencia')) {
+            $data['licencia'] = ArchivosEmpresa::guardar($request->file('licencia'), 'licencias', ArchivosEmpresa::PRIVADO);
         }
         $data['estado'] = 'disponible';
         $data['activo'] = true;
@@ -93,11 +96,15 @@ class RepartidorController extends Controller implements HasMiddleware
     public function update(GuardarRepartidorRequest $request, Repartidor $repartidor)
     {
         $data = $request->validated();
-        unset($data['foto']);
+        unset($data['foto'], $data['licencia']);
 
         if ($request->hasFile('foto')) {
             ArchivosEmpresa::borrar($repartidor->foto, ArchivosEmpresa::PRIVADO);
             $data['foto'] = ArchivosEmpresa::guardar($request->file('foto'), 'repartidores', ArchivosEmpresa::PRIVADO);
+        }
+        if ($request->hasFile('licencia')) {
+            ArchivosEmpresa::borrar($repartidor->licencia, ArchivosEmpresa::PRIVADO);
+            $data['licencia'] = ArchivosEmpresa::guardar($request->file('licencia'), 'licencias', ArchivosEmpresa::PRIVADO);
         }
         $data['activo'] = $request->boolean('activo');
         $repartidor->update($data);

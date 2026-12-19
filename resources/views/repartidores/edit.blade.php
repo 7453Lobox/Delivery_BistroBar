@@ -64,7 +64,20 @@
             </div></div>
             @endif
             <div class="card mb-3"><div class="card-header">Nueva Foto</div>
-                <div class="card-body"><input type="file" name="foto" class="form-control" accept="image/*"></div>
+                <div class="card-body"><input type="file" name="foto" class="form-control @error('foto') is-invalid @enderror" accept="image/*">
+                    @error('foto')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+            </div>
+            <div class="card mb-3"><div class="card-header">Licencia de Conducción</div>
+                <div class="card-body">
+                    @if($repartidor->licencia)
+                    <a href="{{ $repartidor->licencia_url }}" target="_blank" rel="noopener" class="d-block small mb-2">
+                        <i class="bi bi-{{ $repartidor->licenciaEsPdf() ? 'file-earmark-pdf' : 'image' }} me-1"></i>Ver licencia actual
+                    </a>
+                    @endif
+                    <input type="file" name="licencia" class="form-control @error('licencia') is-invalid @enderror" accept="image/*,application/pdf">
+                    @error('licencia')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <div class="form-text">{{ $repartidor->licencia ? 'Sube otra solo si quieres reemplazarla.' : 'Foto o PDF. Obligatoria para moto y auto.' }}</div>
+                </div>
             </div>
             <div class="card"><div class="card-body">
                 <button type="submit" class="btn btn-warning w-100"><i class="bi bi-check-lg me-1"></i>Actualizar</button>

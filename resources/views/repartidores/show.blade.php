@@ -30,6 +30,13 @@
                     @if($repartidor->email)<div class="mb-2 small"><i class="bi bi-envelope me-2 text-muted"></i>{{ $repartidor->email }}</div>@endif
                     <div class="mb-2 small"><i class="{{ $repartidor->vehiculo_icono }} me-2 text-muted"></i>{{ ucfirst($repartidor->tipo_vehiculo) }}{{ $repartidor->placa ? ' · ' . $repartidor->placa : '' }}</div>
                     @if($repartidor->zona_asignada)<div class="mb-2 small"><i class="bi bi-map me-2 text-muted"></i>{{ $repartidor->zona_asignada }}</div>@endif
+                    @if($repartidor->licencia)
+                    <div class="mb-2 small"><i class="bi bi-person-vcard me-2 text-muted"></i>
+                        <a href="{{ $repartidor->licencia_url }}" target="_blank" rel="noopener">Ver licencia de conducción</a>
+                    </div>
+                    @elseif($repartidor->necesitaLicencia())
+                    <div class="mb-2 small text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Falta la licencia de conducción</div>
+                    @endif
                 </div>
             </div>
         </div>

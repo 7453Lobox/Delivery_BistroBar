@@ -68,7 +68,8 @@ class Bitacora
         'valido_desde' => 'Válido desde', 'valido_hasta' => 'Válido hasta', 'clave' => 'Clave',
         'tiempo_estimado_min' => 'Tiempo estimado (min)', 'monto_minimo_pedido' => 'Pedido mínimo',
         'observaciones' => 'Observaciones', 'documento' => 'Documento', 'direccion' => 'Dirección',
-        'correo' => 'Correo intentado', 'dispositivo' => 'Dispositivo',
+        'correo' => 'Correo intentado', 'foto' => 'Foto', 'licencia' => 'Licencia de conducción',
+        'dni' => 'Documento', 'tipo_vehiculo' => 'Vehículo', 'placa' => 'Placa', 'dispositivo' => 'Dispositivo',
         'filtros' => 'Filtros', 'resultado' => 'Resultado', 'registros' => 'Registros', 'formato' => 'Formato',
     ];
 
