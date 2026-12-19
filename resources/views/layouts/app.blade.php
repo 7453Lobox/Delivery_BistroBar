@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Dashboard') - CRM Delivery</title>
+    @php $marca = \App\Support\Marca::actual(); @endphp
+    <title>@yield('title', 'Dashboard') - {{ $marca['nombre'] }}</title>
     <!-- Bootstrap 5 -->
     <link href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
     <!-- Bootstrap Icons -->
@@ -45,7 +46,9 @@
             display: flex; align-items: center; gap: 10px;
         }
         .sidebar-brand .brand-icon { font-size: 1.8rem; color: #0d6efd; }
-        .sidebar-brand .brand-text { white-space: nowrap; }
+        .sidebar-brand .brand-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sidebar-brand .brand-logo { height: 34px; width: auto; max-width: 110px; object-fit: contain; background: #fff; border-radius: 6px; padding: 2px; flex-shrink: 0; }
+        #sidebar.collapsed .brand-logo { max-width: 38px; }
         #sidebar.collapsed .brand-text { display: none; }
         .sidebar-nav .nav-link {
             color: rgba(255,255,255,0.75);
@@ -168,8 +171,12 @@
 <!-- SIDEBAR -->
 <nav id="sidebar">
     <div class="sidebar-brand">
-        <i class="bi bi-truck brand-icon"></i>
-        <span class="brand-text">CRM Delivery</span>
+        @if($marca['logo'])
+            <img src="{{ $marca['logo'] }}" alt="" class="brand-logo">
+        @else
+            <i class="bi bi-truck brand-icon"></i>
+        @endif
+        <span class="brand-text">{{ $marca['nombre'] }}</span>
     </div>
     <ul class="nav flex-column sidebar-nav py-2">
         {{-- F2-09: solo si la empresa tiene el módulo --}}
@@ -303,6 +310,9 @@
         </a></li>
         <li><a href="{{ route('plataforma.planes.index') }}" class="nav-link {{ request()->routeIs('plataforma.planes.*') ? 'active' : '' }}">
             <i class="bi bi-box-seam"></i><span>Planes</span>
+        </a></li>
+        <li><a href="{{ route('plataforma.ajustes.index') }}" class="nav-link {{ request()->routeIs('plataforma.ajustes.*') ? 'active' : '' }}">
+            <i class="bi bi-sliders2"></i><span>Ajustes de la plataforma</span>
         </a></li>
         <li><a href="{{ route('backups.index') }}" class="nav-link {{ request()->routeIs('backups.*') ? 'active' : '' }}">
             <i class="bi bi-shield-lock"></i><span>Backup / Reset</span>

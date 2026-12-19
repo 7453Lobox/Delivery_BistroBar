@@ -14,6 +14,7 @@ use App\Http\Controllers\IntegracionController;
 use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\PagoController;
 use App\Http\Controllers\PedidoController;
+use App\Http\Controllers\Plataforma\AjustesController as PlataformaAjustesController;
 use App\Http\Controllers\Plataforma\AltaEmpresaController;
 use App\Http\Controllers\Plataforma\EmpresaController as PlataformaEmpresaController;
 use App\Http\Controllers\Plataforma\PlanController as PlataformaPlanController;
@@ -164,6 +165,9 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa',
         Route::put('/configuracion', [ConfiguracionController::class, 'update'])
             ->name('configuracion.update')
             ->middleware('can:editar configuracion');
+        Route::post('/configuracion/logo', [ConfiguracionController::class, 'logo'])
+            ->name('configuracion.logo')
+            ->middleware('can:editar configuracion');
     });
 
     // Bitácora de auditoría (super-admin y admin)
@@ -198,6 +202,9 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa',
         Route::post('/empresas/{empresa}/estado', [PlataformaEmpresaController::class, 'cambiarEstado'])->name('empresas.estado');
         Route::post('/empresas/{empresa}/plan', [PlataformaEmpresaController::class, 'cambiarPlan'])->name('empresas.plan');
         Route::post('/empresas/{empresa}/modulos', [PlataformaEmpresaController::class, 'ajustarModulo'])->name('empresas.modulos');
+        Route::post('/empresas/{empresa}/logo', [PlataformaEmpresaController::class, 'logo'])->name('empresas.logo');
+        Route::get('/ajustes', [PlataformaAjustesController::class, 'index'])->name('ajustes.index');
+        Route::put('/ajustes', [PlataformaAjustesController::class, 'update'])->name('ajustes.update');
         Route::post('/empresas/{empresa}/entrar', [SoporteController::class, 'entrar'])->name('empresas.entrar');
         Route::post('/salir', [SoporteController::class, 'salir'])->name('salir');
         Route::get('/planes', [PlataformaPlanController::class, 'index'])->name('planes.index');

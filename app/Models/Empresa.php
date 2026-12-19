@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\EstadoEmpresa;
 use App\Models\Concerns\RegistraActividad;
 use App\Models\Concerns\TieneUlid;
+use App\Support\ArchivosEmpresa;
 use App\Support\EmpresaActual;
 use App\Support\Modulos;
 use App\Support\Paises;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 use Laravel\Pennant\Feature;
@@ -250,6 +252,24 @@ class Empresa extends Model
     public function nombrePais(): string
     {
         return Paises::LISTA[$this->pais]['nombre'] ?? $this->pais;
+    }
+
+    /**
+     * Cambia el logo (null lo quita). Va al disco público, en la carpeta de la
+     * empresa: se muestra en su pantalla de login. El anterior se borra.
+     */
+    public function cambiarLogo(?UploadedFile $archivo): void
+    {
+        $anterior = $this->logo;
+        $this->logo = $archivo
+            ? EmpresaActual::con($this, fn () => ArchivosEmpresa::guardar($archivo, 'logo', ArchivosEmpresa::PUBLICO))
+            : null;
+        $this->save();
+
+        if ($anterior && $anterior !== $this->logo) {
+            ArchivosEmpresa::borrar($anterior, ArchivosEmpresa::PUBLICO);
+        }
+        EmpresaActual::olvidar($this->id);
     }
 
     /** URL pública del logo, o null si no tiene. */

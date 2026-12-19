@@ -77,6 +77,17 @@
 </form>
 
 @if($empresa)
+@can('editar configuracion')
+<div class="card mt-3">
+    <div class="card-header"><i class="bi bi-image me-2 text-primary"></i>Logo de la empresa</div>
+    <div class="card-body">
+        @include('partials.logo-form', ['accion' => route('configuracion.logo'), 'logo' => $empresa->logoUrl()])
+    </div>
+</div>
+@endcan
+@endif
+
+@if($empresa)
 {{-- F2-08: plan y módulos de la empresa (los cambia la plataforma, no la empresa) --}}
 <div class="card mt-3">
     <div class="card-header d-flex justify-content-between align-items-center">

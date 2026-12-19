@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar Sesión - {{ \App\Support\HostEmpresa::actual()?->nombre ?? 'CRM Delivery' }}</title>
+    <title>Iniciar Sesión - {{ \App\Support\Marca::actual()['nombre'] }}</title>
     <link href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
     <style @nonce>
@@ -57,13 +57,14 @@
 <body>
 <div class="login-card">
     <div class="login-logo">
-        @php($empresaHost = \App\Support\HostEmpresa::actual())
-        @if($empresaHost?->logoUrl())
-            <img src="{{ $empresaHost->logoUrl() }}" alt="" class="mb-3" style="max-height: 72px; max-width: 200px">
+        @php $empresaHost = \App\Support\HostEmpresa::actual(); @endphp
+        @php $marca = \App\Support\Marca::actual(); @endphp
+        @if($marca['logo'])
+            <img src="{{ $marca['logo'] }}" alt="" class="mb-3" style="max-height: 72px; max-width: 200px">
         @else
             <div class="icon-wrap"><i class="bi bi-truck"></i></div>
         @endif
-        <h1>{{ $empresaHost?->nombre ?? 'CRM Delivery' }}</h1>
+        <h1>{{ $marca['nombre'] }}</h1>
         <p>{{ $empresaHost ? 'Acceso del personal' : 'Sistema de Gestión de Entregas' }}</p>
     </div>
 

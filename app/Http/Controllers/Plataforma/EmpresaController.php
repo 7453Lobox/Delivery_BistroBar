@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Plataforma;
 
 use App\Enums\EstadoEmpresa;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Configuracion\ActualizarLogoRequest;
 use App\Http\Requests\Plataforma\ActualizarEmpresaRequest;
 use App\Http\Requests\Plataforma\AjustarModuloEmpresaRequest;
 use App\Http\Requests\Plataforma\CambiarEstadoEmpresaRequest;
@@ -17,6 +18,7 @@ use App\Support\LimitesPlan;
 use App\Support\Modulos;
 use App\Support\Paises;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 
 /**
  * F2-11: panel de empresas del super-admin (solo rol super-admin, ver rutas).
@@ -99,6 +101,15 @@ class EmpresaController extends Controller
         $empresa->cambiarPlan($plan);
 
         return back()->with('success', $plan ? "Plan cambiado a {$plan->nombre}." : 'La empresa quedó sin plan (solo módulos básicos).');
+    }
+
+    /** Logo de la empresa (también lo puede cambiar su administrador en Configuración). */
+    public function logo(ActualizarLogoRequest $request, Empresa $empresa)
+    {
+        $archivo = $request->boolean('quitar_logo') ? null : $request->file('logo');
+        $empresa->cambiarLogo($archivo instanceof UploadedFile ? $archivo : null);
+
+        return back()->with('success', $archivo ? 'Logo actualizado.' : 'Logo quitado.');
     }
 
     /** F2-12: activar aparte, bloquear o devolver al plan un módulo (con bitácora). */

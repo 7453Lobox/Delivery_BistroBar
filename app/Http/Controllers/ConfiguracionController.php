@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Configuracion\ActualizarConfiguracionRequest;
+use App\Http\Requests\Configuracion\ActualizarLogoRequest;
 use App\Models\Configuracion;
 use App\Support\EmpresaActual;
+use Illuminate\Http\UploadedFile;
 
 class ConfiguracionController extends Controller
 {
@@ -14,6 +16,16 @@ class ConfiguracionController extends Controller
         $empresa = EmpresaActual::empresa(); // plan y módulos (F2-08), solo lectura
 
         return view('configuracion.index', compact('configs', 'empresa'));
+    }
+
+    /** Logo de la empresa (se ve en su login y en el menú). */
+    public function logo(ActualizarLogoRequest $request)
+    {
+        $empresa = EmpresaActual::empresa() ?? abort(404);
+        $archivo = $request->boolean('quitar_logo') ? null : $request->file('logo');
+        $empresa->cambiarLogo($archivo instanceof UploadedFile ? $archivo : null);
+
+        return back()->with('success', $archivo ? 'Logo actualizado.' : 'Logo quitado.');
     }
 
     /**

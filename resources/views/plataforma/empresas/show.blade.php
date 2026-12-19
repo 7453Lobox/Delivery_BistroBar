@@ -215,6 +215,16 @@
         </div>
     </div>
 
+    {{-- Logo --}}
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-image me-2 text-primary"></i>Logo</div>
+            <div class="card-body">
+                @include('partials.logo-form', ['accion' => route('plataforma.empresas.logo', $empresa), 'logo' => $empresa->logoUrl()])
+            </div>
+        </div>
+    </div>
+
     {{-- Administradores --}}
     <div class="col-lg-6">
         <div class="card h-100">

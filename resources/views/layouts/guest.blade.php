@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>@yield('title') - CRM Delivery</title>
+    <title>@yield('title') - {{ \App\Support\Marca::actual()['nombre'] }}</title>
     <link href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
     <style @nonce>
@@ -22,7 +22,12 @@
 <body>
 <div class="login-card">
     <div class="login-logo">
-        <div class="icon-wrap"><i class="bi @yield('icon', 'bi-shield-lock')"></i></div>
+        @php $marca = \App\Support\Marca::actual(); @endphp
+        @if($marca['logo'])
+            <img src="{{ $marca['logo'] }}" alt="{{ $marca['nombre'] }}" class="mb-3" style="max-height: 72px; max-width: 200px">
+        @else
+            <div class="icon-wrap"><i class="bi @yield('icon', 'bi-shield-lock')"></i></div>
+        @endif
         <h1>@yield('title')</h1>
         @hasSection('subtitle')<p>@yield('subtitle')</p>@endif
     </div>
