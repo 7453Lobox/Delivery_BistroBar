@@ -1,0 +1,19 @@
+{
+    "(vuelto :monto)": "(cambio :monto)",
+    "DNI *": "INE *",
+    "DNI :dni": "INE :dni",
+    "DNI/RUC:": "INE/RFC:",
+    "DNI: :dni": "INE: :dni",
+    "Distrito": "Colonia",
+    "Distrito / Zona": "Colonia / Zona",
+    "Entra con la huella, el rostro o el PIN de tu teléfono o computador, sin escribir la contraseña.": "Entra con la huella, el rostro o el PIN de tu teléfono o computadora, sin escribir la contraseña.",
+    "Nombre, DNI, teléfono...": "Nombre, INE, teléfono...",
+    "Para calcular el vuelto": "Para calcular el cambio",
+    "RUC:": "RFC:",
+    "Registro de pagos y vuelto.": "Registro de pagos y cambio.",
+    "Si el cliente pagó con más, registra S/ :saldo y escribe lo recibido: el vuelto se calcula solo.": "Si el cliente pagó con más, registra S/ :saldo y escribe lo recibido: el cambio se calcula solo.",
+    "Vuelto": "Cambio",
+    "Vuelto:": "Cambio:",
+    "Vuelto: :monto": "Cambio: :monto",
+    "Vuelto: S/ :monto.": "Cambio: S/ :monto."
+}

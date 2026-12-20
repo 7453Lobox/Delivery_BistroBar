@@ -6,8 +6,9 @@ use App\Support\Traducciones as Textos;
 use Illuminate\Console\Command;
 
 /**
- * F3-01: agrega a lang/es.json las claves nuevas de las vistas (con el mismo
- * texto como valor). Con --revisar solo las lista y falla si falta alguna.
+ * F3-01: agrega a lang/es.json las claves nuevas (con el mismo texto como valor)
+ * y regenera las variantes por país (F3-02). Con --revisar solo lista las que
+ * faltan y falla si falta alguna.
  */
 class Traducciones extends Command
 {
@@ -21,6 +22,7 @@ class Traducciones extends Command
 
         if ($faltantes === []) {
             $this->info('lang/es.json tiene todos los textos de la interfaz.');
+            $this->variantes();
 
             return self::SUCCESS;
         }
@@ -40,7 +42,19 @@ class Traducciones extends Command
         }
         Textos::guardar($textos);
         $this->info(count($faltantes).' textos agregados a lang/es.json.');
+        $this->variantes();
 
         return self::SUCCESS;
+    }
+
+    /** F3-02: es_CO, es_MX y es_ES salen de es.json con las palabras de cada país. */
+    private function variantes(): void
+    {
+        if ($this->option('revisar')) {
+            return;
+        }
+        foreach (Textos::generarVariantes() as $locale => $cantidad) {
+            $this->line("lang/{$locale}.json: {$cantidad} textos propios del país.");
+        }
     }
 }

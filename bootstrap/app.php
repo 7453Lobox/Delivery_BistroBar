@@ -6,6 +6,7 @@ use App\Exceptions\PagoInvalido;
 use App\Exceptions\StockInsuficiente;
 use App\Exceptions\TransicionInvalida;
 use App\Http\Middleware\AgruparBitacora;
+use App\Http\Middleware\AplicarIdioma;
 use App\Http\Middleware\AsegurarUsuarioActivo;
 use App\Http\Middleware\CabecerasSeguridad;
 use App\Http\Middleware\CerrarSesionPorInactividad;
@@ -16,6 +17,7 @@ use App\Http\Middleware\ExigirModuloIntegraciones;
 use App\Http\Middleware\ExigirUsuarioDeLaEmpresaDelHost;
 use App\Http\Middleware\IdentificarEmpresaPorHost;
 use App\Http\Middleware\VerificarTurnstile;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -41,6 +43,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // F2-09: el módulo se revisa después de autenticar y antes de buscar el
         // registro de la URL: sin el módulo responde 403 con su mensaje (no 404).
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: ExigirModulo::class);
+        // F3-02: el idioma sale de la empresa del usuario: después de autenticar (en la API, el token)
+        $middleware->appendToPriorityList(after: AuthenticatesRequests::class, append: AplicarIdioma::class);
 
         // IP real del visitante detrás de Cloudflare (y del proxy local de Hestia).
         // Sin esto, la bitácora y los límites de intentos verían la IP de Cloudflare
@@ -63,9 +67,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // con la sesión ya abierta, solo se permiten usuarios de esa empresa.
         $middleware->web(
             prepend: [IdentificarEmpresaPorHost::class],
-            append: [ExigirUsuarioDeLaEmpresaDelHost::class, AgruparBitacora::class, VerificarTurnstile::class],
+            append: [ExigirUsuarioDeLaEmpresaDelHost::class, AplicarIdioma::class, AgruparBitacora::class, VerificarTurnstile::class],
         );
-        $middleware->api(append: [AgruparBitacora::class]);
+        $middleware->api(append: [AplicarIdioma::class, AgruparBitacora::class]);
 
         // Límite general de la API (limitador 'api' en AppServiceProvider)
         $middleware->throttleApi();

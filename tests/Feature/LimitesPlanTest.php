@@ -85,7 +85,7 @@ it('no deja registrar más repartidores activos que los del plan, y no sube arch
 
     $this->actingAs($this->admin)->post(route('repartidores.store'), datosRepartidorLimite([
         'foto' => UploadedFile::fake()->image('foto.jpg'),
-    ]))->assertSessionHas('error', fn ($m) => str_contains($m, 'hasta 1 repartidores activos'));
+    ]))->assertSessionHas('error', fn ($m) => str_contains($m, __('Tu plan :plan permite hasta :limite repartidores activos y ya tienes :uso. Desactiva alguno o cambia de plan para agregar más.', ['plan' => $this->empresa->plan->nombre, 'limite' => 1, 'uso' => 1])));
 
     expect(Repartidor::withoutGlobalScopes()->where('empresa_id', $this->empresa->id)->count())->toBe(1)
         ->and(Storage::disk('local')->allFiles())->toBe([]);

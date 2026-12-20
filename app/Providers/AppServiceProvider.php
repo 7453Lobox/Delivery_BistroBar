@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Listeners\RegistrarEventosSeguridad;
 use App\Models\Empresa;
 use App\Support\Busqueda;
+use App\Support\CargadorTraducciones;
 use App\Support\EmpresaActual;
 use App\Support\Modulos;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Illuminate\Translation\FileLoader;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Pennant\Feature;
 
@@ -25,6 +27,12 @@ class AppServiceProvider extends ServiceProvider
     {
         // F2-03: empresa actual, una por petición, trabajo en cola o prueba
         $this->app->scoped(EmpresaActual::class);
+
+        // F3-02: lang/es_CO.json (y las demás variantes) sobre lang/es.json
+        // (extend: el proveedor de traducciones es diferido y volvería a registrar el suyo)
+        $this->app->extend('translation.loader', fn (FileLoader $original, $app) => (new CargadorTraducciones(
+            $app['files'], [base_path('vendor/laravel/framework/src/Illuminate/Translation/lang'), $app['path.lang']]
+        ))->desde($original));
     }
 
     public function boot(): void

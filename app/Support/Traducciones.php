@@ -23,6 +23,30 @@ final class Traducciones
     public const ARCHIVO = 'es.json';
 
     /**
+     * F3-02: palabras que cambian por país. Se aplican (palabra completa,
+     * respetando la mayúscula inicial) sobre los textos de es.json y generan
+     * lang/es_CO.json, es_MX.json y es_ES.json solo con los textos que cambian.
+     * Regenerar: php artisan crm:traducciones
+     */
+    public const VARIANTES = [
+        'es_CO' => [
+            'repartidor' => 'domiciliario', 'repartidores' => 'domiciliarios',
+            'vuelto' => 'cambio', 'distrito' => 'barrio', 'auto' => 'carro',
+            'DNI' => 'Cédula', 'RUC' => 'NIT',
+        ],
+        'es_MX' => [
+            'vuelto' => 'cambio', 'distrito' => 'colonia', 'computador' => 'computadora',
+            'DNI' => 'INE', 'RUC' => 'RFC',
+        ],
+        'es_ES' => [
+            'vuelto' => 'cambio', 'distrito' => 'barrio', 'auto' => 'coche',
+            'celular' => 'móvil', 'computador' => 'ordenador', 'costo' => 'coste',
+            'RUC' => 'NIF',
+        ],
+    ];
+
+
+    /**
      * Claves usadas con la función de traducción (comillas simples o dobles) en vistas y código, más los catálogos.
      *
      * @return list<string>
@@ -91,6 +115,61 @@ final class Traducciones
     public static function guardar(array $textos, string $archivo = self::ARCHIVO): void
     {
         File::put(lang_path($archivo), json_encode($textos, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)."\n");
+    }
+
+    /**
+     * Textos de una variante: los de es.json con las palabras del país
+     * cambiadas; solo los que quedan distintos.
+     *
+     * @param  array<string, string>  $base
+     * @return array<string, string>
+     */
+    public static function variante(string $locale, array $base): array
+    {
+        $palabras = self::VARIANTES[$locale] ?? [];
+        $resultado = [];
+        foreach ($base as $clave => $texto) {
+            $nuevo = self::cambiarPalabras((string) $texto, $palabras);
+            if ($nuevo !== $texto) {
+                $resultado[$clave] = $nuevo;
+            }
+        }
+        ksort($resultado, SORT_STRING);
+
+        return $resultado;
+    }
+
+    /** @param array<string, string> $palabras */
+    public static function cambiarPalabras(string $texto, array $palabras): string
+    {
+        foreach ($palabras as $de => $a) {
+            // Siglas (DNI, RUC): tal cual. Palabras: también con mayúscula inicial.
+            $formas = mb_strtoupper($de) === $de ? [$de => $a] : [$de => $a, self::mayuscula($de) => self::mayuscula($a)];
+            foreach ($formas as $buscar => $poner) {
+                $texto = (string) preg_replace('/(?<![\\p{L}:])'.preg_quote($buscar, '/').'(?!\\p{L})/u', $poner, $texto);
+            }
+        }
+
+        return $texto;
+    }
+
+    private static function mayuscula(string $palabra): string
+    {
+        return mb_strtoupper(mb_substr($palabra, 0, 1)).mb_substr($palabra, 1);
+    }
+
+    /** Regenera lang/es_XX.json desde es.json. Devuelve locale => cantidad de textos. */
+    public static function generarVariantes(): array
+    {
+        $base = self::leer();
+        $cantidades = [];
+        foreach (array_keys(self::VARIANTES) as $locale) {
+            $textos = self::variante($locale, $base);
+            self::guardar($textos, $locale.'.json');
+            $cantidades[$locale] = count($textos);
+        }
+
+        return $cantidades;
     }
 
     /**

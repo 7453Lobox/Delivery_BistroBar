@@ -133,7 +133,7 @@ class PagoTest extends TestCase
 
         $this->pagar($pedido, ['metodo' => 'efectivo', 'monto' => 100])->assertSessionHas('error');
 
-        $this->assertStringContainsString('vuelto se calcula solo', session('error'));
+        $this->assertStringContainsString('se calcula solo', session('error')); // "vuelto" o "cambio" según el país
     }
 
     public function test_no_se_cobra_un_pedido_cancelado_ni_devuelto(): void

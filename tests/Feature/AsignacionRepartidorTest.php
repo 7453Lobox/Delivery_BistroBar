@@ -76,7 +76,7 @@ class AsignacionRepartidorTest extends TestCase
     {
         $pedido = $this->pedido('pendiente');
 
-        $this->asignar($pedido, $this->repartidor())->assertSessionHas('error', 'Confirma el pedido antes de asignar repartidor.');
+        $this->asignar($pedido, $this->repartidor())->assertSessionHas('error', __('Confirma el pedido antes de asignar repartidor.'));
 
         $this->assertSame('pendiente', $pedido->fresh()->estado);
         $this->assertNull($pedido->fresh()->repartidor_id);
