@@ -46,8 +46,8 @@
                 <table class="table table-sm mb-0">
                     <tr><th style="width:35%">{{ __('Código') }}</th><td><code>{{ $producto->codigo }}</code></td></tr>
                     <tr><th>{{ __('Categoría') }}</th><td>{{ $producto->categoria->nombre ?? '—' }}</td></tr>
-                    <tr><th>{{ __('Precio base') }}</th><td class="text-success fw-bold">S/ {{ number_format($producto->precio,2) }}</td></tr>
-                    <tr><th>{{ __('Precio delivery') }}</th><td>S/ {{ number_format($producto->precio_delivery ?? $producto->precio, 2) }}</td></tr>
+                    <tr><th>{{ __('Precio base') }}</th><td class="text-success fw-bold">{{ \App\Support\Dinero::formato($producto->precio) }}</td></tr>
+                    <tr><th>{{ __('Precio delivery') }}</th><td>{{ \App\Support\Dinero::formato($producto->precio_delivery ?? $producto->precio) }}</td></tr>
                     <tr><th>{{ __('Unidad') }}</th><td>{{ \App\Support\Valores::texto($producto->unidad) }}</td></tr>
                     <tr><th>{{ __('Stock actual') }}</th>
                         <td>
@@ -76,7 +76,7 @@
                             <td>{{ $v->pedido->cliente->nombre ?? '—' }}</td>
                             <td>{{ \App\Support\Formato::fechaHora($v->created_at) }}</td>
                             <td class="text-center">{{ $v->cantidad }}</td>
-                            <td class="text-end">S/ {{ number_format($v->subtotal,2) }}</td>
+                            <td class="text-end">{{ \App\Support\Dinero::formato($v->subtotal, $v->pedido?->moneda) }}</td>
                         </tr>
                         @empty
                         <tr><td colspan="5" class="text-center text-muted py-3">{{ __('Sin ventas registradas') }}</td></tr>

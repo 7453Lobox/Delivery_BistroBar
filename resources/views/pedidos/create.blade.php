@@ -77,7 +77,7 @@
                                     data-distrito="{{ mb_strtolower(trim((string) $z->distrito)) }}"
                                     data-tiempo="{{ $z->tiempo_estimado_min }}"
                                     {{ old('zona_id')==$z->id?'selected':'' }}>
-                                    {{ $z->nombre }}{{ $z->distrito ? ' — '.$z->distrito : '' }} · {{ __('envío :monto', ['monto' => 'S/ '.number_format($z->costo_delivery, 2)]) }}{{ $z->monto_minimo_pedido > 0 ? ' · '.__('mínimo :monto', ['monto' => 'S/ '.number_format($z->monto_minimo_pedido, 2)]) : '' }}
+                                    {{ $z->nombre }}{{ $z->distrito ? ' — '.$z->distrito : '' }} · {{ __('envío :monto', ['monto' => \App\Support\Dinero::formato($z->costo_delivery)]) }}{{ $z->monto_minimo_pedido > 0 ? ' · '.__('mínimo :monto', ['monto' => \App\Support\Dinero::formato($z->monto_minimo_pedido)]) : '' }}
                                 </option>
                                 @endforeach
                             </select>
@@ -101,7 +101,7 @@
                             <div class="producto-item border rounded-3 p-2" data-id="{{ $p->id }}" data-titulo="{{ $p->nombre }}" data-precio="{{ $p->precio_final }}">
                                 <div class="d-flex justify-content-between">
                                     <span class="fw-semibold small">{{ $p->nombre }}</span>
-                                    <span class="text-primary fw-bold">S/ {{ number_format($p->precio_final, 2) }}</span>
+                                    <span class="text-primary fw-bold">{{ \App\Support\Dinero::formato($p->precio_final) }}</span>
                                 </div>
                                 <div class="text-muted" style="font-size:0.75rem;">
                                     <code>{{ $p->codigo }}</code> · {{ $p->categoria?->nombre }}
@@ -147,13 +147,13 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between mb-2">
                         <span class="text-muted">{{ __('Subtotal:') }}</span>
-                        <strong id="resumenSubtotal">S/ 0.00</strong>
+                        <strong id="resumenSubtotal">{{ \App\Support\Dinero::formato(0) }}</strong>
                     </div>
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="text-muted">{{ __('Delivery:') }}</span>
                         <div class="d-flex align-items-center gap-2">
-                            <span>S/</span>
-                            <input type="number" step="0.50" name="costo_delivery" id="costoDelivery" value="{{ old('costo_delivery', $zonas->isNotEmpty() ? 0 : 5) }}"
+                            <span>{{ \App\Support\Dinero::simbolo() }}</span>
+                            <input type="number" step="{{ \App\Support\Dinero::paso() }}" name="costo_delivery" id="costoDelivery" value="{{ old('costo_delivery', $zonas->isNotEmpty() ? 0 : 5) }}"
                                 class="form-control form-control-sm text-end" style="width:80px" min="0"
                                 @if($zonas->isNotEmpty()) readonly title="{{ __('Lo fija la zona de entrega') }}" @endif>
                         </div>
@@ -173,21 +173,21 @@
                     </div>
                     <div class="d-flex justify-content-between mb-2 text-success" id="filaCupon" style="display:none !important">
                         <span>{{ __('Desc. cupón:') }}</span>
-                        <strong id="resumenCupon">- S/ 0.00</strong>
+                        <strong id="resumenCupon">- {{ \App\Support\Dinero::formato(0) }}</strong>
                     </div>
                     @endfeature
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <span class="text-muted">{{ __('Descuento manual:') }}</span>
                         <div class="d-flex align-items-center gap-2">
-                            <span>S/</span>
-                            <input type="number" step="0.50" name="descuento" id="descuento" value="{{ old('descuento', 0) }}"
+                            <span>{{ \App\Support\Dinero::simbolo() }}</span>
+                            <input type="number" step="{{ \App\Support\Dinero::paso() }}" name="descuento" id="descuento" value="{{ old('descuento', 0) }}"
                                 class="form-control form-control-sm text-end" style="width:80px" min="0">
                         </div>
                     </div>
                     <hr>
                     <div class="d-flex justify-content-between mb-1">
                         <span class="fw-bold fs-5">{{ __('TOTAL:') }}</span>
-                        <strong class="fs-5 text-primary" id="resumenTotal">S/ 0.00</strong>
+                        <strong class="fs-5 text-primary" id="resumenTotal">{{ \App\Support\Dinero::formato(0) }}</strong>
                     </div>
                 </div>
             </div>
@@ -281,12 +281,12 @@ function agregarProducto(id, nombre, precio) {
                 <input type="hidden" name="items[${id}][precio]" value="${precio}">
                 <input type="hidden" name="items[${id}][notas]" value="">
             </td>
-            <td>S/ ${precio.toFixed(2)}</td>
+            <td>${CrmDinero.formato(precio)}</td>
             <td>
                 <input type="number" name="items[${id}][cantidad]" id="qty_${id}" value="1" min="1"
                     class="form-control form-control-sm js-cantidad" data-id="${id}" style="width:65px">
             </td>
-            <td id="sub_${id}">S/ ${precio.toFixed(2)}</td>
+            <td id="sub_${id}">${CrmDinero.formato(precio)}</td>
             <td>
                 <button type="button" class="btn btn-sm btn-outline-danger js-quitar" data-id="${id}">
                     <i class="bi bi-x"></i>
@@ -304,7 +304,7 @@ function agregarProducto(id, nombre, precio) {
 function cambiarCantidad(id, qty) {
     items[id].cantidad = parseInt(qty) || 1;
     const sub = items[id].precio * items[id].cantidad;
-    document.getElementById('sub_' + id).textContent = 'S/ ' + sub.toFixed(2);
+    document.getElementById('sub_' + id).textContent = CrmDinero.formato(sub);
     actualizarTotales();
 }
 
@@ -334,7 +334,7 @@ function mostrarCupon(descuento, mensaje, ok) {
     msg.className = 'small mt-1 ' + (ok ? 'text-success' : 'text-danger');
     const fila = document.getElementById('filaCupon');
     fila.style.setProperty('display', descuento > 0 ? 'flex' : 'none', 'important');
-    document.getElementById('resumenCupon').textContent = '- S/ ' + descuento.toFixed(2);
+    document.getElementById('resumenCupon').textContent = '- ' + CrmDinero.formato(descuento);
 }
 
 async function aplicarCupon() {
@@ -381,8 +381,8 @@ function actualizarTotales(revisarCupon = true) {
     const count = Object.keys(items).length;
     revisarMinimoZona(subtotal);
 
-    document.getElementById('resumenSubtotal').textContent = 'S/ ' + subtotal.toFixed(2);
-    document.getElementById('resumenTotal').textContent    = 'S/ ' + total.toFixed(2);
+    document.getElementById('resumenSubtotal').textContent = CrmDinero.formato(subtotal);
+    document.getElementById('resumenTotal').textContent    = CrmDinero.formato(total);
     document.getElementById('contadorItems').textContent   = (count !== 1 ? @json(__(':cantidad items')) : @json(__(':cantidad item'))).replace(':cantidad', count);
 }
 
@@ -407,7 +407,7 @@ function zonaElegida() {
 function aplicarZona() {
     const opt = zonaElegida();
     if (!opt) return;
-    document.getElementById('costoDelivery').value = (parseFloat(opt.dataset.costo) || 0).toFixed(2);
+    document.getElementById('costoDelivery').value = (parseFloat(opt.dataset.costo) || 0).toFixed(CrmDinero.config().decimales);
     actualizarTotales(false);
 }
 
@@ -420,8 +420,8 @@ function revisarMinimoZona(subtotal) {
     let texto = @json(__('Entrega estimada: :minutos min.')).replace(':minutos', opt.dataset.tiempo);
     if (minimo > 0 && subtotal < minimo) {
         texto += ' ' + @json(__('Faltan :faltan para el pedido mínimo (:minimo).'))
-            .replace(':faltan', 'S/ ' + (minimo - subtotal).toFixed(2))
-            .replace(':minimo', 'S/ ' + minimo.toFixed(2));
+            .replace(':faltan', CrmDinero.formato(minimo - subtotal))
+            .replace(':minimo', CrmDinero.formato(minimo));
         info.className = 'form-text text-danger';
     } else {
         info.className = 'form-text';

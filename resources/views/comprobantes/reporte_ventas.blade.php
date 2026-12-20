@@ -36,14 +36,14 @@
                 <td>{{ \App\Support\Formato::fechaHora($p->created_at) }}</td>
                 <td>{{ $p->cliente->nombre ?? '—' }}</td>
                 <td>{{ \App\Support\Valores::texto($p->tipo_pago) }}</td>
-                <td class="text-right">S/ {{ number_format($p->total, 2) }}</td>
+                <td class="text-right">{{ \App\Support\Dinero::formato($p->total, $p->moneda) }}</td>
             </tr>
             @endforeach
         </tbody>
         <tfoot>
             <tr>
                 <td colspan="4">{{ __('TOTAL (:cantidad pedidos)', ['cantidad' => $totales['pedidos']]) }}</td>
-                <td class="text-right">S/ {{ number_format($totales['monto'], 2) }}</td>
+                <td class="text-right">{{ \App\Support\Dinero::formato($totales['monto']) }}</td>
             </tr>
         </tfoot>
     </table>

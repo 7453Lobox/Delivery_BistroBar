@@ -7,6 +7,7 @@ use App\Exceptions\PagoInvalido;
 use App\Models\Pago;
 use App\Models\Pedido;
 use App\Models\User;
+use App\Support\Dinero;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -57,9 +58,9 @@ class PagoService
                 throw new PagoInvalido(__('El pedido ya está pagado por completo.'));
             }
             if ($monto > $saldo) {
-                $mensaje = __('El monto (S/ :monto) supera lo que falta por pagar (S/ :saldo).', ['monto' => self::texto($monto), 'saldo' => self::texto($saldo)]);
+                $mensaje = __('El monto (:monto) supera lo que falta por pagar (:saldo).', ['monto' => self::texto($monto, $pedido), 'saldo' => self::texto($saldo, $pedido)]);
                 if ($datos['metodo'] === 'efectivo') {
-                    $mensaje .= ' '.__('Si el cliente pagó con más, registra S/ :saldo y escribe lo recibido: el vuelto se calcula solo.', ['saldo' => self::texto($saldo)]);
+                    $mensaje .= ' '.__('Si el cliente pagó con más, registra :saldo y escribe lo recibido: el vuelto se calcula solo.', ['saldo' => self::texto($saldo, $pedido)]);
                 }
                 throw new PagoInvalido($mensaje);
             }
@@ -69,7 +70,7 @@ class PagoService
             if ($datos['metodo'] === 'efectivo' && is_numeric($datos['recibido'] ?? null)) {
                 $recibido = self::centavos((float) $datos['recibido']);
                 if ($recibido < $monto) {
-                    throw new PagoInvalido(__('Lo recibido (S/ :recibido) es menos que el monto del pago (S/ :monto).', ['recibido' => self::texto($recibido), 'monto' => self::texto($monto)]));
+                    throw new PagoInvalido(__('Lo recibido (:recibido) es menos que el monto del pago (:monto).', ['recibido' => self::texto($recibido, $pedido), 'monto' => self::texto($monto, $pedido)]));
                 }
                 $vuelto = $recibido - $monto;
             }
@@ -116,8 +117,9 @@ class PagoService
         return (int) round($monto * 100);
     }
 
-    private static function texto(int $centavos): string
+    /** F3-04: con la moneda del pedido ("$ 25.000", "S/ 25.00"). */
+    private static function texto(int $centavos, Pedido $pedido): string
     {
-        return number_format($centavos / 100, 2);
+        return Dinero::formato($centavos / 100, $pedido->moneda);
     }
 }

@@ -44,14 +44,14 @@
     <div class="col-6 col-lg-3">
         <div class="kpi-card" style="background: linear-gradient(135deg,#6f42c1,#59359a)">
             <div class="kpi-label">{{ __('Ingresos Hoy') }}</div>
-            <div class="kpi-value">S/ {{ number_format($kpis['ingresos_hoy'], 0) }}</div>
+            <div class="kpi-value">{{ \App\Support\Dinero::formato($kpis['ingresos_hoy']) }}</div>
             <i class="bi bi-currency-dollar kpi-icon"></i>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="kpi-card" style="background: linear-gradient(135deg,#0dcaf0,#0aa2c0)">
             <div class="kpi-label">{{ __('Ingresos del Mes') }}</div>
-            <div class="kpi-value">S/ {{ number_format($kpis['ingresos_mes'], 0) }}</div>
+            <div class="kpi-value">{{ \App\Support\Dinero::formato($kpis['ingresos_mes']) }}</div>
             <i class="bi bi-graph-up kpi-icon"></i>
         </div>
     </div>
@@ -129,7 +129,7 @@
                                 </td>
                                 <td>{{ $pedido->cliente?->nombre_completo ?? '—' }}</td>
                                 <td>{{ $pedido->repartidor?->nombre ?? '—' }}</td>
-                                <td><strong>S/ {{ number_format($pedido->total, 2) }}</strong></td>
+                                <td><strong>{{ \App\Support\Dinero::formato($pedido->total, $pedido->moneda) }}</strong></td>
                                 <td><span class="badge bg-{{ $pedido->estado_badge }}">{{ $pedido->estado_texto }}</span></td>
                                 <td class="text-muted small">{{ \App\Support\Formato::hora($pedido->created_at) }}</td>
                             </tr>
@@ -217,7 +217,7 @@ new Chart(ctx1, {
             backgroundColor: 'rgba(13,110,253,0.7)',
             borderRadius: 6,
         }, {
-            label: @json(__('Ingresos (S/)')),
+            label: @json(__('Ingresos (:moneda)', ['moneda' => \App\Support\Dinero::simbolo()])),
             data: {!! json_encode($ingresos7dias) !!},
             type: 'line',
             borderColor: '#198754',
@@ -233,9 +233,12 @@ new Chart(ctx1, {
         interaction: { mode: 'index' },
         scales: {
             y:  { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
-            y2: { position: 'right', beginAtZero: true, grid: { display: false } }
+            y2: { position: 'right', beginAtZero: true, grid: { display: false }, ticks: { callback: v => CrmDinero.formato(v) } }
         },
-        plugins: { legend: { position: 'top' } }
+        plugins: {
+            legend: { position: 'top' },
+            tooltip: { callbacks: { label: c => c.dataset.label + ': ' + (c.dataset.yAxisID === 'y2' ? CrmDinero.formato(c.parsed.y) : c.formattedValue) } }
+        }
     }
 });
 

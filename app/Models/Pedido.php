@@ -6,6 +6,7 @@ use App\Enums\EstadoPedido;
 use App\Models\Concerns\PerteneceAEmpresa;
 use App\Models\Concerns\RegistraActividad;
 use App\Models\Concerns\TieneUlid;
+use App\Support\Dinero;
 use App\Support\EmpresaActual;
 use App\Support\Formato;
 use App\Support\LimitesPlan;
@@ -70,6 +71,10 @@ class Pedido extends Model
         static::creating(function (Pedido $pedido) {
             if (empty($pedido->numero)) {
                 $pedido->numero = static::generarNumero($pedido->empresa_id);
+            }
+            // F3-04: la moneda de la empresa en el momento del pedido
+            if (empty($pedido->moneda)) {
+                $pedido->moneda = Empresa::find($pedido->empresa_id)->moneda ?? Dinero::moneda();
             }
             // F2-10: después de tomar el número (la secuencia queda bloqueada hasta el final
             // de la transacción), así dos pedidos simultáneos no se saltan el límite del mes.

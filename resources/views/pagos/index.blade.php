@@ -18,14 +18,14 @@
     <div class="col-md-4">
         <div class="kpi-card" style="background:linear-gradient(135deg,#198754,#146c43)">
             <div class="kpi-label">{{ __('Ingresos Hoy') }}</div>
-            <div class="kpi-value">S/ {{ number_format($resumen['total_hoy'], 2) }}</div>
+            <div class="kpi-value">{{ \App\Support\Dinero::formato($resumen['total_hoy']) }}</div>
             <i class="bi bi-calendar-check kpi-icon"></i>
         </div>
     </div>
     <div class="col-md-4">
         <div class="kpi-card" style="background:linear-gradient(135deg,#0d6efd,#0a58ca)">
             <div class="kpi-label">{{ __('Ingresos del Mes') }}</div>
-            <div class="kpi-value">S/ {{ number_format($resumen['total_mes'], 2) }}</div>
+            <div class="kpi-value">{{ \App\Support\Dinero::formato($resumen['total_mes']) }}</div>
             <i class="bi bi-graph-up kpi-icon"></i>
         </div>
     </div>
@@ -36,7 +36,7 @@
                 @foreach($resumen['por_metodo'] as $m)
                 <div class="d-flex justify-content-between small mb-1">
                     <span><i class="bi bi-circle-fill me-1" style="font-size:0.5rem"></i>{{ \App\Support\Valores::texto($m->metodo) }}</span>
-                    <strong>S/ {{ number_format($m->total, 2) }} <span class="text-muted">({{ $m->cantidad }})</span></strong>
+                    <strong>{{ \App\Support\Dinero::formato($m->total) }} <span class="text-muted">({{ $m->cantidad }})</span></strong>
                 </div>
                 @endforeach
             </div>
@@ -110,8 +110,8 @@
                                 <i class="{{ $pago->metodo_icono }} me-1"></i>{{ \App\Support\Valores::texto($pago->metodo) }}
                             </span>
                         </td>
-                        <td><strong class="text-success">S/ {{ number_format($pago->monto, 2) }}</strong>
-                            @if($pago->vuelto > 0)<div class="text-muted small">{{ __('Vuelto:') }} S/ {{ number_format($pago->vuelto, 2) }}</div>@endif
+                        <td><strong class="text-success">{{ \App\Support\Dinero::formato($pago->monto, $pago->pedido?->moneda) }}</strong>
+                            @if($pago->vuelto > 0)<div class="text-muted small">{{ __('Vuelto:') }} {{ \App\Support\Dinero::formato($pago->vuelto, $pago->pedido?->moneda) }}</div>@endif
                         </td>
                         <td class="small">
                             @if($pago->comprobante_tipo && $pago->comprobante_tipo !== 'ninguno')

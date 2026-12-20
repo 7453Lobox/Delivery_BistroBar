@@ -26,6 +26,7 @@ class EntregaResource extends JsonResource
                 'id' => $pedido->ulid,
                 'numero' => $pedido->numero,
                 'total' => $pedido->total,
+                'moneda' => $pedido->moneda,
                 'tipo_pago' => $pedido->tipo_pago,
                 'direccion' => $pedido->direccion_entrega,
                 'referencia' => $pedido->referencia_entrega,

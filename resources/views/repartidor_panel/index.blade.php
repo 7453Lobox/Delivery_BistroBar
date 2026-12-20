@@ -52,7 +52,7 @@
                     <div class="text-muted small mt-1"><i class="bi bi-geo-alt"></i> {{ $e->pedido->direccion_entrega }}</div>
                 </div>
                 <div class="text-end">
-                    <div class="fw-bold text-success">S/ {{ number_format($e->pedido->total, 2) }}</div>
+                    <div class="fw-bold text-success">{{ \App\Support\Dinero::formato($e->pedido->total, $e->pedido->moneda) }}</div>
                     <small class="text-muted">{{ \App\Support\Valores::texto($e->pedido->tipo_pago) }}</small>
                 </div>
             </div>

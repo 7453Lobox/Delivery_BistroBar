@@ -93,7 +93,7 @@
                                 <span class="text-muted small">{{ __('Sin asignar') }}</span>
                             @endif
                         </td>
-                        <td><strong>S/ {{ number_format($pedido->total, 2) }}</strong></td>
+                        <td><strong>{{ \App\Support\Dinero::formato($pedido->total, $pedido->moneda) }}</strong></td>
                         <td>
                             <span class="badge bg-{{ $pedido->estado_pago === 'pagado' ? 'success' : ($pedido->estado_pago === 'parcial' ? 'warning' : 'danger') }}">
                                 {{ \App\Support\Valores::texto($pedido->estado_pago) }}

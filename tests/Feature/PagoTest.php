@@ -163,7 +163,7 @@ class PagoTest extends TestCase
 
         $this->actingAs($this->operador)->get(route('pedidos.show', $pedido))
             ->assertOk()
-            ->assertSee('Falta por pagar: S/ 30.00')
+            ->assertSee('Falta por pagar: '.\App\Support\Dinero::formato(30, $pedido->fresh()->moneda))
             ->assertSee('max="30"', false);
     }
 }

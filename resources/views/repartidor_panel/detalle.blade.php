@@ -45,12 +45,12 @@
             <div><strong>{{ $i->cantidad }}×</strong> {{ $i->nombre_producto }}
                 @if($i->notas)<br><small class="text-muted">{{ $i->notas }}</small>@endif
             </div>
-            <span>S/ {{ number_format($i->subtotal, 2) }}</span>
+            <span>{{ \App\Support\Dinero::formato($i->subtotal, $entrega->pedido->moneda) }}</span>
         </li>
         @endforeach
         <li class="list-group-item d-flex justify-content-between fw-bold bg-light">
             <span>{{ __('TOTAL A COBRAR') }}</span>
-            <span class="text-success fs-5">S/ {{ number_format($entrega->pedido->total, 2) }}</span>
+            <span class="text-success fs-5">{{ \App\Support\Dinero::formato($entrega->pedido->total, $entrega->pedido->moneda) }}</span>
         </li>
     </ul>
     <div class="card-footer">

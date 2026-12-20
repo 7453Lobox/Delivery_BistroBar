@@ -24,7 +24,7 @@ final class Formato
     }
 
     /** @return array{nombre: string, moneda: string, zona_horaria: string, idioma: string, hora: string, miles: string, decimal: string} */
-    private static function pais(): array
+    public static function pais(): array
     {
         return Paises::datos(EmpresaActual::empresa()->pais ?? Paises::POR_DEFECTO);
     }

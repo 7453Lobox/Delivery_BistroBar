@@ -79,8 +79,8 @@
                             </span>
                             @endif
                         </td>
-                        <td><strong>S/ {{ number_format($p->precio, 2) }}</strong></td>
-                        <td>{{ $p->precio_delivery ? 'S/ ' . number_format($p->precio_delivery, 2) : '—' }}</td>
+                        <td><strong>{{ \App\Support\Dinero::formato($p->precio) }}</strong></td>
+                        <td>{{ $p->precio_delivery ? \App\Support\Dinero::formato($p->precio_delivery) : '—' }}</td>
                         <td>
                             <span class="badge bg-{{ $p->stock > 10 ? 'success' : ($p->stock > 0 ? 'warning' : 'danger') }}">
                                 {{ $p->stock }}

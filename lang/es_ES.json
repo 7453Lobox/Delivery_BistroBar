@@ -15,10 +15,10 @@
     "Para calcular el vuelto": "Para calcular el cambio",
     "RUC:": "NIF:",
     "Registro de pagos y vuelto.": "Registro de pagos y cambio.",
-    "Si el cliente pagó con más, registra S/ :saldo y escribe lo recibido: el vuelto se calcula solo.": "Si el cliente pagó con más, registra S/ :saldo y escribe lo recibido: el cambio se calcula solo.",
+    "Si el cliente pagó con más, registra :saldo y escribe lo recibido: el vuelto se calcula solo.": "Si el cliente pagó con más, registra :saldo y escribe lo recibido: el cambio se calcula solo.",
     "Sube la licencia de conducción: es obligatoria para moto y auto.": "Sube la licencia de conducción: es obligatoria para moto y coche.",
     "Vuelto": "Cambio",
     "Vuelto:": "Cambio:",
     "Vuelto: :monto": "Cambio: :monto",
-    "Vuelto: S/ :monto.": "Cambio: S/ :monto."
+    "Vuelto: :monto.": "Cambio: :monto."
 }

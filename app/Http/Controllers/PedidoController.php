@@ -23,6 +23,7 @@ use App\Services\CuponService;
 use App\Services\NotificacionService;
 use App\Services\PedidoEstadoService;
 use App\Services\StockService;
+use App\Support\Dinero;
 use App\Support\Formato;
 use App\Support\Modulos;
 use Illuminate\Http\Request;
@@ -128,10 +129,10 @@ class PedidoController extends Controller implements HasMiddleware
         // F4-05: costo de envío y pedido mínimo desde la zona (nunca desde el formulario).
         $zona = ! empty($v['zona_id']) && Modulos::activo('zonas') ? Zona::find($v['zona_id']) : null;
         if ($zona && $subtotal < (float) $zona->monto_minimo_pedido) {
-            $mensaje = __('El pedido mínimo para la zona :zona es S/ :minimo (los productos suman S/ :subtotal).', [
+            $mensaje = __('El pedido mínimo para la zona :zona es :minimo (los productos suman :subtotal).', [
                 'zona' => $zona->nombre,
-                'minimo' => number_format((float) $zona->monto_minimo_pedido, 2),
-                'subtotal' => number_format($subtotal, 2),
+                'minimo' => Dinero::formato($zona->monto_minimo_pedido),
+                'subtotal' => Dinero::formato($subtotal),
             ]);
 
             return back()->withErrors(['zona_id' => $mensaje])->with('error', $mensaje)->withInput();
@@ -156,8 +157,8 @@ class PedidoController extends Controller implements HasMiddleware
             if ($descuento > $subtotal) {
                 DB::rollBack();
                 $mensaje = $cupon
-                    ? __('El descuento (cupón + manual) no puede ser mayor que el subtotal de los productos (:subtotal).', ['subtotal' => number_format($subtotal, 2)])
-                    : __('El descuento no puede ser mayor que el subtotal de los productos (:subtotal).', ['subtotal' => number_format($subtotal, 2)]);
+                    ? __('El descuento (cupón + manual) no puede ser mayor que el subtotal de los productos (:subtotal).', ['subtotal' => Dinero::formato($subtotal)])
+                    : __('El descuento no puede ser mayor que el subtotal de los productos (:subtotal).', ['subtotal' => Dinero::formato($subtotal)]);
 
                 return back()->withErrors(['descuento' => $mensaje])->with('error', $mensaje)->withInput();
             }

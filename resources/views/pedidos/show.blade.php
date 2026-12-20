@@ -74,18 +74,18 @@
                             @if($item->notas)<div class="text-muted small">{{ $item->notas }}</div>@endif
                         </td>
                         <td class="text-center"><span class="badge bg-light text-dark border">x{{ $item->cantidad }}</span></td>
-                        <td class="text-end">S/ {{ number_format($item->precio_unitario, 2) }}</td>
-                        <td class="text-end pe-3 fw-semibold">S/ {{ number_format($item->subtotal, 2) }}</td>
+                        <td class="text-end">{{ \App\Support\Dinero::formato($item->precio_unitario, $pedido->moneda) }}</td>
+                        <td class="text-end pe-3 fw-semibold">{{ \App\Support\Dinero::formato($item->subtotal, $pedido->moneda) }}</td>
                     </tr>
                     @endforeach
                     </tbody>
                     <tfoot class="table-light fw-bold">
-                        <tr><td colspan="3" class="text-end ps-3">{{ __('Subtotal:') }}</td><td class="text-end pe-3">S/ {{ number_format($pedido->subtotal, 2) }}</td></tr>
-                        <tr><td colspan="3" class="text-end">{{ __('Delivery:') }}</td><td class="text-end pe-3">S/ {{ number_format($pedido->costo_delivery, 2) }}</td></tr>
+                        <tr><td colspan="3" class="text-end ps-3">{{ __('Subtotal:') }}</td><td class="text-end pe-3">{{ \App\Support\Dinero::formato($pedido->subtotal, $pedido->moneda) }}</td></tr>
+                        <tr><td colspan="3" class="text-end">{{ __('Delivery:') }}</td><td class="text-end pe-3">{{ \App\Support\Dinero::formato($pedido->costo_delivery, $pedido->moneda) }}</td></tr>
                         @if($pedido->descuento > 0)
-                        <tr class="text-danger"><td colspan="3" class="text-end">{{ $pedido->codigo_cupon ? __('Descuento (cupón :codigo):', ['codigo' => $pedido->codigo_cupon]) : __('Descuento:') }}</td><td class="text-end pe-3">- S/ {{ number_format($pedido->descuento, 2) }}</td></tr>
+                        <tr class="text-danger"><td colspan="3" class="text-end">{{ $pedido->codigo_cupon ? __('Descuento (cupón :codigo):', ['codigo' => $pedido->codigo_cupon]) : __('Descuento:') }}</td><td class="text-end pe-3">- {{ \App\Support\Dinero::formato($pedido->descuento, $pedido->moneda) }}</td></tr>
                         @endif
-                        <tr class="table-primary"><td colspan="3" class="text-end fs-5">{{ __('TOTAL:') }}</td><td class="text-end pe-3 fs-5">S/ {{ number_format($pedido->total, 2) }}</td></tr>
+                        <tr class="table-primary"><td colspan="3" class="text-end fs-5">{{ __('TOTAL:') }}</td><td class="text-end pe-3 fs-5">{{ \App\Support\Dinero::formato($pedido->total, $pedido->moneda) }}</td></tr>
                     </tfoot>
                 </table>
             </div>
@@ -229,7 +229,7 @@
             </div>
             <div class="card-body">
                 <div class="mb-2 small"><strong>{{ __('Método:') }}</strong> {{ \App\Support\Valores::texto($pedido->tipo_pago) }}</div>
-                <div class="mb-2 small"><strong>{{ __('Total:') }}</strong> S/ {{ number_format($pedido->total, 2) }}</div>
+                <div class="mb-2 small"><strong>{{ __('Total:') }}</strong> {{ \App\Support\Dinero::formato($pedido->total, $pedido->moneda) }}</div>
                 @php
                     // F4-07: lo que falta por pagar; el servidor no acepta más que esto.
                     $saldoPago = \App\Services\PagoService::saldo($pedido);
@@ -237,14 +237,14 @@
                 @endphp
                 @foreach($pedido->pagos as $pago)
                 <div class="small {{ $pago->estado === 'completado' ? 'text-success' : 'text-muted' }}">
-                    <i class="bi {{ $pago->metodo_icono }} me-1"></i>S/ {{ number_format($pago->monto, 2) }} · {{ \App\Support\Valores::texto($pago->metodo) }}
-                    @if($pago->vuelto > 0)<span class="text-muted">{{ __('(vuelto :monto)', ['monto' => 'S/ '.number_format($pago->vuelto, 2)]) }}</span>@endif
+                    <i class="bi {{ $pago->metodo_icono }} me-1"></i>{{ \App\Support\Dinero::formato($pago->monto, $pedido->moneda) }} · {{ \App\Support\Valores::texto($pago->metodo) }}
+                    @if($pago->vuelto > 0)<span class="text-muted">{{ __('(vuelto :monto)', ['monto' => \App\Support\Dinero::formato($pago->vuelto, $pedido->moneda)]) }}</span>@endif
                     — {{ \App\Support\Formato::diaHora($pago->fecha_pago) }}
                     @if($pago->estado !== 'completado')<span class="badge bg-secondary">{{ $pago->estado }}</span>@endif
                 </div>
                 @endforeach
                 @if($pedido->pagos->isNotEmpty() && $saldoPago > 0)
-                <div class="mt-1 small fw-semibold text-danger">{{ __('Falta por pagar: :monto', ['monto' => 'S/ '.number_format($saldoPago, 2)]) }}</div>
+                <div class="mt-1 small fw-semibold text-danger">{{ __('Falta por pagar: :monto', ['monto' => \App\Support\Dinero::formato($saldoPago, $pedido->moneda)]) }}</div>
                 @endif
                 @if($saldoPago > 0 && ! $sinCobro && \App\Support\Modulos::activo('pagos'))
                 @can('registrar pagos')
@@ -261,13 +261,13 @@
                             <option value="{{ $m }}" {{ old('metodo', $pedido->tipo_pago) === $m ? 'selected' : '' }}>{{ \App\Support\Valores::texto($m) }}</option>
                             @endforeach
                         </select>
-                        <label class="form-label small mb-1" for="pagoMonto">{{ __('Monto (máx. :monto)', ['monto' => 'S/ '.number_format($saldoPago, 2)]) }}</label>
-                        <input type="number" step="0.01" min="0.01" max="{{ $saldoPago }}" name="monto" id="pagoMonto"
+                        <label class="form-label small mb-1" for="pagoMonto">{{ __('Monto (máx. :monto)', ['monto' => \App\Support\Dinero::formato($saldoPago, $pedido->moneda)]) }}</label>
+                        <input type="number" step="{{ \App\Support\Dinero::paso($pedido->moneda) }}" min="0.01" max="{{ $saldoPago }}" name="monto" id="pagoMonto"
                             value="{{ old('monto', number_format($saldoPago, 2, '.', '')) }}"
                             class="form-control form-control-sm mb-2 @error('monto') is-invalid @enderror" required>
                         <div id="grupoRecibido">
                             <label class="form-label small mb-1" for="pagoRecibido">{{ __('Recibido en efectivo (opcional)') }}</label>
-                            <input type="number" step="0.01" min="0" name="recibido" id="pagoRecibido" value="{{ old('recibido') }}"
+                            <input type="number" step="{{ \App\Support\Dinero::paso($pedido->moneda) }}" min="0" name="recibido" id="pagoRecibido" value="{{ old('recibido') }}"
                                 class="form-control form-control-sm mb-1" placeholder="{{ __('Para calcular el vuelto') }}">
                             <div class="small text-muted mb-2" id="pagoVuelto"></div>
                         </div>
@@ -338,7 +338,7 @@
         grupo.style.display = metodo.value === 'efectivo' ? '' : 'none';
         const m = parseFloat(monto.value) || 0, r = parseFloat(recibido.value);
         if (metodo.value !== 'efectivo' || isNaN(r)) { vuelto.textContent = ''; return; }
-        vuelto.textContent = r >= m ? @json(__('Vuelto: :monto')).replace(':monto', 'S/ ' + (r - m).toFixed(2)) : @json(__('Lo recibido es menos que el monto.'));
+        vuelto.textContent = r >= m ? @json(__('Vuelto: :monto')).replace(':monto', CrmDinero.formato(r - m)) : @json(__('Lo recibido es menos que el monto.'));
         vuelto.className = 'small mb-2 ' + (r >= m ? 'text-muted' : 'text-danger');
     }
     [metodo, monto, recibido].forEach(el => el.addEventListener('input', refrescar));

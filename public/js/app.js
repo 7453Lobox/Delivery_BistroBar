@@ -10,7 +10,44 @@
  *   <select data-autoenviar="con-valor">          ...solo si eligió un valor
  *   <input type="file" data-vista-previa="#id">   muestra la imagen elegida en los
  *                                                 [data-vista-img] de #id antes de subirla
+ *
+ * F3-04: CrmDinero.formato(n) escribe un monto con la moneda de la empresa
+ * (<meta name="crm-moneda">, de App\Support\Dinero::paraJs()): "$ 25.000", "12,50 €".
  */
+window.CrmDinero = (function () {
+    'use strict';
+
+    let datos = null;
+    function config() {
+        if (datos) {
+            return datos;
+        }
+        const meta = document.querySelector('meta[name="crm-moneda"]');
+        try {
+            datos = JSON.parse(meta ? meta.content : '');
+        } catch (e) {
+            datos = null;
+        }
+        datos = datos || { codigo: 'COP', simbolo: '$', decimales: 0, despues: false, miles: '.', decimal: ',' };
+        return datos;
+    }
+
+    function numero(valor) {
+        const c = config();
+        const n = Number(valor) || 0;
+        const partes = Math.abs(n).toFixed(c.decimales).split('.');
+        const entero = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, c.miles);
+        const texto = partes.length > 1 ? entero + c.decimal + partes[1] : entero;
+        return (n < 0 && /[1-9]/.test(texto) ? '-' : '') + texto;
+    }
+
+    function formato(valor) {
+        const c = config();
+        return c.despues ? numero(valor) + ' ' + c.simbolo : c.simbolo + ' ' + numero(valor);
+    }
+
+    return { formato: formato, numero: numero, config: config };
+})();
 (function () {
     'use strict';
 

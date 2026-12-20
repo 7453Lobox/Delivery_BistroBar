@@ -61,10 +61,10 @@
                 <div class="card-header">{{ __('Resumen') }}</div>
                 <div class="card-body">
                     <table class="table table-sm mb-0">
-                        <tr><td>{{ __('Subtotal') }}</td><td class="text-end">S/ {{ number_format($pedido->subtotal,2) }}</td></tr>
-                        <tr><td>{{ __('Delivery') }}</td><td class="text-end">S/ {{ number_format($pedido->costo_delivery,2) }}</td></tr>
-                        <tr><td>{{ __('Descuento') }}</td><td class="text-end">- S/ {{ number_format($pedido->descuento,2) }}</td></tr>
-                        <tr class="fw-bold border-top"><td>{{ __('Total') }}</td><td class="text-end">S/ {{ number_format($pedido->total,2) }}</td></tr>
+                        <tr><td>{{ __('Subtotal') }}</td><td class="text-end">{{ \App\Support\Dinero::formato($pedido->subtotal, $pedido->moneda) }}</td></tr>
+                        <tr><td>{{ __('Delivery') }}</td><td class="text-end">{{ \App\Support\Dinero::formato($pedido->costo_delivery, $pedido->moneda) }}</td></tr>
+                        <tr><td>{{ __('Descuento') }}</td><td class="text-end">- {{ \App\Support\Dinero::formato($pedido->descuento, $pedido->moneda) }}</td></tr>
+                        <tr class="fw-bold border-top"><td>{{ __('Total') }}</td><td class="text-end">{{ \App\Support\Dinero::formato($pedido->total, $pedido->moneda) }}</td></tr>
                     </table>
                 </div>
             </div>

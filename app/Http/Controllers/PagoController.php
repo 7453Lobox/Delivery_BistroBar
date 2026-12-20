@@ -6,6 +6,7 @@ use App\Http\Requests\Pagos\RegistrarPagoRequest;
 use App\Models\Pago;
 use App\Models\Pedido;
 use App\Services\PagoService;
+use App\Support\Dinero;
 use App\Support\Formato;
 use Illuminate\Http\Request;
 
@@ -46,11 +47,12 @@ class PagoController extends Controller
         $datos = $request->validated();
 
         // F4-07: en transacción, con control de sobrepago y vuelto calculado en el servidor.
-        $pago = $pagos->registrar(Pedido::findOrFail($datos['pedido_id']), $datos, $request->user());
+        $pedido = Pedido::findOrFail($datos['pedido_id']);
+        $pago = $pagos->registrar($pedido, $datos, $request->user());
 
-        $mensaje = __('Pago de S/ :monto registrado.', ['monto' => number_format((float) $pago->monto, 2)]);
+        $mensaje = __('Pago de :monto registrado.', ['monto' => Dinero::formato($pago->monto, $pedido->moneda)]);
         if ((float) $pago->vuelto > 0) {
-            $mensaje .= ' '.__('Vuelto: S/ :monto.', ['monto' => number_format((float) $pago->vuelto, 2)]);
+            $mensaje .= ' '.__('Vuelto: :monto.', ['monto' => Dinero::formato($pago->vuelto, $pedido->moneda)]);
         }
 
         return back()->with('success', $mensaje);

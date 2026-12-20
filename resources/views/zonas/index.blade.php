@@ -35,9 +35,9 @@
                                 <strong>{{ $z->nombre }}</strong>
                                 @if($z->distrito)<div class="text-muted small">{{ $z->distrito }}</div>@endif
                             </td>
-                            <td><span class="badge bg-success">S/ {{ number_format($z->costo_delivery, 2) }}</span></td>
+                            <td><span class="badge bg-success">{{ \App\Support\Dinero::formato($z->costo_delivery) }}</span></td>
                             <td>{{ __(':minutos min', ['minutos' => $z->tiempo_estimado_min]) }}</td>
-                            <td>S/ {{ number_format($z->monto_minimo_pedido, 2) }}</td>
+                            <td>{{ \App\Support\Dinero::formato($z->monto_minimo_pedido) }}</td>
                             <td><span class="badge bg-{{ $z->activo ? 'success' : 'secondary' }}">{{ $z->activo ? __('Activa') : __('Inactiva') }}</span></td>
                             <td class="text-end pe-3">
                                 <button class="btn btn-sm btn-outline-warning" data-zona="{{ $z->toJson() }}"><i class="bi bi-pencil"></i></button>
@@ -73,8 +73,8 @@
                     </div>
                     <div class="row g-2">
                         <div class="col-6">
-                            <label class="form-label fw-semibold small">{{ __('Costo') }} S/ *</label>
-                            <input type="number" step="0.50" name="costo_delivery" id="zCosto" class="form-control" required value="0">
+                            <label class="form-label fw-semibold small">{{ __('Costo') }} ({{ \App\Support\Dinero::simbolo() }}) *</label>
+                            <input type="number" step="{{ \App\Support\Dinero::paso() }}" name="costo_delivery" id="zCosto" class="form-control" required value="0">
                         </div>
                         <div class="col-6">
                             <label class="form-label fw-semibold small">{{ __('Tiempo (min)') }} *</label>
@@ -83,7 +83,7 @@
                     </div>
                     <div class="mb-2 mt-2">
                         <label class="form-label fw-semibold small">{{ __('Monto mínimo de pedido') }}</label>
-                        <input type="number" step="0.50" name="monto_minimo_pedido" id="zMinimo" class="form-control" value="0">
+                        <input type="number" step="{{ \App\Support\Dinero::paso() }}" name="monto_minimo_pedido" id="zMinimo" class="form-control" value="0">
                     </div>
                     <div class="mb-2">
                         <label class="form-label fw-semibold small">{{ __('Descripción / referencia') }}</label>

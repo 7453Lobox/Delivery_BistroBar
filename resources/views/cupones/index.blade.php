@@ -39,12 +39,12 @@
                     <td>
                         @if($c->tipo === 'porcentaje')
                             <span class="badge bg-warning">{{ rtrim(rtrim($c->valor,'0'),'.') }}% {{ __('OFF') }}</span>
-                            @if($c->descuento_maximo)<small class="text-muted d-block">{{ __('Máx') }} S/ {{ $c->descuento_maximo }}</small>@endif
+                            @if($c->descuento_maximo)<small class="text-muted d-block">{{ __('Máx') }} {{ \App\Support\Dinero::formato($c->descuento_maximo) }}</small>@endif
                         @else
-                            <span class="badge bg-success">S/ {{ $c->valor }}</span>
+                            <span class="badge bg-success">{{ \App\Support\Dinero::formato($c->valor) }}</span>
                         @endif
                     </td>
-                    <td>S/ {{ number_format($c->monto_minimo, 2) }}</td>
+                    <td>{{ \App\Support\Dinero::formato($c->monto_minimo) }}</td>
                     <td><small>
                         {{ $c->valido_desde ? $c->valido_desde->format('d/m') : '—' }}
                          {{ __('a') }}
@@ -91,20 +91,20 @@
                         <label class="form-label fw-semibold">{{ __('Tipo') }} *</label>
                         <select name="tipo" id="cTipo" class="form-select">
                             <option value="porcentaje">{{ __('Porcentaje') }} (%)</option>
-                            <option value="monto">{{ __('Monto fijo') }} (S/)</option>
+                            <option value="monto">{{ __('Monto fijo') }} ({{ \App\Support\Dinero::simbolo() }})</option>
                         </select>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-semibold">{{ __('Valor') }} *</label>
-                        <input type="number" step="0.01" name="valor" id="cValor" class="form-control" required>
+                        <input type="number" step="{{ \App\Support\Dinero::paso() }}" name="valor" id="cValor" class="form-control" required>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-semibold">{{ __('Descuento máximo') }}</label>
-                        <input type="number" step="0.01" name="descuento_maximo" id="cMax" class="form-control">
+                        <input type="number" step="{{ \App\Support\Dinero::paso() }}" name="descuento_maximo" id="cMax" class="form-control">
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-semibold">{{ __('Monto mínimo de pedido') }}</label>
-                        <input type="number" step="0.01" name="monto_minimo" id="cMin" class="form-control" value="0">
+                        <input type="number" step="{{ \App\Support\Dinero::paso() }}" name="monto_minimo" id="cMin" class="form-control" value="0">
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-semibold">{{ __('Usos máximos') }}</label>

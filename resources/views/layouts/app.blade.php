@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    {{-- F3-04: moneda de la empresa para CrmDinero.formato() en public/js/app.js --}}
+    <meta name="crm-moneda" content="{{ json_encode(\App\Support\Dinero::paraJs()) }}">
     @php $marca = \App\Support\Marca::actual(); @endphp
     <title>@yield('title', __('Dashboard')) - {{ $marca['nombre'] }}</title>
     <!-- Bootstrap 5 -->

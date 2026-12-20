@@ -74,13 +74,13 @@
                 <div class="card-header">{{ __('Precios') }}</div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">{{ __('Precio Base (S/) *') }}</label>
-                        <input type="number" step="0.01" name="precio" value="{{ old('precio') }}" class="form-control @error('precio') is-invalid @enderror" required>
+                        <label class="form-label fw-semibold">{{ __('Precio Base (:moneda) *', ['moneda' => \App\Support\Dinero::simbolo()]) }}</label>
+                        <input type="number" step="{{ \App\Support\Dinero::paso() }}" name="precio" value="{{ old('precio') }}" class="form-control @error('precio') is-invalid @enderror" required>
                         @error('precio')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">{{ __('Precio Delivery (S/)') }}</label>
-                        <input type="number" step="0.01" name="precio_delivery" value="{{ old('precio_delivery') }}" class="form-control">
+                        <label class="form-label fw-semibold">{{ __('Precio Delivery (:moneda)', ['moneda' => \App\Support\Dinero::simbolo()]) }}</label>
+                        <input type="number" step="{{ \App\Support\Dinero::paso() }}" name="precio_delivery" value="{{ old('precio_delivery') }}" class="form-control">
                         <div class="form-text">{{ __('Si se deja vacío, se usa el precio base') }}</div>
                     </div>
                     <div class="form-check form-switch mb-3">

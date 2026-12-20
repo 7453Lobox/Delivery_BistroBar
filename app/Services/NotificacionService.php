@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Mail\CorreoTexto;
 use App\Models\Configuracion;
 use App\Models\Pedido;
+use App\Support\Dinero;
 use App\Support\Modulos;
 use Illuminate\Support\Facades\Mail;
 
@@ -54,7 +55,7 @@ class NotificacionService
         $datos = ['nombre' => $nombre, 'numero' => $pedido->numero, 'empresa' => $empresa];
 
         return match ($pedido->estado) {
-            'confirmado' => __('Hola :nombre, tu pedido *:numero* fue *confirmado*. Total: S/ :total. ¡Lo estamos preparando! — :empresa', $datos + ['total' => number_format((float) $pedido->total, 2)]),
+            'confirmado' => __('Hola :nombre, tu pedido *:numero* fue *confirmado*. Total: :total. ¡Lo estamos preparando! — :empresa', $datos + ['total' => Dinero::formato($pedido->total, $pedido->moneda)]),
             'preparando' => __('Hola :nombre, estamos preparando tu pedido *:numero*. Pronto saldrá hacia ti. — :empresa', $datos),
             'listo' => __('Tu pedido *:numero* está listo y será asignado al repartidor. — :empresa', $datos),
             'en_camino' => __('¡Tu pedido *:numero* va en camino! 🛵', $datos).' '.($pedido->repartidor ? __('Repartidor: :repartidor.', ['repartidor' => $pedido->repartidor->nombre]) : '').

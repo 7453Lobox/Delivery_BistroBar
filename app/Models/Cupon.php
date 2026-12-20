@@ -7,6 +7,7 @@ use App\Exceptions\CuponInvalido;
 use App\Models\Concerns\PerteneceAEmpresa;
 use App\Models\Concerns\RegistraActividad;
 use App\Models\Concerns\TieneUlid;
+use App\Support\Dinero;
 use App\Support\Formato;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -68,7 +69,7 @@ class Cupon extends Model
             throw new CuponInvalido(__('El cupón ya alcanzó su límite de usos.'));
         }
         if (round($subtotal, 2) < (float) $this->monto_minimo) {
-            throw new CuponInvalido(__('Este cupón pide un subtotal mínimo de :monto.', ['monto' => 'S/ '.number_format((float) $this->monto_minimo, 2)]));
+            throw new CuponInvalido(__('Este cupón pide un subtotal mínimo de :monto.', ['monto' => Dinero::formato($this->monto_minimo)]));
         }
         if ($this->solo_primer_pedido) {
             if (! $cliente) {

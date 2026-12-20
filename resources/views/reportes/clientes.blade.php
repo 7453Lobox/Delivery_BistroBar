@@ -62,7 +62,7 @@
                         <span class="badge bg-{{ $tipoBadge }}">{{ \App\Support\Valores::texto($c->tipo) }}</span>
                     </td>
                     <td class="text-center"><span class="badge bg-primary">{{ $c->pedidos_periodo }}</span></td>
-                    <td class="text-end pe-3 fw-bold text-success">S/ {{ number_format($c->gasto_periodo ?? 0, 2) }}</td>
+                    <td class="text-end pe-3 fw-bold text-success">{{ \App\Support\Dinero::formato($c->gasto_periodo ?? 0) }}</td>
                 </tr>
                 @empty
                 <tr><td colspan="6" class="text-center text-muted py-4">{{ __('Sin datos en este período') }}</td></tr>

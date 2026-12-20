@@ -53,7 +53,7 @@
                         <small class="text-muted">{{ __('Total Pedidos') }}</small>
                     </div>
                     <div class="col-6">
-                        <div class="fw-bold fs-4 text-success">S/ {{ number_format($cliente->total_gastado, 2) }}</div>
+                        <div class="fw-bold fs-4 text-success">{{ \App\Support\Dinero::formato($cliente->total_gastado) }}</div>
                         <small class="text-muted">{{ __('Total Gastado') }}</small>
                     </div>
                 </div>
@@ -88,7 +88,7 @@
                                 </td>
                                 <td class="small text-muted">{{ \App\Support\Formato::fechaHora($pedido->created_at) }}</td>
                                 <td class="small">{{ __(':cantidad producto(s)', ['cantidad' => $pedido->items->count()]) }}</td>
-                                <td><strong>S/ {{ number_format($pedido->total, 2) }}</strong></td>
+                                <td><strong>{{ \App\Support\Dinero::formato($pedido->total, $pedido->moneda) }}</strong></td>
                                 <td><span class="badge bg-{{ $pedido->estado_pago === 'pagado' ? 'success' : ($pedido->estado_pago === 'parcial' ? 'warning' : 'danger') }}">
                                     {{ \App\Support\Valores::texto($pedido->estado_pago) }}
                                 </span></td>

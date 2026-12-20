@@ -76,20 +76,20 @@
             <tr>
                 <td>{{ $i->cantidad }}</td>
                 <td>{{ $i->nombre_producto }}@if($i->notas)<br><small style="color:#888">{{ $i->notas }}</small>@endif</td>
-                <td class="text-right">S/ {{ number_format($i->precio_unitario, 2) }}</td>
-                <td class="text-right">S/ {{ number_format($i->subtotal, 2) }}</td>
+                <td class="text-right">{{ \App\Support\Dinero::formato($i->precio_unitario, $pedido->moneda) }}</td>
+                <td class="text-right">{{ \App\Support\Dinero::formato($i->subtotal, $pedido->moneda) }}</td>
             </tr>
             @endforeach
         </tbody>
     </table>
 
     <table class="totals">
-        <tr><td>{{ __('Subtotal:') }}</td><td class="text-right">S/ {{ number_format($pedido->subtotal,2) }}</td></tr>
-        <tr><td>{{ __('Delivery:') }}</td><td class="text-right">S/ {{ number_format($pedido->costo_delivery,2) }}</td></tr>
+        <tr><td>{{ __('Subtotal:') }}</td><td class="text-right">{{ \App\Support\Dinero::formato($pedido->subtotal, $pedido->moneda) }}</td></tr>
+        <tr><td>{{ __('Delivery:') }}</td><td class="text-right">{{ \App\Support\Dinero::formato($pedido->costo_delivery, $pedido->moneda) }}</td></tr>
         @if($pedido->descuento > 0)
-        <tr><td>{{ __('Descuento:') }}</td><td class="text-right">- S/ {{ number_format($pedido->descuento,2) }}</td></tr>
+        <tr><td>{{ __('Descuento:') }}</td><td class="text-right">- {{ \App\Support\Dinero::formato($pedido->descuento, $pedido->moneda) }}</td></tr>
         @endif
-        <tr class="total"><td>{{ __('TOTAL:') }}</td><td class="text-right">S/ {{ number_format($pedido->total,2) }}</td></tr>
+        <tr class="total"><td>{{ __('TOTAL:') }}</td><td class="text-right">{{ \App\Support\Dinero::formato($pedido->total, $pedido->moneda) }}</td></tr>
     </table>
 
     <div style="clear:both"></div>

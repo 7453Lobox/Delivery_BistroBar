@@ -8,6 +8,7 @@ use App\Http\Requests\Cupones\ValidarCuponRequest;
 use App\Models\Cliente;
 use App\Models\Cupon;
 use App\Services\CuponService;
+use App\Support\Dinero;
 
 class CuponController extends Controller
 {
@@ -67,7 +68,7 @@ class CuponController extends Controller
             'ok' => true,
             'codigo' => $cupon->codigo,
             'descuento' => $descuento,
-            'mensaje' => __('Descuento del cupón: S/ :monto', ['monto' => number_format($descuento, 2)]),
+            'mensaje' => __('Descuento del cupón: :monto', ['monto' => Dinero::formato($descuento)]),
         ]);
     }
 

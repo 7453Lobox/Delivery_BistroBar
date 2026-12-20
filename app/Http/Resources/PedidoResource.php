@@ -31,6 +31,7 @@ class PedidoResource extends JsonResource
             'descuento' => $this->descuento,
             'codigo_cupon' => $this->codigo_cupon,
             'total' => $this->total,
+            'moneda' => $this->moneda, // F3-04: ISO 4217
             'direccion' => $this->direccion_entrega,
             'referencia' => $this->referencia_entrega,
             'distrito' => $this->distrito_entrega,
