@@ -110,13 +110,14 @@ return [
             /*
              * The disk names on which the backups will be stored.
              */
-            // Discos donde se guardan las copias (BACKUP_DISCOS=local,s3 para guardar también fuera del servidor)
+            // Discos donde se guardan las copias (F1-22: BACKUP_DISCOS=local,r2 para copiar también a Cloudflare R2)
             'disks' => explode(',', env('BACKUP_DISCOS', 'local')),
 
             /*
              * Determines whether to allow backups to continue when some targets fail instead of failing completely.
              */
-            'continue_on_failure' => false,
+            // Si R2 falla, la copia local se conserva y llega el correo de fallo.
+            'continue_on_failure' => true,
         ],
 
         /*

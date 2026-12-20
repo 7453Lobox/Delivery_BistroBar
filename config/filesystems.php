@@ -49,6 +49,20 @@ return [
             'report' => false,
         ],
 
+        // F1-22: copia de los backups fuera del servidor (Cloudflare R2, compatible con S3).
+        // Se activa con BACKUP_DISCOS=local,r2. Prueba: php artisan crm:probar-r2
+        'r2' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => env('R2_BUCKET'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'throw' => true,
+            'report' => true,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

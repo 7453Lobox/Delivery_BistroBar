@@ -1212,5 +1212,9 @@
     "Ej.: Malasaña": "Ej.: Malasaña",
     "Ej.: Miraflores": "Ej.: Miraflores",
     "El código postal no es válido.": "El código postal no es válido.",
-    "Recuperación desde otra dirección": "Recuperación desde otra dirección"
+    "Recuperación desde otra dirección": "Recuperación desde otra dirección",
+    "El backup no trae un volcado de la base de datos.": "El backup no trae un volcado de la base de datos.",
+    "El volcado :archivo está dañado.": "El volcado :archivo está dañado.",
+    "No se pudo abrir el backup :archivo.": "No se pudo abrir el backup :archivo.",
+    "No se pudo leer el volcado del backup: revisa BACKUP_ARCHIVE_PASSWORD.": "No se pudo leer el volcado del backup: revisa BACKUP_ARCHIVE_PASSWORD."
 }
