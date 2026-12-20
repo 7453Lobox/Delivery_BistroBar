@@ -77,7 +77,7 @@
                         </div>
                         <div class="col-md-4">
                             <label class="form-label fw-semibold">{{ __('Zona Asignada') }}</label>
-                            <input type="text" name="zona_asignada" value="{{ old('zona_asignada') }}" class="form-control" placeholder="{{ __('Miraflores, San Isidro...') }}">
+                            <input type="text" name="zona_asignada" value="{{ old('zona_asignada') }}" class="form-control" placeholder="{{ \App\Support\Direccion::ejemploSector() }}">
                         </div>
                     </div>
                 </div>

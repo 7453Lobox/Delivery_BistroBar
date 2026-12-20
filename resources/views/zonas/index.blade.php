@@ -20,7 +20,7 @@
                 <table class="table table-hover mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th class="ps-3">{{ __('Distrito / Zona') }}</th>
+                            <th class="ps-3">{{ \App\Support\Direccion::sector().' / '.__('Zona') }}</th>
                             <th>{{ __('Costo') }}</th>
                             <th>{{ __('Tiempo') }}</th>
                             <th>{{ __('Mínimo') }}</th>
@@ -65,11 +65,11 @@
                     <input type="hidden" name="_method" id="zMethod" value="POST">
                     <div class="mb-2">
                         <label class="form-label fw-semibold small">{{ __('Nombre de la zona') }} *</label>
-                        <input type="text" name="nombre" id="zNombre" class="form-control" placeholder="{{ __('Ej: Centro - San Isidro') }}" required>
+                        <input type="text" name="nombre" id="zNombre" class="form-control" placeholder="{{ __('Ej.: Centro') }}" required>
                     </div>
                     <div class="mb-2">
-                        <label class="form-label fw-semibold small">{{ __('Distrito') }}</label>
-                        <input type="text" name="distrito" id="zDistrito" class="form-control" placeholder="{{ __('San Isidro') }}">
+                        <label class="form-label fw-semibold small">{{ \App\Support\Direccion::sector() }}</label>
+                        <input type="text" name="distrito" id="zDistrito" class="form-control" placeholder="{{ \App\Support\Direccion::ejemploSector() }}">
                     </div>
                     <div class="row g-2">
                         <div class="col-6">

@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Entrega;
+use App\Support\Direccion;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -30,6 +31,8 @@ class EntregaResource extends JsonResource
                 'tipo_pago' => $pedido->tipo_pago,
                 'direccion' => $pedido->direccion_entrega,
                 'referencia' => $pedido->referencia_entrega,
+                // F3-06: dirección completa en el orden del país (para el mapa del repartidor)
+                'direccion_completa' => Direccion::paraMapa($pedido->direccion_entrega, $pedido->distrito_entrega, $pedido->ciudad_entrega, $pedido->codigo_postal_entrega),
                 'cliente' => [
                     'nombre' => $pedido->cliente->nombre,
                     'telefono' => $pedido->cliente->telefono,

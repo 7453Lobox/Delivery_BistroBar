@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Clientes;
 
 use App\Http\Requests\SolicitudFormulario;
+use App\Rules\CodigoPostalValido;
 use App\Rules\TelefonoValido;
 use App\Support\EnEmpresa;
 
@@ -24,6 +25,7 @@ class GuardarClienteRequest extends SolicitudFormulario
             'referencia' => 'nullable|string|max:255',
             'distrito' => 'nullable|string|max:80',
             'ciudad' => 'nullable|string|max:80',
+            'codigo_postal' => ['nullable', 'string', 'max:10', new CodigoPostalValido], // F3-06
             'tipo' => 'required|in:regular,frecuente,vip',
             'notas' => 'nullable|string|max:2000',
             'activo' => 'sometimes|boolean',

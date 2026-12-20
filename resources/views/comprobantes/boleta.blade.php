@@ -55,7 +55,7 @@
         <div class="col-half">
             <div class="box">
                 <div class="label">{{ __('Entrega') }}</div>
-                {{ $pedido->direccion_entrega }}<br>
+                {{ \App\Support\Direccion::linea($pedido->direccion_entrega, $pedido->distrito_entrega, $pedido->ciudad_entrega, $pedido->codigo_postal_entrega) }}<br>
                 @if($pedido->referencia_entrega)<small>{{ __('Ref:') }} {{ $pedido->referencia_entrega }}</small><br>@endif
                 @if($pedido->repartidor){{ __('Repartidor:') }} <strong>{{ $pedido->repartidor->nombre }}</strong>@endif
             </div>

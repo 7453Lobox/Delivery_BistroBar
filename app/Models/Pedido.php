@@ -32,7 +32,7 @@ class Pedido extends Model
 
     protected $fillable = [
         'numero', 'cliente_id', 'user_id', 'repartidor_id',
-        'direccion_entrega', 'referencia_entrega', 'distrito_entrega', 'zona_id',
+        'direccion_entrega', 'referencia_entrega', 'distrito_entrega', 'ciudad_entrega', 'codigo_postal_entrega', 'zona_id',
         'estado', 'tipo_pago', 'estado_pago',
         'subtotal', 'costo_delivery', 'descuento', 'cupon_id', 'codigo_cupon', 'total',
         'notas', 'motivo_cancelacion', 'fecha_programada', 'fecha_entrega',

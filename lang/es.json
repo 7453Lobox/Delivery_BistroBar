@@ -1194,5 +1194,22 @@
     "Precio Delivery (:moneda)": "Precio Delivery (:moneda)",
     "Si el cliente pagó con más, registra :saldo y escribe lo recibido: el vuelto se calcula solo.": "Si el cliente pagó con más, registra :saldo y escribe lo recibido: el vuelto se calcula solo.",
     "Vuelto: :monto.": "Vuelto: :monto.",
-    "El teléfono no es válido. Si es de otro país, escríbelo con su prefijo (+57, +52, +34...).": "El teléfono no es válido. Si es de otro país, escríbelo con su prefijo (+57, +52, +34...)."
+    "El teléfono no es válido. Si es de otro país, escríbelo con su prefijo (+57, +52, +34...).": "El teléfono no es válido. Si es de otro país, escríbelo con su prefijo (+57, +52, +34...).",
+    "Barrio": "Barrio",
+    "Colonia": "Colonia",
+    "Código postal": "Código postal",
+    "Ej.: Av. Larco 123, Dpto. 401": "Ej.: Av. Larco 123, Dpto. 401",
+    "Ej.: Av. Reforma 123, Int. 4": "Ej.: Av. Reforma 123, Int. 4",
+    "Ej.: Bogotá": "Ej.: Bogotá",
+    "Ej.: Calle 45 # 12-30, Apto 301": "Ej.: Calle 45 # 12-30, Apto 301",
+    "Ej.: Calle Mayor 10, 3.º B": "Ej.: Calle Mayor 10, 3.º B",
+    "Ej.: Centro": "Ej.: Centro",
+    "Ej.: Chapinero": "Ej.: Chapinero",
+    "Ej.: Ciudad de México": "Ej.: Ciudad de México",
+    "Ej.: Juárez": "Ej.: Juárez",
+    "Ej.: Lima": "Ej.: Lima",
+    "Ej.: Madrid": "Ej.: Madrid",
+    "Ej.: Malasaña": "Ej.: Malasaña",
+    "Ej.: Miraflores": "Ej.: Miraflores",
+    "El código postal no es válido.": "El código postal no es válido."
 }

@@ -27,7 +27,7 @@
     <div>{{ __('Fecha:') }} {{ \App\Support\Formato::fechaHora($pedido->created_at) }}</div>
     <div>{{ __('Cliente:') }} {{ $pedido->cliente->nombre }}</div>
     @if($pedido->cliente->telefono)<div>{{ __('Tel:') }} {{ \App\Support\Telefono::mostrar($pedido->cliente->telefono) }}</div>@endif
-    <div>{{ __('Direccion:') }} {{ $pedido->direccion_entrega }}</div>
+    <div>{{ __('Direccion:') }} {{ \App\Support\Direccion::linea($pedido->direccion_entrega, $pedido->distrito_entrega, $pedido->ciudad_entrega, $pedido->codigo_postal_entrega) }}</div>
     @if($pedido->repartidor)<div>{{ __('Repartidor:') }} {{ $pedido->repartidor->nombre }}</div>@endif
 
     <hr>

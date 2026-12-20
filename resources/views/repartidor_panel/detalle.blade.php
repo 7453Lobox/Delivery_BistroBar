@@ -29,9 +29,9 @@
         </a>
         @endif
         <hr>
-        <div><i class="bi bi-geo-alt me-1"></i><strong>{{ __('Dirección:') }}</strong> {{ $entrega->pedido->direccion_entrega }}</div>
+        <div><i class="bi bi-geo-alt me-1"></i><strong>{{ __('Dirección:') }}</strong> {{ \App\Support\Direccion::linea($entrega->pedido->direccion_entrega, $entrega->pedido->distrito_entrega, $entrega->pedido->ciudad_entrega, $entrega->pedido->codigo_postal_entrega) }}</div>
         @if($entrega->pedido->referencia_entrega)<div class="text-muted small">{{ __('Ref: :referencia', ['referencia' => $entrega->pedido->referencia_entrega]) }}</div>@endif
-        <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($entrega->pedido->direccion_entrega) }}" target="_blank" class="btn btn-sm btn-primary mt-2">
+        <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode(\App\Support\Direccion::paraMapa($entrega->pedido->direccion_entrega, $entrega->pedido->distrito_entrega, $entrega->pedido->ciudad_entrega, $entrega->pedido->codigo_postal_entrega)) }}" target="_blank" class="btn btn-sm btn-primary mt-2">
             <i class="bi bi-map me-1"></i>{{ __('Abrir en Google Maps') }}
         </a>
     </div>

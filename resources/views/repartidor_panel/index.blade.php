@@ -49,7 +49,7 @@
                             <a href="{{ \App\Support\Telefono::enlace($e->pedido->cliente->telefono) }}" class="ms-2"><i class="bi bi-telephone"></i> {{ \App\Support\Telefono::mostrar($e->pedido->cliente->telefono) }}</a>
                         @endif
                     </div>
-                    <div class="text-muted small mt-1"><i class="bi bi-geo-alt"></i> {{ $e->pedido->direccion_entrega }}</div>
+                    <div class="text-muted small mt-1"><i class="bi bi-geo-alt"></i> {{ \App\Support\Direccion::linea($e->pedido->direccion_entrega, $e->pedido->distrito_entrega, $e->pedido->ciudad_entrega, $e->pedido->codigo_postal_entrega) }}</div>
                 </div>
                 <div class="text-end">
                     <div class="fw-bold text-success">{{ \App\Support\Dinero::formato($e->pedido->total, $e->pedido->moneda) }}</div>

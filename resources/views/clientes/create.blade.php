@@ -64,7 +64,7 @@
                     <div class="row g-3">
                         <div class="col-12">
                             <label class="form-label fw-semibold">{{ __('Dirección Completa') }} <span class="text-danger">*</span></label>
-                            <textarea name="direccion" rows="2" class="form-control @error('direccion') is-invalid @enderror" required>{{ old('direccion') }}</textarea>
+                            <textarea name="direccion" rows="2" class="form-control @error('direccion') is-invalid @enderror" placeholder="{{ \App\Support\Direccion::ejemplo() }}" required>{{ old('direccion') }}</textarea>
                             @error('direccion')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-12">
@@ -72,13 +72,20 @@
                             <input type="text" name="referencia" value="{{ old('referencia') }}" class="form-control" placeholder="{{ __('Ej: Frente al parque, casa azul...') }}">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">{{ __('Distrito') }}</label>
-                            <input type="text" name="distrito" value="{{ old('distrito') }}" class="form-control" placeholder="{{ __('Ej: Miraflores') }}">
+                            <label class="form-label fw-semibold">{{ \App\Support\Direccion::sector() }}</label>
+                            <input type="text" name="distrito" value="{{ old('distrito') }}" class="form-control" placeholder="{{ \App\Support\Direccion::ejemploSector() }}">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">{{ __('Ciudad') }}</label>
-                            <input type="text" name="ciudad" value="{{ old('ciudad', 'Lima') }}" class="form-control">
+                            <input type="text" name="ciudad" value="{{ old('ciudad') }}" class="form-control" placeholder="{{ \App\Support\Direccion::ejemploCiudad() }}">
                         </div>
+                        @if(\App\Support\Direccion::usaCodigoPostal())
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">{{ __('Código postal') }}</label>
+                            <input type="text" name="codigo_postal" value="{{ old('codigo_postal') }}" maxlength="10" class="form-control @error('codigo_postal') is-invalid @enderror">
+                            @error('codigo_postal')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        @endif
                     </div>
                 </div>
             </div>

@@ -4,6 +4,7 @@ namespace App\Http\Requests\Pedidos;
 
 use App\Http\Requests\SolicitudFormulario;
 use App\Models\Zona;
+use App\Rules\CodigoPostalValido;
 use App\Support\EnEmpresa;
 use App\Support\Modulos;
 
@@ -17,6 +18,8 @@ class CrearPedidoRequest extends SolicitudFormulario
             'direccion_entrega' => 'required|string|max:500',
             'referencia_entrega' => 'nullable|string|max:255',
             'distrito_entrega' => 'nullable|string|max:80',
+            'ciudad_entrega' => 'nullable|string|max:80', // F3-06
+            'codigo_postal_entrega' => ['nullable', 'string', 'max:10', new CodigoPostalValido],
             'tipo_pago' => 'required|in:efectivo,tarjeta,transferencia,yape,plin',
             // F4-05: con zonas activas el costo sale de la zona; sin zonas se escribe a mano.
             // F2-09: sin el módulo de zonas, la zona no se pide y se ignora.

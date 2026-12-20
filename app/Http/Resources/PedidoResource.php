@@ -35,6 +35,8 @@ class PedidoResource extends JsonResource
             'direccion' => $this->direccion_entrega,
             'referencia' => $this->referencia_entrega,
             'distrito' => $this->distrito_entrega,
+            'ciudad' => $this->ciudad_entrega, // F3-06
+            'codigo_postal' => $this->codigo_postal_entrega,
             'notas' => $this->notas,
             'creado' => $this->created_at?->toIso8601String(),
             'fecha_entrega' => $this->fecha_entrega?->toIso8601String(),

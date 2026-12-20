@@ -41,6 +41,8 @@
                                 <option value="{{ $c->id }}"
                                     data-dir="{{ $c->direccion }}"
                                     data-dist="{{ $c->distrito }}"
+                                    data-ciudad="{{ $c->ciudad }}"
+                                    data-cp="{{ $c->codigo_postal }}"
                                     data-tel="{{ \App\Support\Telefono::mostrar($c->telefono) }}"
                                     {{ request('cliente')===$c->ulid || old('cliente_id')==$c->id?'selected':'' }}>
                                     {{ $c->nombre_completo }} — {{ \App\Support\Telefono::mostrar($c->telefono) }}
@@ -53,7 +55,7 @@
                         <div class="col-12">
                             <label class="form-label fw-semibold">{{ __('Dirección de Entrega *') }}</label>
                             <input type="text" name="direccion_entrega" id="dirEntrega" value="{{ old('direccion_entrega') }}"
-                                class="form-control @error('direccion_entrega') is-invalid @enderror" required>
+                                class="form-control @error('direccion_entrega') is-invalid @enderror" placeholder="{{ \App\Support\Direccion::ejemplo() }}" required>
                             @error('direccion_entrega')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-md-6">
@@ -61,9 +63,21 @@
                             <input type="text" name="referencia_entrega" value="{{ old('referencia_entrega') }}" class="form-control" placeholder="{{ __('Frente al parque...') }}">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">{{ __('Distrito') }}</label>
-                            <input type="text" name="distrito_entrega" id="distEntrega" value="{{ old('distrito_entrega') }}" class="form-control">
+                            <label class="form-label fw-semibold">{{ \App\Support\Direccion::sector() }}</label>
+                            <input type="text" name="distrito_entrega" id="distEntrega" value="{{ old('distrito_entrega') }}" class="form-control" placeholder="{{ \App\Support\Direccion::ejemploSector() }}">
                         </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">{{ __('Ciudad') }}</label>
+                            <input type="text" name="ciudad_entrega" id="ciudadEntrega" value="{{ old('ciudad_entrega') }}" maxlength="80" class="form-control @error('ciudad_entrega') is-invalid @enderror" placeholder="{{ \App\Support\Direccion::ejemploCiudad() }}">
+                            @error('ciudad_entrega')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        @if(\App\Support\Direccion::usaCodigoPostal())
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">{{ __('Código postal') }}</label>
+                            <input type="text" name="codigo_postal_entrega" id="cpEntrega" value="{{ old('codigo_postal_entrega') }}" maxlength="10" class="form-control @error('codigo_postal_entrega') is-invalid @enderror">
+                            @error('codigo_postal_entrega')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        @endif
                         {{-- F4-05: la zona fija el costo de envío y el pedido mínimo (el servidor los vuelve a tomar de la zona) --}}
                         @if($zonas->isNotEmpty())
                         <div class="col-12">
@@ -238,6 +252,10 @@ document.getElementById('selectCliente').addEventListener('change', function() {
     if(opt.value) {
         document.getElementById('dirEntrega').value  = opt.dataset.dir || '';
         document.getElementById('distEntrega').value = opt.dataset.dist || '';
+        const ciudadEntrega = document.getElementById('ciudadEntrega');
+        if (ciudadEntrega !== null) ciudadEntrega.value = opt.dataset.ciudad || '';
+        const cpEntrega = document.getElementById('cpEntrega');
+        if (cpEntrega !== null) cpEntrega.value = opt.dataset.cp || '';
     }
 });
 

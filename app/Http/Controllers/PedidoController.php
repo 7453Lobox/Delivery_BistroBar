@@ -164,6 +164,7 @@ class PedidoController extends Controller implements HasMiddleware
             }
             $total = $subtotal + $costoDelivery - $descuento;
 
+            $cliente = Cliente::find($v['cliente_id']);
             $pedido = Pedido::create([
                 'numero' => Pedido::generarNumero(),
                 'cliente_id' => $v['cliente_id'],
@@ -171,6 +172,8 @@ class PedidoController extends Controller implements HasMiddleware
                 'direccion_entrega' => $v['direccion_entrega'],
                 'referencia_entrega' => ($v['referencia_entrega'] ?? null),
                 'distrito_entrega' => ($v['distrito_entrega'] ?? null) ?: $zona?->distrito,
+                'ciudad_entrega' => ($v['ciudad_entrega'] ?? null) ?: $cliente?->ciudad,
+                'codigo_postal_entrega' => ($v['codigo_postal_entrega'] ?? null) ?: $cliente?->codigo_postal,
                 'zona_id' => $zona?->id,
                 'tipo_pago' => $v['tipo_pago'],
                 'estado_pago' => 'pendiente',

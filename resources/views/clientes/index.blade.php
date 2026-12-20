@@ -60,7 +60,7 @@
                         <th class="ps-3">#</th>
                         <th>{{ __('Cliente') }}</th>
                         <th>{{ __('Contacto') }}</th>
-                        <th>{{ __('Distrito') }}</th>
+                        <th>{{ \App\Support\Direccion::sector() }}</th>
                         <th>{{ __('Tipo') }}</th>
                         <th>{{ __('Pedidos') }}</th>
                         <th>{{ __('Estado') }}</th>
