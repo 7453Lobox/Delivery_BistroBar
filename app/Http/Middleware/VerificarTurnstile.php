@@ -28,7 +28,7 @@ class VerificarTurnstile
             return $next($request);
         }
 
-        $mensaje = 'No pudimos confirmar que no eres un robot. Espera a que aparezca la marca verde e inténtalo de nuevo.';
+        $mensaje = __('No pudimos confirmar que no eres un robot. Espera a que aparezca la marca verde e inténtalo de nuevo.');
 
         if ($request->expectsJson()) {
             return response()->json(['message' => $mensaje, 'errors' => ['turnstile' => [$mensaje]]], 422);

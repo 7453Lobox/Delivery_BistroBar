@@ -14,6 +14,6 @@ class CancelarPedidoRequest extends SolicitudFormulario
 
     public function messages(): array
     {
-        return ['motivo.required' => 'Indica el motivo de la cancelación.'];
+        return ['motivo.required' => __('Indica el motivo de la cancelación.')];
     }
 }

@@ -24,7 +24,7 @@ class ExigirModuloIntegraciones
             && str_starts_with((string) $token->name, IntegracionController::PREFIJO)
             && ! Modulos::activo('integraciones')) {
             return response()->json([
-                'message' => 'El plan de tu empresa no incluye el módulo «'.Modulos::nombre('integraciones').'».',
+                'message' => __('El plan de tu empresa no incluye el módulo «:modulo».', ['modulo' => Modulos::nombre('integraciones')]),
                 'modulo' => 'integraciones',
             ], 403);
         }

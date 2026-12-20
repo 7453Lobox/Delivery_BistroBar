@@ -9,11 +9,11 @@ class SinEmpresa extends LogicException
 {
     public static function alCrear(string $modelo): self
     {
-        return new self("No se puede crear {$modelo} sin una empresa: fija una con EmpresaActual::fijar() o EmpresaActual::con().");
+        return new self(__('No se puede crear :modelo sin una empresa: fija una con EmpresaActual::fijar() o EmpresaActual::con().', ['modelo' => $modelo]));
     }
 
     public static function alMover(string $modelo): self
     {
-        return new self("Un registro de {$modelo} no se puede pasar a otra empresa.");
+        return new self(__('Un registro de :modelo no se puede pasar a otra empresa.', ['modelo' => $modelo]));
     }
 }

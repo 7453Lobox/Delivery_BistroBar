@@ -56,7 +56,7 @@ class EntregaController extends Controller
             $v['observaciones'] ?? null,
         );
 
-        return back()->with('success', "Pedido asignado a {$repartidor->nombre_completo}.");
+        return back()->with('success', __('Pedido asignado a :repartidor.', ['repartidor' => $repartidor->nombre_completo]));
     }
 
     public function actualizarEstado(EstadoEntregaRequest $request, Entrega $entrega, EntregaService $entregas)
@@ -68,6 +68,6 @@ class EntregaController extends Controller
         $entregas->actualizarEstado($entrega, $v['estado'], array_intersect_key($v, ['observaciones' => 1]),
             $request->user(), PedidoEstadoService::ORIGEN_WEB);
 
-        return back()->with('success', 'Entrega marcada como "'.EntregaService::texto($v['estado']).'".');
+        return back()->with('success', __('Entrega marcada como ":estado".', ['estado' => EntregaService::texto($v['estado'])]));
     }
 }

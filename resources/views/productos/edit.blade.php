@@ -42,7 +42,7 @@
                             <label class="form-label fw-semibold">{{ __('Unidad') }}</label>
                             <select name="unidad" class="form-select">
                                 @foreach(['unidad','porción','litro','kg','docena'] as $u)
-                                <option value="{{ $u }}" {{ old('unidad', $producto->unidad)===$u?'selected':'' }}>{{ ucfirst($u) }}</option>
+                                <option value="{{ $u }}" {{ old('unidad', $producto->unidad)===$u?'selected':'' }}>{{ \App\Support\Valores::texto($u) }}</option>
                                 @endforeach
                             </select>
                         </div>

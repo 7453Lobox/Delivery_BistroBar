@@ -29,8 +29,8 @@ class GuardarPlanRequest extends SolicitudFormulario
     public function attributes(): array
     {
         return [
-            'max_usuarios' => 'usuarios', 'max_repartidores' => 'repartidores',
-            'max_pedidos_mes' => 'pedidos al mes', 'max_sucursales' => 'sucursales',
+            'max_usuarios' => __('usuarios'), 'max_repartidores' => __('repartidores'),
+            'max_pedidos_mes' => __('pedidos al mes'), 'max_sucursales' => __('sucursales'),
         ];
     }
 }

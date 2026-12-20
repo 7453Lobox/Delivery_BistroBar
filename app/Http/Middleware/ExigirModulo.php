@@ -25,7 +25,7 @@ class ExigirModulo
             }
 
             if (! Modulos::activo($modulo)) {
-                $mensaje = 'El plan de tu empresa no incluye el módulo «'.Modulos::nombre($modulo).'».';
+                $mensaje = __('El plan de tu empresa no incluye el módulo «:modulo».', ['modulo' => Modulos::nombre($modulo)]);
 
                 return $request->expectsJson()
                     ? response()->json(['message' => $mensaje, 'modulo' => $modulo], 403)

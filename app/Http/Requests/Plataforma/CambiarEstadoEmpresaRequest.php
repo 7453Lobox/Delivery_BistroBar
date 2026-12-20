@@ -22,6 +22,6 @@ class CambiarEstadoEmpresaRequest extends SolicitudFormulario
 
     public function attributes(): array
     {
-        return ['motivo' => 'motivo'];
+        return ['motivo' => __('motivo')];
     }
 }

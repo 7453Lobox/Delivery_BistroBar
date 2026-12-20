@@ -42,9 +42,11 @@ class ResetUserPassword implements ResetsUserPasswords
         // F4-08: el aviso va en cola; si falla se reintenta y queda registrado.
         try {
             Mail::to($user->email)->queue(new CorreoTexto(
-                'Tu contraseña de CRM Delivery cambió',
-                "Hola {$user->name}, la contraseña de tu cuenta en CRM Delivery se cambió el "
-                .now(config('app.zona_horaria_visual'))->format('d/m/Y h:i a').'. Si no fuiste tú, avisa de inmediato al administrador.'
+                __('Tu contraseña de CRM Delivery cambió'),
+                __('Hola :nombre, la contraseña de tu cuenta en CRM Delivery se cambió el :fecha. Si no fuiste tú, avisa de inmediato al administrador.', [
+                    'nombre' => $user->name,
+                    'fecha' => now(config('app.zona_horaria_visual'))->format('d/m/Y h:i a'),
+                ])
             ));
         } catch (\Throwable $e) {
             report($e); // el cambio de contraseña ya se hizo: no se revierte por el aviso

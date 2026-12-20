@@ -45,7 +45,7 @@ class EntregaService
 
     public static function texto(string $estado): string
     {
-        return self::TEXTOS[$estado] ?? ucfirst($estado);
+        return isset(self::TEXTOS[$estado]) ? __(self::TEXTOS[$estado]) : ucfirst($estado);
     }
 
     /**
@@ -84,23 +84,23 @@ class EntregaService
             $actual = $entrega->estado;
 
             if (! array_key_exists($nuevo, self::TRANSICIONES)) {
-                throw new TransicionInvalida("El estado de entrega \"{$nuevo}\" no existe.");
+                throw new TransicionInvalida(__('El estado de entrega ":estado" no existe.', ['estado' => $nuevo]));
             }
             if ($origen !== PedidoEstadoService::ORIGEN_WEB && ! in_array($nuevo, self::PARA_REPARTIDOR, true)) {
-                throw new TransicionInvalida('El repartidor no puede marcar la entrega como "'.self::texto($nuevo).'".');
+                throw new TransicionInvalida(__('El repartidor no puede marcar la entrega como ":estado".', ['estado' => self::texto($nuevo)]));
             }
             if ($actual === $nuevo) {
-                throw new TransicionInvalida('La entrega ya está "'.self::texto($actual).'".');
+                throw new TransicionInvalida(__('La entrega ya está ":estado".', ['estado' => self::texto($actual)]));
             }
             if (! in_array($nuevo, self::TRANSICIONES[$actual] ?? [], true)) {
-                $mensaje = 'Una entrega "'.self::texto($actual).'" no puede pasar a "'.self::texto($nuevo).'".';
+                $mensaje = __('Una entrega ":actual" no puede pasar a ":nuevo".', ['actual' => self::texto($actual), 'nuevo' => self::texto($nuevo)]);
                 if (! in_array($actual, self::ABIERTAS, true)) {
-                    $mensaje .= ' Ya terminó.';
+                    $mensaje .= ' '.__('Ya terminó.');
                 }
                 throw new TransicionInvalida($mensaje);
             }
             if ($nuevo === 'devuelto' && $observaciones === null) {
-                throw new TransicionInvalida('Indica el motivo de la devolución.');
+                throw new TransicionInvalida(__('Indica el motivo de la devolución.'));
             }
 
             $cambios = ['estado' => $nuevo];
@@ -216,18 +216,18 @@ class EntregaService
 
             if (! in_array($estado, self::PEDIDO_ASIGNABLE, true)) {
                 throw new TransicionInvalida(match ($estado) {
-                    EstadoPedido::Pendiente => 'Confirma el pedido antes de asignar repartidor.',
-                    default => "No se puede asignar repartidor a un pedido \"{$estado->texto()}\".",
+                    EstadoPedido::Pendiente => __('Confirma el pedido antes de asignar repartidor.'),
+                    default => __('No se puede asignar repartidor a un pedido ":estado".', ['estado' => $estado->texto()]),
                 });
             }
 
             if (! $repartidor->activo || $repartidor->estado === 'inactivo') {
-                throw new TransicionInvalida("{$repartidor->nombre_completo} no está activo.");
+                throw new TransicionInvalida(__(':repartidor no está activo.', ['repartidor' => $repartidor->nombre_completo]));
             }
 
             $anteriores = $pedido->entregas()->whereIn('estado', self::ABIERTAS)->with('repartidor')->get();
             if ($anteriores->contains('repartidor_id', $repartidor->id)) {
-                throw new TransicionInvalida("El pedido ya está asignado a {$repartidor->nombre_completo}.");
+                throw new TransicionInvalida(__('El pedido ya está asignado a :repartidor.', ['repartidor' => $repartidor->nombre_completo]));
             }
 
             // Reasignación: cerrar las entregas anteriores

@@ -17,9 +17,9 @@ class StockInsuficiente extends DomainException
     public static function para(array $faltantes): self
     {
         $detalle = collect($faltantes)
-            ->map(fn ($f) => "{$f['nombre']} (se piden {$f['pedido']}, hay {$f['disponible']})")
+            ->map(fn ($f) => __(':producto (se piden :pedido, hay :disponible)', ['producto' => $f['nombre'], 'pedido' => $f['pedido'], 'disponible' => $f['disponible']]))
             ->implode('; ');
 
-        return new self("No hay stock suficiente: {$detalle}.");
+        return new self(__('No hay stock suficiente: :detalle.', ['detalle' => $detalle]));
     }
 }

@@ -66,6 +66,6 @@ class InventarioController extends Controller implements HasMiddleware
             'costo_unitario' => $v['costo_unitario'] ?? null,
         ]);
 
-        return back()->with('success', 'Stock ajustado correctamente.');
+        return back()->with('success', __('Stock ajustado correctamente.'));
     }
 }

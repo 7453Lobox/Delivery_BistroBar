@@ -18,8 +18,8 @@ class CerrarOtrasSesionesRequest extends SolicitudFormulario
     public function messages(): array
     {
         return [
-            'password_sesiones.required' => 'Escribe tu contraseña para confirmar.',
-            'password_sesiones.current_password' => 'La contraseña no es correcta.',
+            'password_sesiones.required' => __('Escribe tu contraseña para confirmar.'),
+            'password_sesiones.current_password' => __('La contraseña no es correcta.'),
         ];
     }
 }

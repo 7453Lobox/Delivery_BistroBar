@@ -20,6 +20,6 @@ class ActualizarLogoRequest extends SolicitudFormulario
 
     public function messages(): array
     {
-        return ['logo.required_without' => 'Elige una imagen para el logo.'];
+        return ['logo.required_without' => __('Elige una imagen para el logo.')];
     }
 }

@@ -35,7 +35,7 @@
                 <h6 class="text-muted small mb-3">{{ __('Por Método de Pago (mes)') }}</h6>
                 @foreach($resumen['por_metodo'] as $m)
                 <div class="d-flex justify-content-between small mb-1">
-                    <span><i class="bi bi-circle-fill me-1" style="font-size:0.5rem"></i>{{ ucfirst($m->metodo) }}</span>
+                    <span><i class="bi bi-circle-fill me-1" style="font-size:0.5rem"></i>{{ \App\Support\Valores::texto($m->metodo) }}</span>
                     <strong>S/ {{ number_format($m->total, 2) }} <span class="text-muted">({{ $m->cantidad }})</span></strong>
                 </div>
                 @endforeach
@@ -52,7 +52,7 @@
                 <select name="metodo" class="form-select">
                     <option value="">{{ __('Todos los métodos') }}</option>
                     @foreach(['efectivo','tarjeta','transferencia','yape','plin'] as $m)
-                    <option value="{{ $m }}" {{ request('metodo')===$m?'selected':'' }}>{{ ucfirst($m) }}</option>
+                    <option value="{{ $m }}" {{ request('metodo')===$m?'selected':'' }}>{{ \App\Support\Valores::texto($m) }}</option>
                     @endforeach
                 </select>
             </div>
@@ -107,7 +107,7 @@
                         <td class="small">{{ $pago->pedido?->cliente?->nombre_completo }}</td>
                         <td>
                             <span class="badge bg-light text-dark border">
-                                <i class="{{ $pago->metodo_icono }} me-1"></i>{{ ucfirst($pago->metodo) }}
+                                <i class="{{ $pago->metodo_icono }} me-1"></i>{{ \App\Support\Valores::texto($pago->metodo) }}
                             </span>
                         </td>
                         <td><strong class="text-success">S/ {{ number_format($pago->monto, 2) }}</strong>
@@ -115,14 +115,14 @@
                         </td>
                         <td class="small">
                             @if($pago->comprobante_tipo && $pago->comprobante_tipo !== 'ninguno')
-                            <span class="badge bg-light text-dark border">{{ ucfirst($pago->comprobante_tipo) }}</span>
+                            <span class="badge bg-light text-dark border">{{ \App\Support\Valores::texto($pago->comprobante_tipo) }}</span>
                             @if($pago->comprobante_numero)<div class="text-muted">{{ $pago->comprobante_numero }}</div>@endif
                             @else
                             <span class="text-muted">—</span>
                             @endif
                         </td>
                         <td class="small">{{ $pago->registradoPor?->name ?? '—' }}</td>
-                        <td><span class="badge bg-{{ $pago->estado === 'completado' ? 'success' : 'warning' }}">{{ ucfirst($pago->estado) }}</span></td>
+                        <td><span class="badge bg-{{ $pago->estado === 'completado' ? 'success' : 'warning' }}">{{ \App\Support\Valores::texto($pago->estado) }}</span></td>
                         <td class="small text-muted">{{ $pago->fecha_pago->format('d/m/Y H:i') }}</td>
                     </tr>
                 @empty

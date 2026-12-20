@@ -20,7 +20,7 @@
                 <select name="estado" class="form-select">
                     <option value="">{{ __('Todos los estados') }}</option>
                     @foreach(['asignado','recogido','en_camino','entregado','fallido','devuelto'] as $e)
-                    <option value="{{ $e }}" {{ request('estado')===$e?'selected':'' }}>{{ ucfirst($e) }}</option>
+                    <option value="{{ $e }}" {{ request('estado')===$e?'selected':'' }}>{{ \App\Support\Valores::texto($e) }}</option>
                     @endforeach
                 </select>
             </div>

@@ -27,7 +27,7 @@ class ExigirEmpresaElegida
 
         if ($user instanceof User && $user->empresa_id === null && $user->hasRole('super-admin')
             && EmpresaActual::id() === null && ! $request->routeIs(...self::SIN_EMPRESA)) {
-            $mensaje = 'Elige una empresa en el panel de la plataforma ("Entrar") para ver y trabajar con sus datos.';
+            $mensaje = __('Elige una empresa en el panel de la plataforma ("Entrar") para ver y trabajar con sus datos.');
 
             if ($request->expectsJson()) {
                 return response()->json(['message' => $mensaje], 409);

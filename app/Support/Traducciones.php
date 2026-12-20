@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Services\EntregaService;
 use Illuminate\Support\Facades\File;
 
 /**
@@ -13,25 +14,32 @@ use Illuminate\Support\Facades\File;
  * (F3-02: es_CO, es_MX, es_ES) solo traen los que cambian; lo que les falte
  * sale de es.json.
  *
- * php artisan crm:traducciones agrega a es.json las claves nuevas de las vistas.
+ * php artisan crm:traducciones agrega a es.json las claves nuevas de las vistas,
+ * del código (app/, bootstrap/) y de los catálogos que se traducen al mostrarlos
+ * (Modulos, Bitacora, LimitesPlan, Valores...): ver clavesDeCatalogos().
  */
 final class Traducciones
 {
     public const ARCHIVO = 'es.json';
 
     /**
-     * Claves usadas con __('...') o __("...") en las vistas.
+     * Claves usadas con la función de traducción (comillas simples o dobles) en vistas y código, más los catálogos.
      *
      * @return list<string>
      */
-    public static function clavesDeVistas(): array
+    public static function claves(): array
     {
-        $claves = [];
-        foreach (File::allFiles(resource_path('views')) as $archivo) {
-            if (! str_ends_with($archivo->getFilename(), '.blade.php')) {
+        $claves = self::clavesDeCatalogos();
+        $archivos = array_merge(
+            File::allFiles(resource_path('views')),
+            File::allFiles(app_path()),
+            [new \SplFileInfo(base_path('bootstrap/app.php'))],
+        );
+        foreach ($archivos as $archivo) {
+            if (! str_ends_with($archivo->getFilename(), '.php')) {
                 continue;
             }
-            $codigo = $archivo->getContents();
+            $codigo = File::get($archivo->getPathname());
             preg_match_all("/__\\(\\s*'((?:[^'\\\\]|\\\\.)*)'/u", $codigo, $simples);
             preg_match_all('/__\\(\\s*"((?:[^"\\\\]|\\\\.)*)"/u', $codigo, $dobles);
             foreach ($simples[1] as $clave) {
@@ -46,6 +54,29 @@ final class Traducciones
         sort($claves, SORT_STRING);
 
         return $claves;
+    }
+
+    /**
+     * Textos de constantes que se traducen al mostrarlos con __($texto): el
+     * buscador de llamadas con texto fijo no los ve.
+     *
+     * @return list<string>
+     */
+    public static function clavesDeCatalogos(): array
+    {
+        return array_merge(
+            array_column(Modulos::CATALOGO, 0),
+            array_column(Modulos::CATALOGO, 1),
+            array_values(Bitacora::MODULOS),
+            array_column(Bitacora::EVENTOS, 0),
+            array_values(Bitacora::CAMPOS),
+            array_column(LimitesPlan::LIMITES, 0),
+            array_column(AbilitiesApi::TODAS, 1),
+            array_column(Paises::LISTA, 'nombre'),
+            array_values(Permisos::NOMBRES),
+            array_values(Valores::TEXTOS),
+            array_values(EntregaService::TEXTOS),
+        );
     }
 
     /** @return array<string, string> */
@@ -69,6 +100,6 @@ final class Traducciones
      */
     public static function faltantes(): array
     {
-        return array_values(array_diff(self::clavesDeVistas(), array_keys(self::leer())));
+        return array_values(array_diff(self::claves(), array_keys(self::leer())));
     }
 }

@@ -11,7 +11,7 @@ it('lang/es.json es JSON válido', function () {
     expect(Traducciones::leer())->toBeArray()->not->toBeEmpty();
 });
 
-it('cada texto de las vistas está en lang/es.json', function () {
+it('cada texto de la interfaz (vistas, código y catálogos) está en lang/es.json', function () {
     expect(Traducciones::faltantes())->toBe([]);
 });
 

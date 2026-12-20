@@ -241,11 +241,12 @@ new Chart(ctx1, {
 
 // Gráfica de estados
 const estadosData = {!! json_encode($estadosPedidos) !!};
+const estadosTexto = @json(collect(\App\Enums\EstadoPedido::cases())->mapWithKeys(fn ($e) => [$e->value => $e->texto()]));
 const ctx2 = document.getElementById('chartEstados').getContext('2d');
 new Chart(ctx2, {
     type: 'doughnut',
     data: {
-        labels: Object.keys(estadosData).map(s => s.replace(/_/g,' ').toUpperCase()),
+        labels: Object.keys(estadosData).map(s => (estadosTexto[s] || s.replace(/_/g,' ')).toUpperCase()),
         datasets: [{
             data: Object.values(estadosData),
             backgroundColor: ['#ffc107','#0dcaf0','#0d6efd','#6c757d','#fd7e14','#198754','#dc3545','#343a40'],

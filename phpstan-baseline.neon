@@ -108,11 +108,6 @@ parameters:
 			count: 1
 			path: app/Models/Entrega.php
 
-		-
-			message: '#^Offset ''ajuste''\|''entrada''\|''merma''\|''salida'' on array\{entrada\: ''Entrada'', salida\: ''Salida \(venta\)'', ajuste\: ''Ajuste manual'', merma\: ''Merma''\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Models/MovimientoStock.php
 
 		-
 			message: '#^Offset ''ajuste''\|''entrada''\|''merma''\|''salida'' on array\{entrada\: ''success'', salida\: ''primary'', ajuste\: ''warning'', merma\: ''danger''\} on left side of \?\? always exists and is not nullable\.$#'
@@ -159,7 +154,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 4
 			path: app/Support/Bitacora.php
 
 		-

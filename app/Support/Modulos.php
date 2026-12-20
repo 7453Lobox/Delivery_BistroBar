@@ -77,11 +77,11 @@ final class Modulos
 
     public static function nombre(string $clave): string
     {
-        return self::CATALOGO[$clave][0] ?? $clave;
+        return isset(self::CATALOGO[$clave]) ? __(self::CATALOGO[$clave][0]) : $clave;
     }
 
     public static function descripcion(string $clave): string
     {
-        return self::CATALOGO[$clave][1] ?? '';
+        return isset(self::CATALOGO[$clave]) ? __(self::CATALOGO[$clave][1]) : '';
     }
 }

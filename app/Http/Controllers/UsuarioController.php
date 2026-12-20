@@ -75,7 +75,7 @@ class UsuarioController extends Controller implements HasMiddleware
             ->log('asignó el rol');
 
         return redirect()->route('usuarios.index')
-            ->with('success', "Usuario {$user->name} creado exitosamente.");
+            ->with('success', __('Usuario :nombre creado exitosamente.', ['nombre' => $user->name]));
     }
 
     public function edit(User $usuario)
@@ -141,7 +141,7 @@ class UsuarioController extends Controller implements HasMiddleware
         }
 
         return redirect()->route('usuarios.index')
-            ->with('success', 'Usuario actualizado correctamente.');
+            ->with('success', __('Usuario actualizado correctamente.'));
     }
 
     public function destroy(User $usuario)
@@ -150,13 +150,13 @@ class UsuarioController extends Controller implements HasMiddleware
         $this->protegerSuperAdmin($usuario);
 
         if ($usuario->id === auth()->id()) {
-            return back()->with('error', 'No puedes eliminar tu propia cuenta.');
+            return back()->with('error', __('No puedes eliminar tu propia cuenta.'));
         }
         $usuario->update(['activo' => false]);
         $usuario->tokens()->delete();
 
         return redirect()->route('usuarios.index')
-            ->with('success', 'Usuario desactivado.');
+            ->with('success', __('Usuario desactivado.'));
     }
 
     /** F1-08: roles que puede asignar quien está conectado (super-admin solo lo da otro super-admin). */
@@ -179,7 +179,7 @@ class UsuarioController extends Controller implements HasMiddleware
         abort_if(
             $usuario->hasRole('super-admin') && ! auth()->user()->hasRole('super-admin'),
             403,
-            'Solo un super-admin puede modificar a otro super-admin.'
+            __('Solo un super-admin puede modificar a otro super-admin.')
         );
     }
 
@@ -189,7 +189,7 @@ class UsuarioController extends Controller implements HasMiddleware
         abort_if(
             $rol === 'super-admin' && ! auth()->user()->hasRole('super-admin'),
             403,
-            'Solo un super-admin puede asignar ese rol.'
+            __('Solo un super-admin puede asignar ese rol.')
         );
     }
 }

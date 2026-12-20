@@ -12,7 +12,7 @@
     <h4 class="page-title"><i class="bi bi-bicycle me-2 text-primary"></i>{{ __('Hola, :nombre', ['nombre' => $rep->nombre]) }}</h4>
     <div>
         <span class="badge bg-{{ $rep->estado === 'disponible' ? 'success' : ($rep->estado === 'ocupado' ? 'warning' : 'secondary') }} fs-6">
-            {{ ucfirst($rep->estado) }}
+            {{ \App\Support\Valores::texto($rep->estado) }}
         </span>
     </div>
 </div>
@@ -42,7 +42,7 @@
             <div class="d-flex justify-content-between align-items-start">
                 <div>
                     <strong>{{ $e->pedido->numero }}</strong>
-                    <span class="badge bg-{{ $e->estado_badge ?? 'info' }} ms-2">{{ ucfirst(str_replace('_',' ', $e->estado)) }}</span>
+                    <span class="badge bg-{{ $e->estado_badge ?? 'info' }} ms-2">{{ \App\Support\Valores::texto($e->estado) }}</span>
                     <div class="mt-1">
                         <i class="bi bi-person me-1"></i>{{ $e->pedido->cliente->nombre }}
                         @if($e->pedido->cliente->telefono)
@@ -53,7 +53,7 @@
                 </div>
                 <div class="text-end">
                     <div class="fw-bold text-success">S/ {{ number_format($e->pedido->total, 2) }}</div>
-                    <small class="text-muted">{{ ucfirst($e->pedido->tipo_pago) }}</small>
+                    <small class="text-muted">{{ \App\Support\Valores::texto($e->pedido->tipo_pago) }}</small>
                 </div>
             </div>
         </a>

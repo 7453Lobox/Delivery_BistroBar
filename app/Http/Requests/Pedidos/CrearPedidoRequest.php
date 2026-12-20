@@ -36,9 +36,9 @@ class CrearPedidoRequest extends SolicitudFormulario
     public function messages(): array
     {
         return [
-            'items.required' => 'Agrega al menos un producto al pedido.',
-            'zona_id.required' => 'Elige la zona de entrega.',
-            'fecha_programada.after_or_equal' => 'La fecha programada no puede ser anterior a hoy.',
+            'items.required' => __('Agrega al menos un producto al pedido.'),
+            'zona_id.required' => __('Elige la zona de entrega.'),
+            'fecha_programada.after_or_equal' => __('La fecha programada no puede ser anterior a hoy.'),
         ];
     }
 }

@@ -27,19 +27,19 @@ class AsegurarUsuarioActivo
                     $token->delete();
                 }
 
-                return response()->json(['message' => 'Usuario inactivo.'], 403);
+                return response()->json(['message' => __('Usuario inactivo.')], 403);
             }
 
-            return $this->expulsar($request, 'Tu cuenta está desactivada. Contacta al administrador.');
+            return $this->expulsar($request, __('Tu cuenta está desactivada. Contacta al administrador.'));
         }
 
         // Empresa suspendida: no se revocan sus tokens (se reactivan si la empresa vuelve).
         if ($user && $user->empresa_id !== null && ! ($user->empresa?->puedeOperar() ?? false)) {
             if ($request->expectsJson() || $request->is('api/*')) {
-                return response()->json(['message' => 'La empresa está suspendida.'], 403);
+                return response()->json(['message' => __('La empresa está suspendida.')], 403);
             }
 
-            return $this->expulsar($request, 'El acceso de tu empresa está suspendido. Contacta con soporte.');
+            return $this->expulsar($request, __('El acceso de tu empresa está suspendido. Contacta con soporte.'));
         }
 
         return $next($request);

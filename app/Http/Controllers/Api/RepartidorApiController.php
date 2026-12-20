@@ -18,7 +18,7 @@ class RepartidorApiController extends Controller
     private function rep(Request $request): Repartidor
     {
         $rep = Repartidor::where('user_id', $request->user()->id)->first();
-        abort_if($rep === null, 403, 'Tu usuario no está vinculado a un repartidor.');
+        abort_if($rep === null, 403, __('Tu usuario no está vinculado a un repartidor.'));
 
         return $rep;
     }

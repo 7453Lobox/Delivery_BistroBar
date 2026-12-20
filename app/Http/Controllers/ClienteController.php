@@ -55,7 +55,7 @@ class ClienteController extends Controller implements HasMiddleware
         $cliente = Cliente::create($data);
 
         return redirect()->route('clientes.show', $cliente)
-            ->with('success', "Cliente {$cliente->nombre_completo} registrado exitosamente.");
+            ->with('success', __('Cliente :nombre registrado exitosamente.', ['nombre' => $cliente->nombre_completo]));
     }
 
     public function show(Cliente $cliente)
@@ -77,17 +77,17 @@ class ClienteController extends Controller implements HasMiddleware
         $cliente->update($data);
 
         return redirect()->route('clientes.show', $cliente)
-            ->with('success', 'Cliente actualizado correctamente.');
+            ->with('success', __('Cliente actualizado correctamente.'));
     }
 
     public function destroy(Cliente $cliente)
     {
         if ($cliente->pedidos()->whereNotIn('estado', ['entregado', 'cancelado'])->exists()) {
-            return back()->with('error', 'No se puede eliminar: el cliente tiene pedidos activos.');
+            return back()->with('error', __('No se puede eliminar: el cliente tiene pedidos activos.'));
         }
         $cliente->delete();
 
         return redirect()->route('clientes.index')
-            ->with('success', 'Cliente eliminado correctamente.');
+            ->with('success', __('Cliente eliminado correctamente.'));
     }
 }

@@ -96,9 +96,9 @@
 
     <div class="box" style="margin-top:20px">
         <div class="label">{{ __('Forma de pago') }}</div>
-        {{ ucfirst($pedido->tipo_pago) }}
+        {{ \App\Support\Valores::texto($pedido->tipo_pago) }}
         <span class="estado" style="background:{{ $pedido->estado_pago === 'pagado' ? '#198754' : '#fd7e14' }}">
-            {{ strtoupper($pedido->estado_pago) }}
+            {{ mb_strtoupper(\App\Support\Valores::texto($pedido->estado_pago)) }}
         </span>
         @if($pedido->notas)<div style="margin-top:6px"><small>{{ $pedido->notas }}</small></div>@endif
     </div>

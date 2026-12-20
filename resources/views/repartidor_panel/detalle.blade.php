@@ -12,7 +12,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h4 class="page-title d-inline">{{ $entrega->pedido->numero }}</h4>
-        <span class="badge bg-info ms-2 fs-6">{{ ucfirst(str_replace('_',' ', $entrega->estado)) }}</span>
+        <span class="badge bg-info ms-2 fs-6">{{ \App\Support\Valores::texto($entrega->estado) }}</span>
     </div>
     <a href="{{ route('repartidor.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>{{ __('Volver') }}</a>
 </div>
@@ -54,8 +54,8 @@
         </li>
     </ul>
     <div class="card-footer">
-        <strong>{{ __('Pago:') }}</strong> {{ ucfirst($entrega->pedido->tipo_pago) }} —
-        {{ __('Estado:') }} <span class="badge bg-{{ $entrega->pedido->estado_pago === 'pagado' ? 'success' : 'warning' }}">{{ ucfirst($entrega->pedido->estado_pago) }}</span>
+        <strong>{{ __('Pago:') }}</strong> {{ \App\Support\Valores::texto($entrega->pedido->tipo_pago) }} —
+        {{ __('Estado:') }} <span class="badge bg-{{ $entrega->pedido->estado_pago === 'pagado' ? 'success' : 'warning' }}">{{ \App\Support\Valores::texto($entrega->pedido->estado_pago) }}</span>
     </div>
 </div>
 

@@ -47,6 +47,6 @@ class AjustesController extends Controller
             ])
             ->log('cambió el nombre o el logo de la plataforma');
 
-        return back()->with('success', 'Ajustes de la plataforma guardados.');
+        return back()->with('success', __('Ajustes de la plataforma guardados.'));
     }
 }

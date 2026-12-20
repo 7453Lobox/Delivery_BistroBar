@@ -49,7 +49,7 @@
                             <label class="form-label fw-semibold">{{ __('Tipo') }}</label>
                             <select name="tipo" class="form-select">
                                 @foreach(['regular','frecuente','vip'] as $t)
-                                <option value="{{ $t }}" {{ old('tipo', $cliente->tipo) === $t ? 'selected' : '' }}>{{ ucfirst($t) }}</option>
+                                <option value="{{ $t }}" {{ old('tipo', $cliente->tipo) === $t ? 'selected' : '' }}>{{ \App\Support\Valores::texto($t) }}</option>
                                 @endforeach
                             </select>
                         </div>

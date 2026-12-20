@@ -56,7 +56,7 @@ class CatalogoApiController extends Controller
     public function pedido(Pedido $pedido, Request $request)
     {
         if (! $request->user()->hasAnyRole(['admin', 'super-admin']) && $pedido->user_id !== $request->user()->id) {
-            return response()->json(['error' => 'No autorizado'], 403);
+            return response()->json(['error' => __('No autorizado')], 403);
         }
         $pedido->load(['cliente', 'items', 'repartidor', 'pagos']);
 

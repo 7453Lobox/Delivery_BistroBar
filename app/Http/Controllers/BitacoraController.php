@@ -71,7 +71,7 @@ class BitacoraController extends Controller
             ->log('exportó la bitácora');
 
         $nombre = 'bitacora_'.now(config('app.zona_horaria_visual'))->format('Y-m-d_His');
-        $encabezados = ['ID', 'Fecha', 'Usuario', 'Rol', 'Módulo', 'Evento', 'Descripción', 'Registro', 'Cambios (antes → después)', 'IP', 'Dispositivo', 'Origen', 'Operación'];
+        $encabezados = ['ID', __('Fecha'), __('Usuario'), __('Rol'), __('Módulo'), __('Evento'), __('Descripción'), __('Registro'), __('Cambios (antes → después)'), 'IP', __('Dispositivo'), __('Origen'), __('Operación')];
 
         return match ($formato) {
             'xlsx' => $this->exportarExcel($consulta, $encabezados, $nombre),
@@ -90,7 +90,7 @@ class BitacoraController extends Controller
             }
         })();
 
-        ExcelSimple::crear($ruta, 'Bitácora', $encabezados, $filas, [8, 20, 22, 14, 14, 20, 30, 32, 60, 16, 20, 10, 38]);
+        ExcelSimple::crear($ruta, __('Bitácora'), $encabezados, $filas, [8, 20, 22, 14, 14, 20, 30, 32, 60, 16, 20, 10, 38]);
 
         return response()->download($ruta, $nombre.'.xlsx', [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -116,25 +116,27 @@ class BitacoraController extends Controller
             $out = fopen('php://output', 'w');
             $linea = str_repeat('=', 78);
             fwrite($out, "\xEF\xBB\xBF");
-            fwrite($out, 'BITÁCORA DE AUDITORÍA - '.config('app.name')."\r\n");
-            fwrite($out, 'Generado: '.now(config('app.zona_horaria_visual'))->format('d/m/Y h:i:s a').' por '.auth()->user()->name."\r\n");
-            fwrite($out, 'Filtros: '.$this->describirFiltros($filtros)."\r\n");
-            fwrite($out, 'Registros: '.min($total, $limite).($total > $limite ? " de {$total} (límite del formato)" : '')."\r\n");
+            fwrite($out, __('BITÁCORA DE AUDITORÍA - :app', ['app' => config('app.name')])."\r\n");
+            fwrite($out, __('Generado: :fecha por :usuario', ['fecha' => now(config('app.zona_horaria_visual'))->format('d/m/Y h:i:s a'), 'usuario' => auth()->user()->name])."\r\n");
+            fwrite($out, __('Filtros: :filtros', ['filtros' => $this->describirFiltros($filtros)])."\r\n");
+            fwrite($out, ($total > $limite
+                ? __('Registros: :cantidad de :total (límite del formato)', ['cantidad' => min($total, $limite), 'total' => $total])
+                : __('Registros: :cantidad', ['cantidad' => min($total, $limite)]))."\r\n");
             fwrite($out, $linea."\r\n");
 
             foreach ($consulta->cursor() as $a) {
                 [$evento] = Bitacora::evento($a->event);
                 $fecha = $a->created_at->timezone(config('app.zona_horaria_visual'))->format('d/m/Y h:i:s a');
-                $usuario = $a->causer?->name ?? ($a->origen === 'consola' ? 'Sistema' : 'Sin sesión');
+                $usuario = $a->causer?->name ?? ($a->origen === 'consola' ? __('Sistema') : __('Sin sesión'));
 
                 fwrite($out, "#{$a->id} | {$fecha} | {$usuario} | ".Bitacora::modulo($a->log_name)." | {$evento}\r\n");
-                fwrite($out, '  Registro: '.Bitacora::registro($a)."\r\n");
-                fwrite($out, '  Qué pasó: '.$a->description."\r\n");
+                fwrite($out, '  '.__('Registro: :registro', ['registro' => Bitacora::registro($a)])."\r\n");
+                fwrite($out, '  '.__('Qué pasó: :descripcion', ['descripcion' => $a->description])."\r\n");
                 foreach (Bitacora::cambios($a) as [$campo, $antes, $despues]) {
                     fwrite($out, '    - '.$campo.': '.($antes === '' ? $despues : "{$antes} → {$despues}")."\r\n");
                 }
-                fwrite($out, '  Origen: '.($a->ip ?? '—').' · '.Bitacora::dispositivo($a->user_agent).' · '.strtoupper((string) $a->origen)."\r\n");
-                fwrite($out, '  Huella: '.$a->hash."\r\n");
+                fwrite($out, '  '.__('Origen:').' '.($a->ip ?? '—').' · '.Bitacora::dispositivo($a->user_agent).' · '.strtoupper((string) $a->origen)."\r\n");
+                fwrite($out, '  '.__('Huella: :huella', ['huella' => $a->hash])."\r\n");
                 fwrite($out, str_repeat('-', 78)."\r\n");
             }
             fclose($out);
@@ -168,7 +170,7 @@ class BitacoraController extends Controller
         return [
             $a->id,
             $a->created_at->timezone(config('app.zona_horaria_visual'))->format('Y-m-d H:i:s'),
-            $a->causer?->name ?? ($a->origen === 'consola' ? 'Sistema' : 'Sin sesión'),
+            $a->causer?->name ?? ($a->origen === 'consola' ? __('Sistema') : __('Sin sesión')),
             $a->causer?->getRoleNames()->first() ?? '',
             Bitacora::modulo($a->log_name),
             Bitacora::evento($a->event)[0],
@@ -185,16 +187,16 @@ class BitacoraController extends Controller
     private function describirFiltros(array $filtros): string
     {
         if (! $filtros) {
-            return 'ninguno (toda la bitácora)';
+            return __('ninguno (toda la bitácora)');
         }
 
         return collect($filtros)->map(function ($valor, $clave) {
             return match ($clave) {
-                'usuario' => 'usuario: '.(User::find($valor)?->name ?? $valor),
-                'modulo' => 'módulo: '.Bitacora::modulo($valor),
-                'evento' => 'evento: '.Bitacora::evento($valor)[0],
-                'alertas' => 'solo alertas',
-                'lote' => 'una operación',
+                'usuario' => __('usuario: :valor', ['valor' => User::find($valor)?->name ?? $valor]),
+                'modulo' => __('módulo: :valor', ['valor' => Bitacora::modulo($valor)]),
+                'evento' => __('evento: :valor', ['valor' => Bitacora::evento($valor)[0]]),
+                'alertas' => __('solo alertas'),
+                'lote' => __('una operación'),
                 default => "{$clave}: {$valor}",
             };
         })->implode(' · ');
@@ -216,12 +218,12 @@ class BitacoraController extends Controller
             foreach ($lote as $a) {
                 // El primer registro que queda puede tener un anterior ya depurado por antigüedad
                 if (! $primero && $a->hash_anterior !== $anterior) {
-                    $problema = "La cadena se rompe en el registro #{$a->id}: falta o se alteró el registro anterior.";
+                    $problema = __('La cadena se rompe en el registro #:id: falta o se alteró el registro anterior.', ['id' => $a->id]);
 
                     return false;
                 }
                 if ($a->hash !== $a->calcularHash()) {
-                    $problema = "El registro #{$a->id} fue modificado después de guardarse.";
+                    $problema = __('El registro #:id fue modificado después de guardarse.', ['id' => $a->id]);
 
                     return false;
                 }
@@ -236,8 +238,8 @@ class BitacoraController extends Controller
             ->log('verificó la integridad de la bitácora');
 
         return $problema
-            ? back()->with('error', "Verificación fallida. {$problema}")
-            : back()->with('success', "Bitácora íntegra: se revisaron {$revisados} registros y ninguno fue alterado.");
+            ? back()->with('error', __('Verificación fallida. :problema', ['problema' => $problema]))
+            : back()->with('success', __('Bitácora íntegra: se revisaron :revisados registros y ninguno fue alterado.', ['revisados' => $revisados]));
     }
 
     private function consulta(Request $request): Builder

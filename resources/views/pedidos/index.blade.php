@@ -96,7 +96,7 @@
                         <td><strong>S/ {{ number_format($pedido->total, 2) }}</strong></td>
                         <td>
                             <span class="badge bg-{{ $pedido->estado_pago === 'pagado' ? 'success' : ($pedido->estado_pago === 'parcial' ? 'warning' : 'danger') }}">
-                                {{ ucfirst($pedido->estado_pago) }}
+                                {{ \App\Support\Valores::texto($pedido->estado_pago) }}
                             </span>
                         </td>
                         <td>

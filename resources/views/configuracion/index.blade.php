@@ -23,7 +23,7 @@
                 <div class="card-body">
                     @foreach($configs->get('empresa', collect()) as $config)
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">{{ ucfirst(str_replace(['empresa_','_'], ['','  '], $config->clave)) }}</label>
+                        <label class="form-label fw-semibold">{{ __(ucfirst(str_replace(['empresa_','_'], ['','  '], $config->clave))) }}</label>
                         <input type="text" name="{{ $config->clave }}" value="{{ old($config->clave, $config->valor) }}" class="form-control">
                         @if($config->descripcion)<div class="form-text">{{ $config->descripcion }}</div>@endif
                     </div>
@@ -39,7 +39,7 @@
                 <div class="card-body">
                     @foreach($configs->get('delivery', collect()) as $config)
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">{{ ucfirst(str_replace(['delivery_','_'], ['','  '], $config->clave)) }}</label>
+                        <label class="form-label fw-semibold">{{ __(ucfirst(str_replace(['delivery_','_'], ['','  '], $config->clave))) }}</label>
                         <input type="{{ $config->tipo === 'number' ? 'number' : 'text' }}"
                                step="{{ $config->tipo === 'number' ? '0.50' : null }}"
                                name="{{ $config->clave }}" value="{{ old($config->clave, $config->valor) }}" class="form-control">
@@ -53,7 +53,7 @@
                 <div class="card-body">
                     @foreach($configs->get('sistema', collect()) as $config)
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">{{ ucfirst(str_replace('_', ' ', $config->clave)) }}</label>
+                        <label class="form-label fw-semibold">{{ __(ucfirst(str_replace('_', ' ', $config->clave))) }}</label>
                         <input type="{{ $config->tipo === 'number' ? 'number' : 'text' }}"
                                name="{{ $config->clave }}" value="{{ old($config->clave, $config->valor) }}" class="form-control">
                     </div>

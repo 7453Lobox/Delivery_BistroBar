@@ -24,6 +24,6 @@ class AltaEmpresaAdminRequest extends SolicitudFormulario
 
     public function attributes(): array
     {
-        return ['name' => 'nombre', 'email' => 'correo'];
+        return ['name' => __('nombre'), 'email' => __('correo')];
     }
 }

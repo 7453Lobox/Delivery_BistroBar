@@ -128,29 +128,29 @@ class PedidoEstadoService
     private function validar(EstadoPedido $actual, EstadoPedido $nuevo, ?string $motivo, ?User $usuario): void
     {
         if ($actual === $nuevo) {
-            throw new TransicionInvalida("El pedido ya está en estado \"{$actual->texto()}\".");
+            throw new TransicionInvalida(__('El pedido ya está en estado ":estado".', ['estado' => $actual->texto()]));
         }
 
         if (! $actual->puedePasarA($nuevo)) {
-            $mensaje = "Un pedido \"{$actual->texto()}\" no puede pasar a \"{$nuevo->texto()}\".";
+            $mensaje = __('Un pedido ":actual" no puede pasar a ":nuevo".', ['actual' => $actual->texto(), 'nuevo' => $nuevo->texto()]);
 
             if ($actual->esFinal()) {
-                $mensaje .= ' Es un estado final.';
+                $mensaje .= ' '.__('Es un estado final.');
             } elseif ($nuevo === EstadoPedido::EnCamino && $actual === EstadoPedido::Pendiente) {
-                $mensaje .= ' Confírmalo primero.';
+                $mensaje .= ' '.__('Confírmalo primero.');
             } elseif (! in_array($nuevo, [EstadoPedido::Cancelado, EstadoPedido::Devuelto], true)) {
-                $mensaje .= ' Los pedidos no retroceden: si hay un error, cancélalo y crea uno nuevo.';
+                $mensaje .= ' '.__('Los pedidos no retroceden: si hay un error, cancélalo y crea uno nuevo.');
             }
 
             throw new TransicionInvalida($mensaje);
         }
 
         if (EstadoPedido::soloAdmin($actual, $nuevo) && ! $usuario?->hasAnyRole(EstadoPedido::ROLES_ADMIN)) {
-            throw new TransicionInvalida("Solo un administrador puede pasar un pedido \"{$actual->texto()}\" a \"{$nuevo->texto()}\".");
+            throw new TransicionInvalida(__('Solo un administrador puede pasar un pedido ":actual" a ":nuevo".', ['actual' => $actual->texto(), 'nuevo' => $nuevo->texto()]));
         }
 
         if ($nuevo->exigeMotivo() && $motivo === null) {
-            throw new TransicionInvalida("Indica el motivo para dejar el pedido como \"{$nuevo->texto()}\".");
+            throw new TransicionInvalida(__('Indica el motivo para dejar el pedido como ":estado".', ['estado' => $nuevo->texto()]));
         }
     }
 
@@ -197,6 +197,6 @@ class PedidoEstadoService
     private function estadoDesdeTexto(string $valor): EstadoPedido
     {
         return EstadoPedido::tryFrom($valor)
-            ?? throw new TransicionInvalida("El estado \"{$valor}\" no existe.");
+            ?? throw new TransicionInvalida(__('El estado ":estado" no existe.', ['estado' => $valor]));
     }
 }

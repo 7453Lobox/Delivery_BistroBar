@@ -29,7 +29,7 @@ class AuthApiController extends Controller
                 ->withProperties(['correo' => mb_substr((string) $request->email, 0, 120)])
                 ->log('intento de inicio de sesión fallido (API)');
 
-            throw ValidationException::withMessages(['email' => ['Credenciales inválidas.']]);
+            throw ValidationException::withMessages(['email' => [__('Credenciales inválidas.')]]);
         }
 
         // Doble factor también en la API (F1-05)
@@ -45,13 +45,13 @@ class AuthApiController extends Controller
                     ->log('código de doble factor incorrecto (API)');
 
                 return response()->json([
-                    'message' => 'Se requiere el código de verificación en dos pasos.',
+                    'message' => __('Se requiere el código de verificación en dos pasos.'),
                     'requiere_2fa' => true,
                 ], 422);
             }
         } elseif (config('auth.exigir_2fa') && $user->hasAnyRole(config('auth.roles_con_2fa'))) {
             return response()->json([
-                'message' => 'Tu rol requiere doble factor. Actívalo desde tu perfil en la web antes de usar la API.',
+                'message' => __('Tu rol requiere doble factor. Actívalo desde tu perfil en la web antes de usar la API.'),
             ], 403);
         }
 

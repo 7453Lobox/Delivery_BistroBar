@@ -106,7 +106,7 @@ final class LimitesPlan
             $limite = self::limite($empresa, $clave);
             $uso = self::uso($empresa, $clave);
             $resumen[$clave] = [
-                'nombre' => $nombre,
+                'nombre' => __($nombre),
                 'uso' => $uso,
                 'limite' => $limite,
                 'porcentaje' => $limite ? (int) min(100, round($uso * 100 / $limite)) : null,
@@ -129,10 +129,10 @@ final class LimitesPlan
         $plan = $empresa->plan->nombre ?? '';
 
         return match ($clave) {
-            'usuarios' => "Tu plan {$plan} permite hasta {$limite} usuarios activos y ya tienes {$uso}. Desactiva alguno o cambia de plan para agregar más.",
-            'repartidores' => "Tu plan {$plan} permite hasta {$limite} repartidores activos y ya tienes {$uso}. Desactiva alguno o cambia de plan para agregar más.",
-            'pedidos_mes' => "Tu plan {$plan} permite hasta {$limite} pedidos al mes y ya se registraron {$uso} este mes. Cambia de plan para seguir recibiendo pedidos.",
-            default => "Tu plan {$plan} permite hasta {$limite} ".mb_strtolower(self::LIMITES[$clave][0]).'.',
+            'usuarios' => __('Tu plan :plan permite hasta :limite usuarios activos y ya tienes :uso. Desactiva alguno o cambia de plan para agregar más.', compact('plan', 'limite', 'uso')),
+            'repartidores' => __('Tu plan :plan permite hasta :limite repartidores activos y ya tienes :uso. Desactiva alguno o cambia de plan para agregar más.', compact('plan', 'limite', 'uso')),
+            'pedidos_mes' => __('Tu plan :plan permite hasta :limite pedidos al mes y ya se registraron :uso este mes. Cambia de plan para seguir recibiendo pedidos.', compact('plan', 'limite', 'uso')),
+            default => __('Tu plan :plan permite hasta :limite :nombre.', ['plan' => $plan, 'limite' => $limite, 'nombre' => mb_strtolower(__(self::LIMITES[$clave][0]))]),
         };
     }
 }

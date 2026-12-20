@@ -250,7 +250,7 @@ class Empresa extends Model
 
     public function nombrePais(): string
     {
-        return Paises::LISTA[$this->pais]['nombre'] ?? $this->pais;
+        return isset(Paises::LISTA[$this->pais]) ? __(Paises::LISTA[$this->pais]['nombre']) : $this->pais;
     }
 
     /**

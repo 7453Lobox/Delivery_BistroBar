@@ -83,14 +83,14 @@ enum EstadoPedido: string
     public function texto(): string
     {
         return match ($this) {
-            self::Pendiente => 'Pendiente',
-            self::Confirmado => 'Confirmado',
-            self::Preparando => 'En Preparación',
-            self::Listo => 'Listo para recoger',
-            self::EnCamino => 'En Camino',
-            self::Entregado => 'Entregado',
-            self::Cancelado => 'Cancelado',
-            self::Devuelto => 'Devuelto',
+            self::Pendiente => __('Pendiente'),
+            self::Confirmado => __('Confirmado'),
+            self::Preparando => __('En Preparación'),
+            self::Listo => __('Listo para recoger'),
+            self::EnCamino => __('En Camino'),
+            self::Entregado => __('Entregado'),
+            self::Cancelado => __('Cancelado'),
+            self::Devuelto => __('Devuelto'),
         };
     }
 
@@ -98,14 +98,14 @@ enum EstadoPedido: string
     public function accion(): string
     {
         return match ($this) {
-            self::Pendiente => 'Volver a pendiente',
-            self::Confirmado => 'Confirmar',
-            self::Preparando => 'En preparación',
-            self::Listo => 'Listo para enviar',
-            self::EnCamino => 'Enviar',
-            self::Entregado => 'Marcar entregado',
-            self::Cancelado => 'Cancelar pedido',
-            self::Devuelto => 'Marcar devuelto',
+            self::Pendiente => __('Volver a pendiente'),
+            self::Confirmado => __('Confirmar'),
+            self::Preparando => __('En preparación'),
+            self::Listo => __('Listo para enviar'),
+            self::EnCamino => __('Enviar'),
+            self::Entregado => __('Marcar entregado'),
+            self::Cancelado => __('Cancelar pedido'),
+            self::Devuelto => __('Marcar devuelto'),
         };
     }
 

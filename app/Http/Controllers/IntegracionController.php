@@ -44,7 +44,7 @@ class IntegracionController extends Controller
         $user = $request->user();
         // Una llave no puede tener más de lo que permite el rol de quien la crea.
         $abilities = array_values(array_intersect($data['abilities'], AbilitiesApi::paraUsuario($user)));
-        abort_if($abilities === [], 403, 'No tienes los permisos que pide esta llave.');
+        abort_if($abilities === [], 403, __('No tienes los permisos que pide esta llave.'));
 
         $nuevo = $user->createToken(self::PREFIJO.$data['nombre'], $abilities, now()->addDays((int) $data['dias']));
 
@@ -54,7 +54,7 @@ class IntegracionController extends Controller
 
         return redirect()->route('integraciones.index')
             ->with('llave_nueva', $nuevo->plainTextToken)
-            ->with('success', 'Llave creada. Cópiala ahora: no se volverá a mostrar.');
+            ->with('success', __('Llave creada. Cópiala ahora: no se volverá a mostrar.'));
     }
 
     public function destroy(Request $request, int $llave)
@@ -67,7 +67,7 @@ class IntegracionController extends Controller
             ->withProperties(['nombre' => $nombre])
             ->log('revocó una llave de API');
 
-        return back()->with('success', "Llave «{$nombre}» revocada.");
+        return back()->with('success', __('Llave «:nombre» revocada.', ['nombre' => $nombre]));
     }
 
     /**

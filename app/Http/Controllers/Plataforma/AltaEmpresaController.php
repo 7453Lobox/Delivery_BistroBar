@@ -53,7 +53,7 @@ class AltaEmpresaController extends Controller
 
         return view('plataforma.empresas.alta', [
             'paso' => $paso,
-            'pasos' => self::PASOS,
+            'pasos' => array_map(fn (string $paso) => __($paso), self::PASOS),
             'datos' => $datos + ['moneda' => $region['moneda'], 'zona_horaria' => $region['zona_horaria'], 'idioma' => $region['idioma']],
             'planes' => Plan::activos()->get(),
             'paises' => Paises::LISTA,
@@ -91,7 +91,7 @@ class AltaEmpresaController extends Controller
     {
         $datos = $request->session()->get(self::SESION, []);
         if ($this->pasoDisponible($datos) < 4) {
-            return redirect()->route('plataforma.empresas.alta')->with('error', 'Faltan datos del alta.');
+            return redirect()->route('plataforma.empresas.alta')->with('error', __('Faltan datos del alta.'));
         }
 
         // Se vuelve a validar todo: entre un paso y otro alguien pudo tomar el subdominio o el correo.
@@ -99,7 +99,7 @@ class AltaEmpresaController extends Controller
             'subdominio' => ['unique:empresas,subdominio'],
             'admin_email' => ['unique:users,email'],
             'plan_id' => ['exists:planes,id'],
-        ], [], ['subdominio' => 'subdominio', 'admin_email' => 'correo del administrador']);
+        ], [], ['subdominio' => __('subdominio'), 'admin_email' => __('correo del administrador')]);
         if ($validador->fails()) {
             return redirect()->route('plataforma.empresas.alta', $validador->errors()->has('admin_email') ? 3 : 1)
                 ->withErrors($validador);
@@ -146,7 +146,7 @@ class AltaEmpresaController extends Controller
         }
 
         return redirect()->route('plataforma.empresas.show', $empresa)
-            ->with('success', "Empresa {$empresa->nombre} creada. Se envió a {$admin->email} un enlace para definir su contraseña.")
+            ->with('success', __('Empresa :empresa creada. Se envió a :correo un enlace para definir su contraseña.', ['empresa' => $empresa->nombre, 'correo' => $admin->email]))
             ->with('enlace_admin', route('password.reset', ['token' => $token, 'email' => $admin->email]));
     }
 
@@ -154,7 +154,7 @@ class AltaEmpresaController extends Controller
     {
         $request->session()->forget(self::SESION);
 
-        return redirect()->route('plataforma.empresas.index')->with('success', 'Alta de empresa cancelada.');
+        return redirect()->route('plataforma.empresas.index')->with('success', __('Alta de empresa cancelada.'));
     }
 
     /** @param array<string, mixed> $datos */

@@ -27,7 +27,7 @@ class AltaEmpresaDatosRequest extends SolicitudFormulario
                 'required', 'string', 'max:'.Subdominio::MAXIMO,
                 function (string $atributo, mixed $valor, Closure $falla) {
                     if (! is_string($valor) || ! Subdominio::esValido($valor)) {
-                        $falla('El subdominio solo admite minúsculas, números y guiones (3 a 63 caracteres) y no puede ser un nombre reservado.');
+                        $falla(__('El subdominio solo admite minúsculas, números y guiones (3 a 63 caracteres) y no puede ser un nombre reservado.'));
                     }
                 },
                 Rule::unique('empresas', 'subdominio'),

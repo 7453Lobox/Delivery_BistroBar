@@ -82,7 +82,7 @@
             <select name="modulo" class="form-select form-select-sm">
                 <option value="">{{ __('Todos') }}</option>
                 @foreach(Bitacora::MODULOS as $clave => $nombre)
-                    <option value="{{ $clave }}" @selected(request('modulo') === $clave)>{{ $nombre }}</option>
+                    <option value="{{ $clave }}" @selected(request('modulo') === $clave)>{{ __($nombre) }}</option>
                 @endforeach
             </select>
         </div>
@@ -91,7 +91,7 @@
             <select name="evento" class="form-select form-select-sm">
                 <option value="">{{ __('Todos') }}</option>
                 @foreach(Bitacora::EVENTOS as $clave => [$nombre, $c])
-                    <option value="{{ $clave }}" @selected(request('evento') === $clave)>{{ $nombre }}</option>
+                    <option value="{{ $clave }}" @selected(request('evento') === $clave)>{{ __($nombre) }}</option>
                 @endforeach
             </select>
         </div>

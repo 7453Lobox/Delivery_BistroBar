@@ -23,7 +23,7 @@ class CuponController extends Controller
         $data = $this->normalizar($request);
         Cupon::create($data);
 
-        return back()->with('success', 'Cupón creado.');
+        return back()->with('success', __('Cupón creado.'));
     }
 
     public function update(GuardarCuponRequest $request, Cupon $cupon)
@@ -31,7 +31,7 @@ class CuponController extends Controller
         $data = $this->normalizar($request);
         $cupon->update($data);
 
-        return back()->with('success', 'Cupón actualizado.');
+        return back()->with('success', __('Cupón actualizado.'));
     }
 
     public function destroy(Cupon $cupon)
@@ -39,11 +39,11 @@ class CuponController extends Controller
         if ($cupon->pedidos()->exists()) {
             $cupon->update(['activo' => false]);
 
-            return back()->with('success', 'Cupón desactivado (tiene pedidos asociados).');
+            return back()->with('success', __('Cupón desactivado (tiene pedidos asociados).'));
         }
         $cupon->delete();
 
-        return back()->with('success', 'Cupón eliminado.');
+        return back()->with('success', __('Cupón eliminado.'));
     }
 
     /**
@@ -67,7 +67,7 @@ class CuponController extends Controller
             'ok' => true,
             'codigo' => $cupon->codigo,
             'descuento' => $descuento,
-            'mensaje' => 'Descuento del cupón: S/ '.number_format($descuento, 2),
+            'mensaje' => __('Descuento del cupón: S/ :monto', ['monto' => number_format($descuento, 2)]),
         ]);
     }
 

@@ -52,11 +52,11 @@ class GuardarRepartidorRequest extends SolicitudFormulario
     public function messages(): array
     {
         return [
-            'user_id.unique' => 'Ese usuario ya está vinculado a otro repartidor.',
-            'licencia.required' => 'Sube la licencia de conducción: es obligatoria para moto y auto.',
-            'licencia.mimes' => 'La licencia debe ser una imagen (JPG, PNG, WEBP) o un PDF.',
-            'licencia.max' => 'La licencia no puede pesar más de 4 MB.',
-            'user_id.exists' => 'El usuario elegido no es un repartidor de esta empresa.',
+            'user_id.unique' => __('Ese usuario ya está vinculado a otro repartidor.'),
+            'licencia.required' => __('Sube la licencia de conducción: es obligatoria para moto y auto.'),
+            'licencia.mimes' => __('La licencia debe ser una imagen (JPG, PNG, WEBP) o un PDF.'),
+            'licencia.max' => __('La licencia no puede pesar más de 4 MB.'),
+            'user_id.exists' => __('El usuario elegido no es un repartidor de esta empresa.'),
         ];
     }
 }

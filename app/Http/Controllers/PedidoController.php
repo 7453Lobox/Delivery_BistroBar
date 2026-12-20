@@ -95,7 +95,7 @@ class PedidoController extends Controller implements HasMiddleware
 
             // F4-02: solo productos a la venta
             if (! $producto->disponible || ! $producto->activo) {
-                $mensaje = "El producto \"{$producto->nombre}\" no está disponible.";
+                $mensaje = __('El producto ":producto" no está disponible.', ['producto' => $producto->nombre]);
 
                 return back()->withErrors(['items' => $mensaje])->with('error', $mensaje)->withInput();
             }
@@ -127,8 +127,11 @@ class PedidoController extends Controller implements HasMiddleware
         // F4-05: costo de envío y pedido mínimo desde la zona (nunca desde el formulario).
         $zona = ! empty($v['zona_id']) && Modulos::activo('zonas') ? Zona::find($v['zona_id']) : null;
         if ($zona && $subtotal < (float) $zona->monto_minimo_pedido) {
-            $mensaje = "El pedido mínimo para la zona {$zona->nombre} es S/ "
-                .number_format((float) $zona->monto_minimo_pedido, 2).' (los productos suman S/ '.number_format($subtotal, 2).').';
+            $mensaje = __('El pedido mínimo para la zona :zona es S/ :minimo (los productos suman S/ :subtotal).', [
+                'zona' => $zona->nombre,
+                'minimo' => number_format((float) $zona->monto_minimo_pedido, 2),
+                'subtotal' => number_format($subtotal, 2),
+            ]);
 
             return back()->withErrors(['zona_id' => $mensaje])->with('error', $mensaje)->withInput();
         }
@@ -151,8 +154,9 @@ class PedidoController extends Controller implements HasMiddleware
             $descuento = round($descuentoCupon + $descuentoManual, 2);
             if ($descuento > $subtotal) {
                 DB::rollBack();
-                $mensaje = 'El descuento'.($cupon ? ' (cupón + manual)' : '').' no puede ser mayor que el subtotal de los productos ('
-                    .number_format($subtotal, 2).').';
+                $mensaje = $cupon
+                    ? __('El descuento (cupón + manual) no puede ser mayor que el subtotal de los productos (:subtotal).', ['subtotal' => number_format($subtotal, 2)])
+                    : __('El descuento no puede ser mayor que el subtotal de los productos (:subtotal).', ['subtotal' => number_format($subtotal, 2)]);
 
                 return back()->withErrors(['descuento' => $mensaje])->with('error', $mensaje)->withInput();
             }
@@ -188,7 +192,7 @@ class PedidoController extends Controller implements HasMiddleware
             DB::commit();
 
             return redirect()->route('pedidos.show', $pedido)
-                ->with('success', "Pedido {$pedido->numero} creado exitosamente.");
+                ->with('success', __('Pedido :numero creado exitosamente.', ['numero' => $pedido->numero]));
         } catch (CuponInvalido $e) {
             DB::rollBack();
 
@@ -201,7 +205,7 @@ class PedidoController extends Controller implements HasMiddleware
             DB::rollBack();
             report($e); // F4-08: queda en el log; al usuario no se le muestran detalles internos
 
-            return back()->with('error', 'No se pudo crear el pedido por un error interno. Quedó registrado; intenta de nuevo.')->withInput();
+            return back()->with('error', __('No se pudo crear el pedido por un error interno. Quedó registrado; intenta de nuevo.'))->withInput();
         }
     }
 
@@ -225,7 +229,7 @@ class PedidoController extends Controller implements HasMiddleware
     public function edit(Pedido $pedido)
     {
         if (Gate::denies('update', $pedido)) {
-            return back()->with('error', 'No tienes permiso para editar este pedido o ya está cerrado.');
+            return back()->with('error', __('No tienes permiso para editar este pedido o ya está cerrado.'));
         }
         $clientes = Cliente::activos()->orderBy('nombre')->get();
         $productos = Producto::disponibles()->with('categoria')->get();
@@ -245,13 +249,13 @@ class PedidoController extends Controller implements HasMiddleware
 
         $pedido->update($datos);
 
-        return back()->with('success', 'Pedido actualizado correctamente.');
+        return back()->with('success', __('Pedido actualizado correctamente.'));
     }
 
     public function cambiarEstado(CambiarEstadoPedidoRequest $request, Pedido $pedido, PedidoEstadoService $estados)
     {
         if (Gate::denies('update', $pedido)) {
-            return response()->json(['success' => false, 'message' => 'No tienes permiso para cambiar el estado de este pedido.'], 403);
+            return response()->json(['success' => false, 'message' => __('No tienes permiso para cambiar el estado de este pedido.')], 403);
         }
 
         $datos = $request->validated();
@@ -272,11 +276,11 @@ class PedidoController extends Controller implements HasMiddleware
     public function destroy(CancelarPedidoRequest $request, Pedido $pedido, PedidoEstadoService $estados)
     {
         if (Gate::denies('delete', $pedido)) {
-            return back()->with('error', 'No tienes permiso para cancelar este pedido, o está en camino o ya terminó.');
+            return back()->with('error', __('No tienes permiso para cancelar este pedido, o está en camino o ya terminó.'));
         }
 
         $estados->cambiar($pedido, EstadoPedido::Cancelado, $request->validated('motivo'));
 
-        return redirect()->route('pedidos.index')->with('success', 'Pedido cancelado.');
+        return redirect()->route('pedidos.index')->with('success', __('Pedido cancelado.'));
     }
 }

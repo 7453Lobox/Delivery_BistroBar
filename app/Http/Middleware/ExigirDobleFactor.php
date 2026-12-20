@@ -23,11 +23,11 @@ class ExigirDobleFactor
 
         if ($user->hasAnyRole(config('auth.roles_con_2fa')) && is_null($user->two_factor_confirmed_at)) {
             if ($request->expectsJson()) {
-                return response()->json(['message' => 'Debes activar el doble factor en tu perfil.'], 403);
+                return response()->json(['message' => __('Debes activar el doble factor en tu perfil.')], 403);
             }
 
             return redirect()->route('profile.edit')
-                ->with('warning', 'Por seguridad, tu rol requiere doble factor. Actívalo para continuar.');
+                ->with('warning', __('Por seguridad, tu rol requiere doble factor. Actívalo para continuar.'));
         }
 
         return $next($request);

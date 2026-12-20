@@ -28,10 +28,10 @@ class ExigirUsuarioDeLaEmpresaDelHost
             $request->session()->regenerateToken();
 
             if ($request->expectsJson()) {
-                return response()->json(['message' => 'Tu usuario no pertenece a esta empresa.'], 403);
+                return response()->json(['message' => __('Tu usuario no pertenece a esta empresa.')], 403);
             }
 
-            return redirect()->route('login')->withErrors(['email' => "Esta es la dirección de {$empresa->nombre}. Tu usuario no pertenece a esta empresa."]);
+            return redirect()->route('login')->withErrors(['email' => __('Esta es la dirección de :empresa. Tu usuario no pertenece a esta empresa.', ['empresa' => $empresa->nombre])]);
         }
 
         return $next($request);

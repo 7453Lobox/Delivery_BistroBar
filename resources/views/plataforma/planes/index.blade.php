@@ -40,7 +40,7 @@
                 <div class="row g-2 mb-3">
                     @foreach(\App\Support\LimitesPlan::LIMITES as $clave => [$nombre, $columna, $aplica])
                     <div class="col-6">
-                        <label class="form-label small fw-semibold" for="{{ $columna }}-{{ $plan->ulid }}">{{ $nombre === 'Pedidos este mes' ? __('Pedidos al mes') : $nombre }}</label>
+                        <label class="form-label small fw-semibold" for="{{ $columna }}-{{ $plan->ulid }}">{{ $clave === 'pedidos_mes' ? __('Pedidos al mes') : __($nombre) }}</label>
                         <input type="number" min="1" name="{{ $columna }}" id="{{ $columna }}-{{ $plan->ulid }}" class="form-control form-control-sm"
                                value="{{ $plan->{$columna} }}" placeholder="{{ __('sin límite') }}">
                         @unless($aplica)<div class="form-text">{{ __('Aún no se aplica.') }}</div>@endunless

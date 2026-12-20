@@ -38,6 +38,6 @@ class PlanController extends Controller
             }
         });
 
-        return back()->with('success', "Plan {$plan->nombre} guardado.");
+        return back()->with('success', __('Plan :plan guardado.', ['plan' => $plan->nombre]));
     }
 }

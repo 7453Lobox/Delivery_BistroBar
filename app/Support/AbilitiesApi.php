@@ -36,6 +36,6 @@ final class AbilitiesApi
 
     public static function descripcion(string $ability): string
     {
-        return self::TODAS[$ability][1] ?? $ability;
+        return isset(self::TODAS[$ability]) ? __(self::TODAS[$ability][1]) : $ability;
     }
 }

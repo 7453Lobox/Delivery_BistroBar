@@ -48,7 +48,7 @@ class CerrarSesionPorInactividad
             $sesion->invalidate();
             $sesion->regenerateToken();
 
-            $mensaje = 'Tu sesión se cerró tras '.intdiv($limite, 60).' minutos sin actividad. Vuelve a iniciar sesión.';
+            $mensaje = __('Tu sesión se cerró tras :minutos minutos sin actividad. Vuelve a iniciar sesión.', ['minutos' => intdiv($limite, 60)]);
 
             if ($request->expectsJson()) {
                 // El aviso del navegador lleva al login: que el mensaje se vea allí.

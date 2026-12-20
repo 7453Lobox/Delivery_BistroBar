@@ -38,7 +38,7 @@ class CategoriaController extends Controller implements HasMiddleware
 
         Categoria::create($data);
 
-        return back()->with('success', 'Categoría creada exitosamente.');
+        return back()->with('success', __('Categoría creada exitosamente.'));
     }
 
     public function update(GuardarCategoriaRequest $request, Categoria $categoria)
@@ -47,16 +47,16 @@ class CategoriaController extends Controller implements HasMiddleware
         $data['activo'] = $request->boolean('activo');
         $categoria->update($data);
 
-        return back()->with('success', 'Categoría actualizada.');
+        return back()->with('success', __('Categoría actualizada.'));
     }
 
     public function destroy(Categoria $categoria)
     {
         if ($categoria->productos()->exists()) {
-            return back()->with('error', 'No se puede eliminar: la categoría tiene productos asociados.');
+            return back()->with('error', __('No se puede eliminar: la categoría tiene productos asociados.'));
         }
         $categoria->delete();
 
-        return back()->with('success', 'Categoría eliminada.');
+        return back()->with('success', __('Categoría eliminada.'));
     }
 }

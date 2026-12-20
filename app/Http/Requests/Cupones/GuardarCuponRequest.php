@@ -28,8 +28,8 @@ class GuardarCuponRequest extends SolicitudFormulario
     public function messages(): array
     {
         return [
-            'codigo.regex' => 'El código solo puede tener letras, números, guion y guion bajo.',
-            'valor.max' => 'Un descuento en porcentaje no puede pasar de 100.',
+            'codigo.regex' => __('El código solo puede tener letras, números, guion y guion bajo.'),
+            'valor.max' => __('Un descuento en porcentaje no puede pasar de 100.'),
         ];
     }
 }

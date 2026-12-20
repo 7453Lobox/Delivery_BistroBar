@@ -38,7 +38,7 @@
                 <select name="tipo_vehiculo" class="form-select">
                     <option value="">{{ __('Vehículo') }}</option>
                     @foreach(['moto','bicicleta','auto','pie'] as $v)
-                    <option value="{{ $v }}" {{ request('tipo_vehiculo')===$v?'selected':'' }}>{{ ucfirst($v) }}</option>
+                    <option value="{{ $v }}" {{ request('tipo_vehiculo')===$v?'selected':'' }}>{{ \App\Support\Valores::texto($v) }}</option>
                     @endforeach
                 </select>
             </div>
@@ -61,11 +61,11 @@
                         <div class="d-flex justify-content-between">
                             <h6 class="fw-bold mb-0">{{ $rep->nombre_completo }}</h6>
                             <span class="badge bg-{{ ['disponible'=>'success','ocupado'=>'warning','descanso'=>'info','inactivo'=>'secondary'][$rep->estado] ?? 'secondary' }}">
-                                {{ ucfirst($rep->estado) }}
+                                {{ \App\Support\Valores::texto($rep->estado) }}
                             </span>
                         </div>
                         <div class="text-muted small"><i class="bi bi-telephone me-1"></i>{{ $rep->telefono }}</div>
-                        <div class="text-muted small"><i class="{{ $rep->vehiculo_icono }} me-1"></i>{{ ucfirst($rep->tipo_vehiculo) }}{{ $rep->placa ? ' · ' . $rep->placa : '' }}</div>
+                        <div class="text-muted small"><i class="{{ $rep->vehiculo_icono }} me-1"></i>{{ \App\Support\Valores::texto($rep->tipo_vehiculo) }}{{ $rep->placa ? ' · ' . $rep->placa : '' }}</div>
                         @if($rep->zona_asignada)
                         <div class="text-muted small"><i class="bi bi-map me-1"></i>{{ $rep->zona_asignada }}</div>
                         @endif

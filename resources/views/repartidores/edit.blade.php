@@ -33,13 +33,13 @@
                         <div class="col-md-4"><label class="form-label fw-semibold">{{ __('Estado') }}</label>
                             <select name="estado" class="form-select">
                                 @foreach(['disponible','ocupado','descanso','inactivo'] as $e)
-                                <option value="{{ $e }}" {{ old('estado', $repartidor->estado)===$e?'selected':'' }}>{{ ucfirst($e) }}</option>
+                                <option value="{{ $e }}" {{ old('estado', $repartidor->estado)===$e?'selected':'' }}>{{ \App\Support\Valores::texto($e) }}</option>
                                 @endforeach
                             </select></div>
                         <div class="col-md-4"><label class="form-label fw-semibold">{{ __('Vehículo *') }}</label>
                             <select name="tipo_vehiculo" class="form-select" required>
                                 @foreach(['moto','bicicleta','auto','pie'] as $v)
-                                <option value="{{ $v }}" {{ old('tipo_vehiculo', $repartidor->tipo_vehiculo)===$v?'selected':'' }}>{{ ucfirst($v) }}</option>
+                                <option value="{{ $v }}" {{ old('tipo_vehiculo', $repartidor->tipo_vehiculo)===$v?'selected':'' }}>{{ \App\Support\Valores::texto($v) }}</option>
                                 @endforeach
                             </select></div>
                         <div class="col-md-4"><label class="form-label fw-semibold">{{ __('Placa') }}</label>

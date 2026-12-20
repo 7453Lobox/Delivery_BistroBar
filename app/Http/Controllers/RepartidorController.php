@@ -72,7 +72,7 @@ class RepartidorController extends Controller implements HasMiddleware
         $repartidor = Repartidor::create($data);
 
         return redirect()->route('repartidores.show', $repartidor)
-            ->with('success', "Repartidor {$repartidor->nombre_completo} registrado.");
+            ->with('success', __('Repartidor :nombre registrado.', ['nombre' => $repartidor->nombre_completo]));
     }
 
     public function show(Repartidor $repartidor)
@@ -115,7 +115,7 @@ class RepartidorController extends Controller implements HasMiddleware
         $repartidor->update($data);
 
         return redirect()->route('repartidores.show', $repartidor)
-            ->with('success', 'Repartidor actualizado.');
+            ->with('success', __('Repartidor actualizado.'));
     }
 
     public function destroy(Repartidor $repartidor)
@@ -123,7 +123,7 @@ class RepartidorController extends Controller implements HasMiddleware
         $repartidor->update(['activo' => false, 'estado' => 'inactivo']);
 
         return redirect()->route('repartidores.index')
-            ->with('success', 'Repartidor desactivado.');
+            ->with('success', __('Repartidor desactivado.'));
     }
 
     public function cambiarEstado(CambiarEstadoRepartidorRequest $request, Repartidor $repartidor)

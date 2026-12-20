@@ -47,15 +47,15 @@ class MovimientoStock extends Model
     {
         // F4-02: una entrada ligada a un pedido es la devolución por cancelación
         if ($this->tipo === 'entrada' && $this->pedido_id) {
-            return 'Devolución (pedido)';
+            return __('Devolución (pedido)');
         }
 
-        return [
-            'entrada' => 'Entrada',
-            'salida' => 'Salida (venta)',
-            'ajuste' => 'Ajuste manual',
-            'merma' => 'Merma',
-        ][$this->tipo] ?? $this->tipo;
+        return match ($this->tipo) {
+            'entrada' => __('Entrada'),
+            'salida' => __('Salida (venta)'),
+            'ajuste' => __('Ajuste manual'),
+            'merma' => __('Merma'),
+        };
     }
 
     public function tipoBadge(): string

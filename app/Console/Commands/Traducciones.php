@@ -13,20 +13,20 @@ class Traducciones extends Command
 {
     protected $signature = 'crm:traducciones {--revisar : Solo lista las claves que faltan}';
 
-    protected $description = 'Sincroniza los textos de las vistas con lang/es.json';
+    protected $description = 'Sincroniza los textos de la interfaz (vistas, código y catálogos) con lang/es.json';
 
     public function handle(): int
     {
         $faltantes = Textos::faltantes();
 
         if ($faltantes === []) {
-            $this->info('lang/es.json tiene todos los textos de las vistas.');
+            $this->info('lang/es.json tiene todos los textos de la interfaz.');
 
             return self::SUCCESS;
         }
 
         if ($this->option('revisar')) {
-            $this->warn(count($faltantes).' textos de las vistas no están en lang/es.json:');
+            $this->warn(count($faltantes).' textos de la interfaz no están en lang/es.json:');
             foreach ($faltantes as $clave) {
                 $this->line('  - '.$clave);
             }

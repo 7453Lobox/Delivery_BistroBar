@@ -30,7 +30,7 @@ class SoporteController extends Controller
             ->log('entró a la empresa como soporte de la plataforma');
 
         return redirect()->route('dashboard')
-            ->with('success', "Entraste a {$empresa->nombre}. Lo que hagas queda en su bitácora a tu nombre.");
+            ->with('success', __('Entraste a :empresa. Lo que hagas queda en su bitácora a tu nombre.', ['empresa' => $empresa->nombre]));
     }
 
     public function salir()
@@ -41,7 +41,7 @@ class SoporteController extends Controller
         }
         EmpresaActual::elegir(null);
 
-        return redirect()->route('plataforma.empresas.index')->with('success', 'Saliste de la empresa.');
+        return redirect()->route('plataforma.empresas.index')->with('success', __('Saliste de la empresa.'));
     }
 
     private function registrarSalida(Empresa $empresa): void

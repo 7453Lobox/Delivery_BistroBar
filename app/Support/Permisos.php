@@ -111,6 +111,6 @@ final class Permisos
 
     public static function nombre(string $rol): string
     {
-        return self::NOMBRES[$rol] ?? ucfirst($rol);
+        return isset(self::NOMBRES[$rol]) ? __(self::NOMBRES[$rol]) : ucfirst($rol);
     }
 }

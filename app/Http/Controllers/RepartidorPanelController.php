@@ -17,7 +17,7 @@ class RepartidorPanelController extends Controller
     private function repartidorActual(): Repartidor
     {
         $rep = Repartidor::where('user_id', auth()->id())->first();
-        abort_if($rep === null, 403, 'No hay un repartidor vinculado a tu cuenta.');
+        abort_if($rep === null, 403, __('No hay un repartidor vinculado a tu cuenta.'));
 
         return $rep;
     }
@@ -60,7 +60,7 @@ class RepartidorPanelController extends Controller
         $entregas->actualizarEstado($entrega, $v['estado'], array_intersect_key($v, array_flip(['observaciones', 'lat', 'lng'])),
             $request->user(), PedidoEstadoService::ORIGEN_REPARTIDOR);
 
-        return back()->with('success', 'Estado actualizado.');
+        return back()->with('success', __('Estado actualizado.'));
     }
 
     public function ubicacion(UbicacionRequest $request)

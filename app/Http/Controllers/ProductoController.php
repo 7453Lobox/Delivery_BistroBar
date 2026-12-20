@@ -81,7 +81,7 @@ class ProductoController extends Controller implements HasMiddleware
         });
 
         return redirect()->route('productos.index')
-            ->with('success', "Producto '{$producto->nombre}' creado exitosamente.");
+            ->with('success', __('Producto \':producto\' creado exitosamente.', ['producto' => $producto->nombre]));
     }
 
     public function show(Producto $producto)
@@ -133,7 +133,7 @@ class ProductoController extends Controller implements HasMiddleware
         });
 
         return redirect()->route('productos.index')
-            ->with('success', 'Producto actualizado correctamente.');
+            ->with('success', __('Producto actualizado correctamente.'));
     }
 
     public function destroy(Producto $producto)
@@ -142,6 +142,6 @@ class ProductoController extends Controller implements HasMiddleware
         $producto->delete();
 
         return redirect()->route('productos.index')
-            ->with('success', 'Producto eliminado.');
+            ->with('success', __('Producto eliminado.'));
     }
 }

@@ -20,10 +20,10 @@ enum EstadoEmpresa: string
     public function texto(): string
     {
         return match ($this) {
-            self::Activa => 'Activa',
-            self::Prueba => 'En prueba',
-            self::Suspendida => 'Suspendida',
-            self::Cancelada => 'Cancelada',
+            self::Activa => __('Activa'),
+            self::Prueba => __('En prueba'),
+            self::Suspendida => __('Suspendida'),
+            self::Cancelada => __('Cancelada'),
         };
     }
 

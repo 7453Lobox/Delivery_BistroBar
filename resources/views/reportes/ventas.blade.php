@@ -29,7 +29,7 @@
                 <select name="estado" class="form-select">
                     <option value="">{{ __('Todos') }}</option>
                     @foreach(['pendiente','confirmado','preparando','en_camino','entregado','cancelado'] as $e)
-                    <option value="{{ $e }}" {{ request('estado')===$e?'selected':'' }}>{{ ucfirst($e) }}</option>
+                    <option value="{{ $e }}" {{ request('estado')===$e?'selected':'' }}>{{ \App\Support\Valores::texto($e) }}</option>
                     @endforeach
                 </select>
             </div>
@@ -112,7 +112,7 @@
                     <td class="small">S/ {{ number_format($p->costo_delivery, 2) }}</td>
                     <td><strong>S/ {{ number_format($p->total, 2) }}</strong></td>
                     <td><span class="badge bg-{{ $p->estado_badge }}">{{ $p->estado_texto }}</span></td>
-                    <td><span class="badge bg-{{ $p->estado_pago === 'pagado' ? 'success' : 'warning' }}">{{ ucfirst($p->estado_pago) }}</span></td>
+                    <td><span class="badge bg-{{ $p->estado_pago === 'pagado' ? 'success' : 'warning' }}">{{ \App\Support\Valores::texto($p->estado_pago) }}</span></td>
                     <td class="small text-muted">{{ $p->created_at->format('d/m H:i') }}</td>
                 </tr>
                 @empty

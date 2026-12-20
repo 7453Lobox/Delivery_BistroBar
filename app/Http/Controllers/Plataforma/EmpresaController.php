@@ -83,7 +83,7 @@ class EmpresaController extends Controller
     {
         $empresa->update($request->validated());
 
-        return back()->with('success', 'Datos de la empresa guardados.');
+        return back()->with('success', __('Datos de la empresa guardados.'));
     }
 
     public function cambiarEstado(CambiarEstadoEmpresaRequest $request, Empresa $empresa)
@@ -92,7 +92,7 @@ class EmpresaController extends Controller
         $estado = EstadoEmpresa::from($datos['estado']);
         $empresa->cambiarEstado($estado, $datos['motivo'] ?? null);
 
-        return back()->with('success', "La empresa quedó «{$estado->texto()}».");
+        return back()->with('success', __('La empresa quedó «:estado».', ['estado' => $estado->texto()]));
     }
 
     public function cambiarPlan(CambiarPlanEmpresaRequest $request, Empresa $empresa)
@@ -100,7 +100,7 @@ class EmpresaController extends Controller
         $plan = ($id = $request->validated('plan_id')) ? Plan::findOrFail($id) : null;
         $empresa->cambiarPlan($plan);
 
-        return back()->with('success', $plan ? "Plan cambiado a {$plan->nombre}." : 'La empresa quedó sin plan (solo módulos básicos).');
+        return back()->with('success', $plan ? __('Plan cambiado a :plan.', ['plan' => $plan->nombre]) : __('La empresa quedó sin plan (solo módulos básicos).'));
     }
 
     /** Logo de la empresa (también lo puede cambiar su administrador en Configuración). */
@@ -109,7 +109,7 @@ class EmpresaController extends Controller
         $archivo = $request->boolean('quitar_logo') ? null : $request->file('logo');
         $empresa->cambiarLogo($archivo instanceof UploadedFile ? $archivo : null);
 
-        return back()->with('success', $archivo ? 'Logo actualizado.' : 'Logo quitado.');
+        return back()->with('success', $archivo ? __('Logo actualizado.') : __('Logo quitado.'));
     }
 
     /** F2-12: activar aparte, bloquear o devolver al plan un módulo (con bitácora). */
@@ -121,15 +121,15 @@ class EmpresaController extends Controller
 
         if ($datos['accion'] === 'activar') {
             $empresa->activarModulo($modulo, $motivo);
-            $hecho = 'activado aparte del plan.';
+            $hecho = __(':modulo: activado aparte del plan.', ['modulo' => Modulos::nombre($modulo)]);
         } elseif ($datos['accion'] === 'bloquear') {
             $empresa->bloquearModulo($modulo, $motivo);
-            $hecho = 'bloqueado.';
+            $hecho = __(':modulo: bloqueado.', ['modulo' => Modulos::nombre($modulo)]);
         } else {
             $empresa->restablecerModulo($modulo);
-            $hecho = 'vuelve a depender del plan.';
+            $hecho = __(':modulo: vuelve a depender del plan.', ['modulo' => Modulos::nombre($modulo)]);
         }
 
-        return back()->with('success', Modulos::nombre($modulo).': '.$hecho);
+        return back()->with('success', $hecho);
     }
 }

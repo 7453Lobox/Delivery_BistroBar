@@ -44,23 +44,22 @@ class PagoService
 
             $estado = EstadoPedido::tryFrom((string) $pedido->estado);
             if (in_array($estado, self::SIN_COBRO, true)) {
-                throw new PagoInvalido("No se registran pagos de un pedido \"{$estado->texto()}\".");
+                throw new PagoInvalido(__('No se registran pagos de un pedido ":estado".', ['estado' => $estado->texto()]));
             }
 
             $monto = self::centavos((float) $datos['monto']);
             $saldo = self::centavos(self::saldo($pedido));
 
             if ($monto <= 0) {
-                throw new PagoInvalido('El monto debe ser mayor que cero.');
+                throw new PagoInvalido(__('El monto debe ser mayor que cero.'));
             }
             if ($saldo === 0) {
-                throw new PagoInvalido('El pedido ya está pagado por completo.');
+                throw new PagoInvalido(__('El pedido ya está pagado por completo.'));
             }
             if ($monto > $saldo) {
-                $mensaje = 'El monto (S/ '.self::texto($monto).') supera lo que falta por pagar (S/ '.self::texto($saldo).').';
+                $mensaje = __('El monto (S/ :monto) supera lo que falta por pagar (S/ :saldo).', ['monto' => self::texto($monto), 'saldo' => self::texto($saldo)]);
                 if ($datos['metodo'] === 'efectivo') {
-                    $mensaje .= ' Si el cliente pagó con más, registra S/ '.self::texto($saldo)
-                        .' y escribe lo recibido: el vuelto se calcula solo.';
+                    $mensaje .= ' '.__('Si el cliente pagó con más, registra S/ :saldo y escribe lo recibido: el vuelto se calcula solo.', ['saldo' => self::texto($saldo)]);
                 }
                 throw new PagoInvalido($mensaje);
             }
@@ -70,7 +69,7 @@ class PagoService
             if ($datos['metodo'] === 'efectivo' && is_numeric($datos['recibido'] ?? null)) {
                 $recibido = self::centavos((float) $datos['recibido']);
                 if ($recibido < $monto) {
-                    throw new PagoInvalido('Lo recibido (S/ '.self::texto($recibido).') es menos que el monto del pago (S/ '.self::texto($monto).').');
+                    throw new PagoInvalido(__('Lo recibido (S/ :recibido) es menos que el monto del pago (S/ :monto).', ['recibido' => self::texto($recibido), 'monto' => self::texto($monto)]));
                 }
                 $vuelto = $recibido - $monto;
             }

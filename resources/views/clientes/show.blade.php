@@ -32,7 +32,7 @@
                      class="rounded-circle mb-3" width="80" height="80" alt="">
                 <h5 class="fw-bold mb-1">{{ $cliente->nombre_completo }}</h5>
                 @php $tipoBadge = ['regular'=>'secondary','frecuente'=>'info','vip'=>'warning'][$cliente->tipo] ?? 'secondary'; @endphp
-                <span class="badge bg-{{ $tipoBadge }} mb-3">{{ ucfirst($cliente->tipo) }}</span>
+                <span class="badge bg-{{ $tipoBadge }} mb-3">{{ \App\Support\Valores::texto($cliente->tipo) }}</span>
                 <div class="text-start">
                     <div class="mb-2"><i class="bi bi-telephone me-2 text-muted"></i>{{ $cliente->telefono }}</div>
                     @if($cliente->telefono_alt)<div class="mb-2"><i class="bi bi-telephone-plus me-2 text-muted"></i>{{ $cliente->telefono_alt }}</div>@endif
@@ -90,7 +90,7 @@
                                 <td class="small">{{ __(':cantidad producto(s)', ['cantidad' => $pedido->items->count()]) }}</td>
                                 <td><strong>S/ {{ number_format($pedido->total, 2) }}</strong></td>
                                 <td><span class="badge bg-{{ $pedido->estado_pago === 'pagado' ? 'success' : ($pedido->estado_pago === 'parcial' ? 'warning' : 'danger') }}">
-                                    {{ ucfirst($pedido->estado_pago) }}
+                                    {{ \App\Support\Valores::texto($pedido->estado_pago) }}
                                 </span></td>
                                 <td><span class="badge bg-{{ $pedido->estado_badge }}">{{ $pedido->estado_texto }}</span></td>
                             </tr>

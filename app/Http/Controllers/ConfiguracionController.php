@@ -25,7 +25,7 @@ class ConfiguracionController extends Controller
         $archivo = $request->boolean('quitar_logo') ? null : $request->file('logo');
         $empresa->cambiarLogo($archivo instanceof UploadedFile ? $archivo : null);
 
-        return back()->with('success', $archivo ? 'Logo actualizado.' : 'Logo quitado.');
+        return back()->with('success', $archivo ? __('Logo actualizado.') : __('Logo quitado.'));
     }
 
     /**
@@ -42,6 +42,6 @@ class ConfiguracionController extends Controller
         // establecer() ya limpia la caché de cada clave de esta empresa; vaciar toda
         // la caché borraría la de las demás empresas y los contadores de intentos.
 
-        return back()->with('success', 'Configuración guardada correctamente.');
+        return back()->with('success', __('Configuración guardada correctamente.'));
     }
 }

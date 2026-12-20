@@ -63,7 +63,7 @@
                             </div>
                         </div>
                     </td>
-                    <td class="small"><i class="{{ $rep->vehiculo_icono }} me-1"></i>{{ ucfirst($rep->tipo_vehiculo) }}</td>
+                    <td class="small"><i class="{{ $rep->vehiculo_icono }} me-1"></i>{{ \App\Support\Valores::texto($rep->tipo_vehiculo) }}</td>
                     <td class="small">{{ $rep->zona_asignada ?? '—' }}</td>
                     <td class="text-center">
                         <span class="badge bg-success fs-6">{{ $rep->entregas_periodo }}</span>
@@ -78,7 +78,7 @@
                         <span class="text-muted">—</span>
                         @endif
                     </td>
-                    <td><span class="badge bg-{{ ['disponible'=>'success','ocupado'=>'warning','inactivo'=>'secondary','descanso'=>'info'][$rep->estado] ?? 'secondary' }}">{{ ucfirst($rep->estado) }}</span></td>
+                    <td><span class="badge bg-{{ ['disponible'=>'success','ocupado'=>'warning','inactivo'=>'secondary','descanso'=>'info'][$rep->estado] ?? 'secondary' }}">{{ \App\Support\Valores::texto($rep->estado) }}</span></td>
                 </tr>
                 @empty
                 <tr><td colspan="8" class="text-center text-muted py-4">{{ __('Sin datos en este período') }}</td></tr>

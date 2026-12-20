@@ -121,8 +121,8 @@ class ProfileController extends Controller
             str_contains($agente, 'Firefox/') => 'Firefox',
             str_contains($agente, 'Chrome/') => 'Chrome',
             str_contains($agente, 'Safari/') => 'Safari',
-            $agente === '' => 'Navegador desconocido',
-            default => 'Otro navegador',
+            $agente === '' => __('Navegador desconocido'),
+            default => __('Otro navegador'),
         };
 
         $sistema = match (true) {
@@ -135,6 +135,6 @@ class ProfileController extends Controller
             default => null,
         };
 
-        return $sistema ? "{$navegador} en {$sistema}" : $navegador;
+        return $sistema ? __(':navegador en :sistema', ['navegador' => $navegador, 'sistema' => $sistema]) : $navegador;
     }
 }

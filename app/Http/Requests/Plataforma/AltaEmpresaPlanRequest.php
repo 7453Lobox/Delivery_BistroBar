@@ -23,6 +23,6 @@ class AltaEmpresaPlanRequest extends SolicitudFormulario
 
     public function attributes(): array
     {
-        return ['plan_id' => 'plan'];
+        return ['plan_id' => __('plan')];
     }
 }

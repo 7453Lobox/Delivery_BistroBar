@@ -81,7 +81,7 @@
                         <td>{{ $cliente->distrito ?? '—' }}</td>
                         <td>
                             @php $tipoBadge = ['regular'=>'secondary','frecuente'=>'info','vip'=>'warning'][$cliente->tipo] ?? 'secondary'; @endphp
-                            <span class="badge bg-{{ $tipoBadge }}">{{ ucfirst($cliente->tipo) }}</span>
+                            <span class="badge bg-{{ $tipoBadge }}">{{ \App\Support\Valores::texto($cliente->tipo) }}</span>
                         </td>
                         <td><span class="badge bg-light text-dark border">{{ $cliente->pedidos_count }}</span></td>
                         <td>

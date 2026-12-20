@@ -22,7 +22,7 @@ class ZonaController extends Controller
 
         Zona::create($data);
 
-        return back()->with('success', 'Zona creada correctamente.');
+        return back()->with('success', __('Zona creada correctamente.'));
     }
 
     public function update(GuardarZonaRequest $request, Zona $zona)
@@ -33,17 +33,17 @@ class ZonaController extends Controller
 
         $zona->update($data);
 
-        return back()->with('success', 'Zona actualizada.');
+        return back()->with('success', __('Zona actualizada.'));
     }
 
     public function destroy(Zona $zona)
     {
         if ($zona->pedidos()->exists()) {
-            return back()->with('error', 'No se puede eliminar: zona con pedidos asociados.');
+            return back()->with('error', __('No se puede eliminar: zona con pedidos asociados.'));
         }
         $zona->delete();
 
-        return back()->with('success', 'Zona eliminada.');
+        return back()->with('success', __('Zona eliminada.'));
     }
 
     /**

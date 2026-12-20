@@ -25,7 +25,7 @@ class NotificacionService
             return;
         }
 
-        $asunto = "Pedido {$pedido->numero} — ".($pedido->estado_enum?->texto() ?? ucfirst($pedido->estado));
+        $asunto = __('Pedido :numero — :estado', ['numero' => $pedido->numero, 'estado' => $pedido->estado_enum?->texto() ?? ucfirst($pedido->estado)]);
         Mail::to($cliente->email)->queue(new CorreoTexto($asunto, $this->construirMensaje($pedido)));
     }
 
@@ -50,17 +50,18 @@ class NotificacionService
     public function construirMensaje(Pedido $pedido): string
     {
         $empresa = Configuracion::obtener('empresa_nombre', 'Delivery');
-        $nombre = $pedido->cliente->nombre ?? 'estimado cliente';
+        $nombre = $pedido->cliente->nombre ?? __('estimado cliente');
+        $datos = ['nombre' => $nombre, 'numero' => $pedido->numero, 'empresa' => $empresa];
 
         return match ($pedido->estado) {
-            'confirmado' => "Hola {$nombre}, tu pedido *{$pedido->numero}* fue *confirmado*. Total: S/ ".number_format((float) $pedido->total, 2).". ¡Lo estamos preparando! — {$empresa}",
-            'preparando' => "Hola {$nombre}, estamos preparando tu pedido *{$pedido->numero}*. Pronto saldrá hacia ti. — {$empresa}",
-            'listo' => "Tu pedido *{$pedido->numero}* está listo y será asignado al repartidor. — {$empresa}",
-            'en_camino' => "¡Tu pedido *{$pedido->numero}* va en camino! 🛵 ".($pedido->repartidor ? "Repartidor: {$pedido->repartidor->nombre}." : '').
-                             ($pedido->repartidor && $pedido->repartidor->telefono ? " Tel: {$pedido->repartidor->telefono}." : '')." — {$empresa}",
-            'entregado' => "¡Pedido *{$pedido->numero}* entregado! Gracias por tu compra, {$nombre}. Cuéntanos qué tal tu experiencia. — {$empresa}",
-            'cancelado' => "Tu pedido *{$pedido->numero}* fue cancelado. ".($pedido->motivo_cancelacion ? "Motivo: {$pedido->motivo_cancelacion}." : '')." — {$empresa}",
-            default => "Tu pedido *{$pedido->numero}* tiene un nuevo estado: ".ucfirst($pedido->estado).". — {$empresa}",
+            'confirmado' => __('Hola :nombre, tu pedido *:numero* fue *confirmado*. Total: S/ :total. ¡Lo estamos preparando! — :empresa', $datos + ['total' => number_format((float) $pedido->total, 2)]),
+            'preparando' => __('Hola :nombre, estamos preparando tu pedido *:numero*. Pronto saldrá hacia ti. — :empresa', $datos),
+            'listo' => __('Tu pedido *:numero* está listo y será asignado al repartidor. — :empresa', $datos),
+            'en_camino' => __('¡Tu pedido *:numero* va en camino! 🛵', $datos).' '.($pedido->repartidor ? __('Repartidor: :repartidor.', ['repartidor' => $pedido->repartidor->nombre]) : '').
+                             ($pedido->repartidor && $pedido->repartidor->telefono ? ' '.__('Tel: :telefono.', ['telefono' => $pedido->repartidor->telefono]) : '')." — {$empresa}",
+            'entregado' => __('¡Pedido *:numero* entregado! Gracias por tu compra, :nombre. Cuéntanos qué tal tu experiencia. — :empresa', $datos),
+            'cancelado' => __('Tu pedido *:numero* fue cancelado.', $datos).' '.($pedido->motivo_cancelacion ? __('Motivo: :motivo.', ['motivo' => $pedido->motivo_cancelacion]) : '')." — {$empresa}",
+            default => __('Tu pedido *:numero* tiene un nuevo estado: :estado. — :empresa', $datos + ['estado' => ucfirst($pedido->estado)]),
         };
     }
 

@@ -183,7 +183,7 @@
                             <label for="pais" class="form-label fw-semibold">{{ __('País') }}</label>
                             <select name="pais" id="pais" class="form-select">
                                 @foreach($paises as $codigo => $pais)
-                                <option value="{{ $codigo }}" @selected(old('pais', $empresa->pais) === $codigo)>{{ $pais['nombre'] }}</option>
+                                <option value="{{ $codigo }}" @selected(old('pais', $empresa->pais) === $codigo)>{{ __($pais['nombre']) }}</option>
                                 @endforeach
                             </select>
                         </div>

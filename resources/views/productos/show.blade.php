@@ -48,7 +48,7 @@
                     <tr><th>{{ __('Categoría') }}</th><td>{{ $producto->categoria->nombre ?? '—' }}</td></tr>
                     <tr><th>{{ __('Precio base') }}</th><td class="text-success fw-bold">S/ {{ number_format($producto->precio,2) }}</td></tr>
                     <tr><th>{{ __('Precio delivery') }}</th><td>S/ {{ number_format($producto->precio_delivery ?? $producto->precio, 2) }}</td></tr>
-                    <tr><th>{{ __('Unidad') }}</th><td>{{ ucfirst($producto->unidad) }}</td></tr>
+                    <tr><th>{{ __('Unidad') }}</th><td>{{ \App\Support\Valores::texto($producto->unidad) }}</td></tr>
                     <tr><th>{{ __('Stock actual') }}</th>
                         <td>
                             <span class="badge bg-{{ $producto->stock > 10 ? 'success' : ($producto->stock > 0 ? 'warning' : 'danger') }}">

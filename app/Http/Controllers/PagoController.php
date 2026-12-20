@@ -47,9 +47,9 @@ class PagoController extends Controller
         // F4-07: en transacción, con control de sobrepago y vuelto calculado en el servidor.
         $pago = $pagos->registrar(Pedido::findOrFail($datos['pedido_id']), $datos, $request->user());
 
-        $mensaje = 'Pago de S/ '.number_format((float) $pago->monto, 2).' registrado.';
+        $mensaje = __('Pago de S/ :monto registrado.', ['monto' => number_format((float) $pago->monto, 2)]);
         if ((float) $pago->vuelto > 0) {
-            $mensaje .= ' Vuelto: S/ '.number_format((float) $pago->vuelto, 2).'.';
+            $mensaje .= ' '.__('Vuelto: S/ :monto.', ['monto' => number_format((float) $pago->vuelto, 2)]);
         }
 
         return back()->with('success', $mensaje);

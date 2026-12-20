@@ -87,14 +87,14 @@ class BackupController extends Controller
 
             File::put($filepath, $sql);
 
-            return back()->with('success', "Backup creado: {$filename} (".$this->formatBytes(filesize($filepath)).')');
+            return back()->with('success', __('Backup creado: :archivo (:tamano)', ['archivo' => $filename, 'tamano' => $this->formatBytes(filesize($filepath))]));
         } catch (\Throwable $e) {
             report($e); // F4-08: que quede registrado
             if (File::exists($filepath)) {
                 File::delete($filepath);
             }
 
-            return back()->with('error', 'Error al generar backup: '.$e->getMessage());
+            return back()->with('error', __('Error al generar backup: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -114,10 +114,10 @@ class BackupController extends Controller
         if (File::exists($filepath)) {
             File::delete($filepath);
 
-            return back()->with('success', 'Backup eliminado.');
+            return back()->with('success', __('Backup eliminado.'));
         }
 
-        return back()->with('error', 'Backup no encontrado.');
+        return back()->with('error', __('Backup no encontrado.'));
     }
 
     // La restauración se quitó de la web (ejecutaba SQL subido por el navegador).
@@ -171,9 +171,9 @@ class BackupController extends Controller
             });
 
             $msg = match ($nivel) {
-                'transaccional' => 'Datos transaccionales limpiados (pedidos, pagos, entregas, movimientos de stock).',
-                'operativo' => 'Sistema reseteado a nivel operativo. Clientes, productos, repartidores y cupones eliminados. Configuración y usuarios intactos.',
-                'total' => 'Reset total ejecutado. Empresa lista para empezar de nuevo. Solo usuarios y roles permanecen.',
+                'transaccional' => __('Datos transaccionales limpiados (pedidos, pagos, entregas, movimientos de stock).'),
+                'operativo' => __('Sistema reseteado a nivel operativo. Clientes, productos, repartidores y cupones eliminados. Configuración y usuarios intactos.'),
+                'total' => __('Reset total ejecutado. Empresa lista para empezar de nuevo. Solo usuarios y roles permanecen.'),
             };
 
             activity('seguridad')->event('reset_sistema')
@@ -184,7 +184,7 @@ class BackupController extends Controller
         } catch (\Throwable $e) {
             report($e);
 
-            return back()->with('error', 'Error al resetear: '.$e->getMessage());
+            return back()->with('error', __('Error al resetear: :error', ['error' => $e->getMessage()]));
         }
     }
 

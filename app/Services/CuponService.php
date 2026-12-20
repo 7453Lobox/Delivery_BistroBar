@@ -27,11 +27,11 @@ class CuponService
     {
         // F2-09: sin el módulo de cupones no se aplica ninguno
         if (! Modulos::activo('cupones')) {
-            throw new CuponInvalido('El plan de tu empresa no incluye cupones.');
+            throw new CuponInvalido(__('El plan de tu empresa no incluye cupones.'));
         }
 
         $cupon = Cupon::where('codigo', self::normalizar($codigo))->lockForUpdate()->first()
-            ?? throw new CuponInvalido('El cupón "'.self::normalizar($codigo).'" no existe.');
+            ?? throw new CuponInvalido(__('El cupón ":codigo" no existe.', ['codigo' => self::normalizar($codigo)]));
 
         $descuento = $cupon->calcularDescuento($subtotal, $cliente);
         $cupon->increment('usos_actuales');
@@ -47,7 +47,7 @@ class CuponService
     public function previsualizar(string $codigo, float $subtotal, ?Cliente $cliente = null): array
     {
         $cupon = Cupon::where('codigo', self::normalizar($codigo))->first()
-            ?? throw new CuponInvalido('El cupón "'.self::normalizar($codigo).'" no existe.');
+            ?? throw new CuponInvalido(__('El cupón ":codigo" no existe.', ['codigo' => self::normalizar($codigo)]));
 
         return [$cupon, $cupon->calcularDescuento($subtotal, $cliente)];
     }

@@ -59,7 +59,7 @@
                     <td class="small">{{ $c->telefono }}</td>
                     <td>
                         @php $tipoBadge = ['regular'=>'secondary','frecuente'=>'info','vip'=>'warning'][$c->tipo] ?? 'secondary'; @endphp
-                        <span class="badge bg-{{ $tipoBadge }}">{{ ucfirst($c->tipo) }}</span>
+                        <span class="badge bg-{{ $tipoBadge }}">{{ \App\Support\Valores::texto($c->tipo) }}</span>
                     </td>
                     <td class="text-center"><span class="badge bg-primary">{{ $c->pedidos_periodo }}</span></td>
                     <td class="text-end pe-3 fw-bold text-success">S/ {{ number_format($c->gasto_periodo ?? 0, 2) }}</td>

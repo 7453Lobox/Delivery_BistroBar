@@ -35,7 +35,7 @@
                 <td>{{ $p->numero }}</td>
                 <td>{{ $p->created_at->format('d/m/Y H:i') }}</td>
                 <td>{{ $p->cliente->nombre ?? '—' }}</td>
-                <td>{{ ucfirst($p->tipo_pago) }}</td>
+                <td>{{ \App\Support\Valores::texto($p->tipo_pago) }}</td>
                 <td class="text-right">S/ {{ number_format($p->total, 2) }}</td>
             </tr>
             @endforeach

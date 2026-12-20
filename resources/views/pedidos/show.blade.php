@@ -148,11 +148,11 @@
                     <img src="{{ $pedido->repartidor->foto_url }}" class="avatar-md" alt="">
                     <div>
                         <div class="fw-bold">{{ $pedido->repartidor->nombre_completo }}</div>
-                        <div class="text-muted small"><i class="{{ $pedido->repartidor->vehiculo_icono }} me-1"></i>{{ ucfirst($pedido->repartidor->tipo_vehiculo) }}</div>
+                        <div class="text-muted small"><i class="{{ $pedido->repartidor->vehiculo_icono }} me-1"></i>{{ \App\Support\Valores::texto($pedido->repartidor->tipo_vehiculo) }}</div>
                         <div class="text-muted small"><i class="bi bi-telephone me-1"></i>{{ $pedido->repartidor->telefono }}</div>
                     </div>
                     <div class="ms-auto text-end">
-                        <span class="badge bg-{{ $pedido->repartidor->estado === 'disponible' ? 'success' : 'warning' }}">{{ ucfirst($pedido->repartidor->estado) }}</span>
+                        <span class="badge bg-{{ $pedido->repartidor->estado === 'disponible' ? 'success' : 'warning' }}">{{ \App\Support\Valores::texto($pedido->repartidor->estado) }}</span>
                         <div class="text-muted small mt-1">⭐ {{ $pedido->repartidor->calificacion }}</div>
                     </div>
                 </div>
@@ -224,11 +224,11 @@
             <div class="card-header d-flex justify-content-between">
                 <span><i class="bi bi-cash me-2"></i>{{ __('Pago') }}</span>
                 <span class="badge bg-{{ $pedido->estado_pago === 'pagado' ? 'success' : ($pedido->estado_pago === 'parcial' ? 'warning' : 'danger') }}">
-                    {{ ucfirst($pedido->estado_pago) }}
+                    {{ \App\Support\Valores::texto($pedido->estado_pago) }}
                 </span>
             </div>
             <div class="card-body">
-                <div class="mb-2 small"><strong>{{ __('Método:') }}</strong> {{ ucfirst($pedido->tipo_pago) }}</div>
+                <div class="mb-2 small"><strong>{{ __('Método:') }}</strong> {{ \App\Support\Valores::texto($pedido->tipo_pago) }}</div>
                 <div class="mb-2 small"><strong>{{ __('Total:') }}</strong> S/ {{ number_format($pedido->total, 2) }}</div>
                 @php
                     // F4-07: lo que falta por pagar; el servidor no acepta más que esto.
@@ -237,7 +237,7 @@
                 @endphp
                 @foreach($pedido->pagos as $pago)
                 <div class="small {{ $pago->estado === 'completado' ? 'text-success' : 'text-muted' }}">
-                    <i class="bi {{ $pago->metodo_icono }} me-1"></i>S/ {{ number_format($pago->monto, 2) }} · {{ ucfirst($pago->metodo) }}
+                    <i class="bi {{ $pago->metodo_icono }} me-1"></i>S/ {{ number_format($pago->monto, 2) }} · {{ \App\Support\Valores::texto($pago->metodo) }}
                     @if($pago->vuelto > 0)<span class="text-muted">{{ __('(vuelto :monto)', ['monto' => 'S/ '.number_format($pago->vuelto, 2)]) }}</span>@endif
                     — {{ $pago->fecha_pago->timezone(config('app.zona_horaria_visual'))->format('d/m h:i a') }}
                     @if($pago->estado !== 'completado')<span class="badge bg-secondary">{{ $pago->estado }}</span>@endif
@@ -258,7 +258,7 @@
                         <label class="form-label small mb-1" for="pagoMetodo">{{ __('Método') }}</label>
                         <select name="metodo" id="pagoMetodo" class="form-select form-select-sm mb-2">
                             @foreach(['efectivo','tarjeta','transferencia','yape','plin'] as $m)
-                            <option value="{{ $m }}" {{ old('metodo', $pedido->tipo_pago) === $m ? 'selected' : '' }}>{{ ucfirst($m) }}</option>
+                            <option value="{{ $m }}" {{ old('metodo', $pedido->tipo_pago) === $m ? 'selected' : '' }}>{{ \App\Support\Valores::texto($m) }}</option>
                             @endforeach
                         </select>
                         <label class="form-label small mb-1" for="pagoMonto">{{ __('Monto (máx. :monto)', ['monto' => 'S/ '.number_format($saldoPago, 2)]) }}</label>

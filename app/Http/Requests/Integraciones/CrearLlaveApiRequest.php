@@ -22,6 +22,6 @@ class CrearLlaveApiRequest extends SolicitudFormulario
 
     public function messages(): array
     {
-        return ['abilities.required' => 'Elige al menos un permiso para la llave.'];
+        return ['abilities.required' => __('Elige al menos un permiso para la llave.')];
     }
 }

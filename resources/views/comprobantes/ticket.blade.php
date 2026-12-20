@@ -58,7 +58,7 @@
     </table>
 
     <hr>
-    <div>{{ __('Pago:') }} {{ ucfirst($pedido->tipo_pago) }} - {{ ucfirst($pedido->estado_pago) }}</div>
+    <div>{{ __('Pago:') }} {{ \App\Support\Valores::texto($pedido->tipo_pago) }} - {{ \App\Support\Valores::texto($pedido->estado_pago) }}</div>
     @if($pedido->notas)<div style="margin-top:4px">{{ __('Notas:') }} {{ $pedido->notas }}</div>@endif
 
     <hr>

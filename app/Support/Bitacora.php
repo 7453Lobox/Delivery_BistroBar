@@ -79,25 +79,25 @@ class Bitacora
 
     public static function modulo(?string $log): string
     {
-        return self::MODULOS[$log] ?? ucfirst((string) $log);
+        return isset(self::MODULOS[$log]) ? __(self::MODULOS[$log]) : ucfirst((string) $log);
     }
 
     /** [texto, color bootstrap] del evento */
     public static function evento(?string $evento): array
     {
-        return self::EVENTOS[$evento] ?? [ucfirst((string) $evento), 'secondary'];
+        return isset(self::EVENTOS[$evento]) ? [__(self::EVENTOS[$evento][0]), self::EVENTOS[$evento][1]] : [ucfirst((string) $evento), 'secondary'];
     }
 
     public static function campo(string $campo): string
     {
-        return self::CAMPOS[$campo] ?? ucfirst(str_replace('_', ' ', $campo));
+        return isset(self::CAMPOS[$campo]) ? __(self::CAMPOS[$campo]) : ucfirst(str_replace('_', ' ', $campo));
     }
 
     public static function valor(mixed $v): string
     {
         return match (true) {
             is_null($v) => '—',
-            is_bool($v) => $v ? 'Sí' : 'No',
+            is_bool($v) => $v ? __('Sí') : __('No'),
             is_array($v) && $v === [] => '—',
             is_array($v) => json_encode($v, JSON_UNESCAPED_UNICODE),
             default => mb_strimwidth((string) $v, 0, 120, '…'),
@@ -115,21 +115,21 @@ class Bitacora
         }
 
         if (! $s) {
-            return "{$tipo} #{$a->subject_id} (eliminado)";
+            return __(':tipo #:id (eliminado)', ['tipo' => $tipo, 'id' => $a->subject_id]);
         }
 
         return match ($tipo) {
-            'Pedido' => "Pedido {$s->numero}",
-            'User' => "Usuario {$s->name}",
-            'Producto' => "Producto {$s->nombre}",
-            'Cliente' => "Cliente {$s->nombre}",
-            'Repartidor' => "Repartidor {$s->nombre}",
-            'Categoria' => "Categoría {$s->nombre}",
-            'Cupon' => "Cupón {$s->codigo}",
-            'Zona' => "Zona {$s->nombre}",
-            'Configuracion' => "Configuración «{$s->clave}»",
-            'Pago' => 'Pago #'.$s->id.($s->pedido ? " del pedido {$s->pedido->numero}" : ''),
-            'Entrega' => 'Entrega #'.$s->id.($s->pedido ? " del pedido {$s->pedido->numero}" : ''),
+            'Pedido' => __('Pedido :nombre', ['nombre' => $s->numero]),
+            'User' => __('Usuario :nombre', ['nombre' => $s->name]),
+            'Producto' => __('Producto :nombre', ['nombre' => $s->nombre]),
+            'Cliente' => __('Cliente :nombre', ['nombre' => $s->nombre]),
+            'Repartidor' => __('Repartidor :nombre', ['nombre' => $s->nombre]),
+            'Categoria' => __('Categoría :nombre', ['nombre' => $s->nombre]),
+            'Cupon' => __('Cupón :nombre', ['nombre' => $s->codigo]),
+            'Zona' => __('Zona :nombre', ['nombre' => $s->nombre]),
+            'Configuracion' => __('Configuración «:clave»', ['clave' => $s->clave]),
+            'Pago' => $s->pedido ? __('Pago #:id del pedido :numero', ['id' => $s->id, 'numero' => $s->pedido->numero]) : __('Pago #:id', ['id' => $s->id]),
+            'Entrega' => $s->pedido ? __('Entrega #:id del pedido :numero', ['id' => $s->id, 'numero' => $s->pedido->numero]) : __('Entrega #:id', ['id' => $s->id]),
             default => "{$tipo} #{$a->subject_id}",
         };
     }
@@ -193,7 +193,7 @@ class Bitacora
             str_contains($ua, 'Chrome/') => 'Chrome',
             str_contains($ua, 'Firefox/') => 'Firefox',
             str_contains($ua, 'Safari/') => 'Safari',
-            default => 'Otro',
+            default => __('Otro'),
         };
         $so = match (true) {
             str_contains($ua, 'Windows') => 'Windows',
