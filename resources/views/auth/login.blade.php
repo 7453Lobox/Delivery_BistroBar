@@ -71,6 +71,9 @@
     @if(session('status'))
         <div class="alert alert-success">{{ session('status') }}</div>
     @endif
+    @if(request('google') === 'error' && ! $errors->any())
+        <div class="alert alert-danger small">{{ __('No se pudo entrar con Google. Verifica que usas la cuenta con la que te invitaron.') }}</div>
+    @endif
 
     <form method="POST" action="{{ route('login') }}">
         @csrf
@@ -112,12 +115,27 @@
         </button>
     </form>
 
-    {{-- F1-07: entrar con passkey (si el navegador lo permite y en el dominio de las passkeys) --}}
-    @if(\App\Support\HostEmpresa::passkeysDisponibles())
-    <div id="bloquePasskey" class="d-none">
+    {{-- F1-06: entrar con Google (solo usuarios ya invitados) --}}
+    @php $conGoogle = \App\Support\LoginGoogle::activo(); @endphp
+    @if($conGoogle)
         <div class="d-flex align-items-center my-3 text-muted small">
             <hr class="flex-grow-1"><span class="px-2">{{ __('o') }}</span><hr class="flex-grow-1">
         </div>
+        <a href="{{ route('google.redirigir') }}" class="btn btn-outline-secondary w-100">
+            <i class="bi bi-google me-2"></i>{{ __('Entrar con Google') }}
+        </a>
+    @endif
+
+    {{-- F1-07: entrar con passkey (si el navegador lo permite y en el dominio de las passkeys) --}}
+    @if(\App\Support\HostEmpresa::passkeysDisponibles())
+    <div id="bloquePasskey" class="d-none">
+        @if($conGoogle)
+        <div class="mt-2"></div>
+        @else
+        <div class="d-flex align-items-center my-3 text-muted small">
+            <hr class="flex-grow-1"><span class="px-2">{{ __('o') }}</span><hr class="flex-grow-1">
+        </div>
+        @endif
         <button type="button" id="btnPasskey" class="btn btn-outline-dark w-100"
                 data-opciones="{{ route('passkey.login-options') }}" data-entrar="{{ route('passkey.login') }}">
             <i class="bi bi-fingerprint me-2"></i>{{ __('Entrar con passkey') }}

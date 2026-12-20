@@ -1398,5 +1398,18 @@
     "Se conservan la empresa, sus usuarios, su configuración y la bitácora.": "Se conservan la empresa, sus usuarios, su configuración y la bitácora.",
     "Se necesita al menos un usuario para registrar los pedidos de prueba.": "Se necesita al menos un usuario para registrar los pedidos de prueba.",
     "confirmación": "confirmación",
-    "¿Cargar datos de prueba en :empresa?": "¿Cargar datos de prueba en :empresa?"
+    "¿Cargar datos de prueba en :empresa?": "¿Cargar datos de prueba en :empresa?",
+    "Aunque entres con Google, se te pedirá el código del doble factor.": "Aunque entres con Google, se te pedirá el código del doble factor.",
+    "El ingreso con Google expiró. Inténtalo de nuevo.": "El ingreso con Google expiró. Inténtalo de nuevo.",
+    "Entrar con Google": "Entrar con Google",
+    "Esa cuenta de Google no tiene acceso. Pide a tu administrador que te invite con ese correo.": "Esa cuenta de Google no tiene acceso. Pide a tu administrador que te invite con ese correo.",
+    "No pudimos comunicarnos con Google. Inténtalo de nuevo.": "No pudimos comunicarnos con Google. Inténtalo de nuevo.",
+    "No se pudo entrar con Google. Verifica que usas la cuenta con la que te invitaron.": "No se pudo entrar con Google. Verifica que usas la cuenta con la que te invitaron.",
+    "Puedes entrar con el botón «Entrar con Google» usando una cuenta de Google con tu mismo correo (:correo). La cuenta se vincula la primera vez que la uses.": "Puedes entrar con el botón «Entrar con Google» usando una cuenta de Google con tu mismo correo (:correo). La cuenta se vincula la primera vez que la uses.",
+    "Quitar cuenta de Google": "Quitar cuenta de Google",
+    "Se canceló el ingreso con Google.": "Se canceló el ingreso con Google.",
+    "Se quitó la cuenta de Google.": "Se quitó la cuenta de Google.",
+    "Tu usuario está vinculado a una cuenta de Google desde el :fecha. Solo esa cuenta puede entrar con el botón de Google.": "Tu usuario está vinculado a una cuenta de Google desde el :fecha. Solo esa cuenta puede entrar con el botón de Google.",
+    "Vinculada": "Vinculada",
+    "¿Quitar la cuenta de Google? Podrás volver a vincularla entrando con Google.": "¿Quitar la cuenta de Google? Podrás volver a vincularla entrando con Google."
 }

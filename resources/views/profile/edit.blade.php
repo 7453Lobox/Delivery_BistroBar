@@ -243,6 +243,41 @@
         </div>
     </div>
 
+    <!-- Entrar con Google (F1-06) -->
+    @if(\App\Support\LoginGoogle::activo() || $user->google_id)
+    <div class="col-12">
+        <div class="card" id="google">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-google me-2 text-danger"></i>{{ __('Entrar con Google') }}</span>
+                @if($user->google_id)
+                    <span class="badge bg-success">{{ __('Vinculada') }}</span>
+                @endif
+            </div>
+            <div class="card-body">
+                @if(session('status') === 'google-desvinculado')
+                    <div class="alert alert-success alert-dismissible fade show"><i class="bi bi-check-circle me-1"></i> {{ __('Se quitó la cuenta de Google.') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+                @endif
+                @if($user->google_id)
+                    <p class="text-muted small mb-3">
+                        {{ __('Tu usuario está vinculado a una cuenta de Google desde el :fecha. Solo esa cuenta puede entrar con el botón de Google.', ['fecha' => \App\Support\Formato::fecha($user->google_vinculado_at)]) }}
+                    </p>
+                    <form method="POST" action="{{ route('profile.google.desvincular') }}" data-confirmar="{{ __('¿Quitar la cuenta de Google? Podrás volver a vincularla entrando con Google.') }}">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-lg me-1"></i>{{ __('Quitar cuenta de Google') }}</button>
+                    </form>
+                @else
+                    <p class="text-muted small mb-0">
+                        {{ __('Puedes entrar con el botón «Entrar con Google» usando una cuenta de Google con tu mismo correo (:correo). La cuenta se vincula la primera vez que la uses.', ['correo' => $user->email]) }}
+                    </p>
+                @endif
+                @if($user->two_factor_confirmed_at)
+                    <div class="form-text mt-2">{{ __('Aunque entres con Google, se te pedirá el código del doble factor.') }}</div>
+                @endif
+            </div>
+        </div>
+    </div>
+    @endif
+
     <!-- Passkeys (F1-07): solo donde funcionan (atadas al dominio principal) -->
     @if(\App\Support\HostEmpresa::passkeysDisponibles())
     <div class="col-12">

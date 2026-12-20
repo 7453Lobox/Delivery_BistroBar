@@ -56,6 +56,23 @@ class ProfileController extends Controller
      * F1-02: cierra la sesión en todos los demás navegadores y equipos.
      * Pide la contraseña. Opcionalmente revoca también los tokens de la app.
      */
+    /**
+     * F1-06: quitar la cuenta de Google vinculada. La próxima vez que entre con
+     * Google se vincula la cuenta que use (siempre que tenga el mismo correo).
+     */
+    public function desvincularGoogle(Request $request)
+    {
+        $user = $request->user();
+        if ($user->google_id !== null) {
+            $user->forceFill(['google_id' => null, 'google_vinculado_at' => null])->save();
+            activity('seguridad')->event('google_desvinculado')
+                ->causedBy($user)->performedOn($user)
+                ->log('quitó su cuenta de Google');
+        }
+
+        return back()->with('status', 'google-desvinculado');
+    }
+
     public function cerrarOtrasSesiones(CerrarOtrasSesionesRequest $request)
     {
 

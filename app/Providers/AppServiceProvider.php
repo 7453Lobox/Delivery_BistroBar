@@ -123,6 +123,11 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(10)->by($request->ip());
         });
 
+        // Entrar con Google (F1-06): 10 por minuto por IP en cada paso del viaje.
+        RateLimiter::for('login-google', function (Request $request) {
+            return Limit::perMinute(10)->by($request->ip());
+        });
+
         // Ubicación GPS del repartidor: hasta 12 envíos por minuto (uno cada 5 s).
         RateLimiter::for('gps', function (Request $request) {
             return Limit::perMinute(12)->by($request->user()?->id ?: $request->ip());

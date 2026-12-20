@@ -25,6 +25,15 @@ return [
         'secret_key' => env('TURNSTILE_SECRET_KEY'),
     ],
 
+    // F1-06: entrar con Google (Socialite). Solo usuarios que ya existen en el
+    // sistema; nunca crea cuentas ni asigna roles. Sin las dos llaves queda apagado.
+    // La dirección de regreso es siempre la principal (APP_URL)/auth/google/callback.
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => rtrim((string) env('APP_URL', 'http://localhost'), '/').'/auth/google/callback',
+    ],
+
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],

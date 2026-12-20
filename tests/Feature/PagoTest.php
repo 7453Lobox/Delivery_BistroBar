@@ -7,6 +7,7 @@ use App\Models\Pago;
 use App\Models\Pedido;
 use App\Models\User;
 use App\Services\PagoService;
+use App\Support\Dinero;
 use Database\Seeders\RolesPermisoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -163,7 +164,7 @@ class PagoTest extends TestCase
 
         $this->actingAs($this->operador)->get(route('pedidos.show', $pedido))
             ->assertOk()
-            ->assertSee('Falta por pagar: '.\App\Support\Dinero::formato(30, $pedido->fresh()->moneda))
+            ->assertSee('Falta por pagar: '.Dinero::formato(30, $pedido->fresh()->moneda))
             ->assertSee('max="30"', false);
     }
 }

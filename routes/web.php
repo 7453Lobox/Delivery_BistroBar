@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ArchivoController;
+use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\BitacoraController;
 use App\Http\Controllers\CategoriaController;
@@ -37,6 +38,16 @@ Route::get('/', fn () => redirect()->route('inicio'));
 
 // F3-10: política de tratamiento de datos (pública: la de la empresa de la dirección visitada)
 Route::get('/politica-de-datos', [ProteccionDatosController::class, 'politica'])->name('politica-datos');
+
+// F1-06: entrar con Google (solo usuarios ya invitados). El regreso de Google es
+// siempre en la dirección principal; "entrar" recibe el enlace de un solo uso en
+// la dirección de la empresa.
+Route::middleware(['guest', 'throttle:login-google'])->group(function () {
+    Route::get('/auth/google', [GoogleController::class, 'redirigir'])->name('google.redirigir');
+    Route::get('/auth/google/callback', [GoogleController::class, 'regreso'])->name('google.regreso');
+    Route::get('/auth/google/entrar/{token}', [GoogleController::class, 'entrar'])
+        ->where('token', '[A-Za-z0-9]{48}')->name('google.entrar');
+});
 
 // Página de inicio según el rol: el repartidor va a su panel, el resto al dashboard
 Route::get('/inicio', function () {
@@ -293,6 +304,8 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa',
     // F1-02: cerrar la sesión en los demás dispositivos
     Route::post('/profile/sesiones/cerrar-otras', [ProfileController::class, 'cerrarOtrasSesiones'])
         ->middleware('throttle:5,1')->name('profile.sesiones.cerrar');
+    // F1-06: quitar la cuenta de Google vinculada
+    Route::delete('/profile/google', [ProfileController::class, 'desvincularGoogle'])->name('profile.google.desvincular');
 
     // F1-02: aviso de inactividad. "estado" solo consulta; "mantener" cuenta como actividad.
     Route::get('/sesion/estado', [ProfileController::class, 'estadoSesion'])->name('sesion.estado');
