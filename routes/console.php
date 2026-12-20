@@ -23,7 +23,9 @@ Schedule::command('backup:monitor')->dailyAt('07:00')->onOneServer();
 // del scheduler arranca un trabajador cada minuto que procesa lo pendiente y
 // termina. Los trabajos que fallan 3 veces quedan en failed_jobs (php artisan queue:failed).
 Schedule::command('queue:work --stop-when-empty --tries=3 --max-time=50')
-    ->everyMinute()->withoutOverlapping()->onOneServer();
+    // El candado vence a los 5 minutos: si un trabajador se corta (deploy, reinicio)
+    // no deja la cola detenida 24 horas.
+    ->everyMinute()->withoutOverlapping(5)->onOneServer();
 Schedule::command('queue:prune-failed --hours=720')->dailyAt('03:00')->onOneServer();
 
 // Bitácora (F1-21): depura registros más antiguos que BITACORA_DIAS_RETENCION (365 por defecto)

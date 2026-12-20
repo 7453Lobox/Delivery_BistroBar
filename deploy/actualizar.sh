@@ -31,6 +31,8 @@ $PHP artisan optimize
 
 echo "==> Cola: los trabajadores toman el código nuevo"
 $PHP artisan queue:restart
+# Suelta los candados de tareas que el deploy pudo cortar (si no, la cola queda detenida)
+$PHP artisan schedule:clear-cache
 
 echo "==> Listo"
 $PHP artisan up
