@@ -89,7 +89,17 @@
         @if($pedido->descuento > 0)
         <tr><td>{{ __('Descuento:') }}</td><td class="text-right">- {{ \App\Support\Dinero::formato($pedido->descuento, $pedido->moneda) }}</td></tr>
         @endif
+        @if($pedido->impuesto > 0 || $pedido->impuesto_nombre)
+        @unless($pedido->precios_con_impuesto)
+        <tr><td>{{ \App\Support\Impuestos::etiqueta($pedido->impuesto_nombre, $pedido->impuesto_tasa, false) }}:</td><td class="text-right">{{ \App\Support\Dinero::formato($pedido->impuesto, $pedido->moneda) }}</td></tr>
+        @endunless
+        @endif
         <tr class="total"><td>{{ __('TOTAL:') }}</td><td class="text-right">{{ \App\Support\Dinero::formato($pedido->total, $pedido->moneda) }}</td></tr>
+        @if($pedido->impuesto > 0 || $pedido->impuesto_nombre)
+        @if($pedido->precios_con_impuesto)
+        <tr><td colspan="2" class="text-right" style="font-size:10px;color:#666">{{ __('Incluye :impuesto: :monto', ['impuesto' => \App\Support\Impuestos::etiqueta($pedido->impuesto_nombre, $pedido->impuesto_tasa, false), 'monto' => \App\Support\Dinero::formato($pedido->impuesto, $pedido->moneda)]) }}</td></tr>
+        @endif
+        @endif
     </table>
 
     <div style="clear:both"></div>

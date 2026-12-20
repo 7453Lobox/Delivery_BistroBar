@@ -24,7 +24,9 @@ use App\Services\NotificacionService;
 use App\Services\PedidoEstadoService;
 use App\Services\StockService;
 use App\Support\Dinero;
+use App\Support\EmpresaActual;
 use App\Support\Formato;
+use App\Support\Impuestos;
 use App\Support\Modulos;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -112,6 +114,7 @@ class PedidoController extends Controller implements HasMiddleware
                 'precio_unitario' => $precio,
                 'cantidad' => $item['cantidad'],
                 'subtotal' => $sub,
+                'impuesto_tasa' => $producto->impuesto_tasa, // F3-07: NULL = la de la empresa
                 'notas' => $item['notas'] ?? null,
             ];
         }
@@ -162,7 +165,17 @@ class PedidoController extends Controller implements HasMiddleware
 
                 return back()->withErrors(['descuento' => $mensaje])->with('error', $mensaje)->withInput();
             }
-            $total = $subtotal + $costoDelivery - $descuento;
+            // F3-07: impuesto de la empresa (incluido en los precios o sumado al total)
+            $empresa = EmpresaActual::empresa();
+            $conf = Impuestos::de($empresa);
+            $calculo = Impuestos::calcular(
+                array_map(fn ($i) => ['subtotal' => $i['subtotal'], 'tasa' => $i['impuesto_tasa']], $itemsData),
+                $descuento, $costoDelivery, $empresa,
+            );
+            foreach ($calculo['tasas'] as $n => $tasa) {
+                $itemsData[$n]['impuesto_tasa'] = $tasa;
+            }
+            $total = $calculo['total'];
 
             $cliente = Cliente::find($v['cliente_id']);
             $pedido = Pedido::create([
@@ -182,6 +195,10 @@ class PedidoController extends Controller implements HasMiddleware
                 'cupon_id' => $cupon?->id,
                 'codigo_cupon' => $cupon?->codigo,
                 'subtotal' => $subtotal,
+                'impuesto' => $calculo['impuesto'],
+                'impuesto_nombre' => $conf['activo'] ? $conf['nombre'] : null,
+                'impuesto_tasa' => $conf['activo'] ? $conf['tasa'] : null,
+                'precios_con_impuesto' => $conf['activo'] ? $conf['incluido'] : null,
                 'total' => $total,
                 'notas' => ($v['notas'] ?? null),
                 'fecha_programada' => Formato::desdeCampo($v['fecha_programada'] ?? null), // F3-03: hora local → UTC

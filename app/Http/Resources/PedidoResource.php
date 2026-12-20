@@ -30,6 +30,13 @@ class PedidoResource extends JsonResource
             'costo_delivery' => $this->costo_delivery,
             'descuento' => $this->descuento,
             'codigo_cupon' => $this->codigo_cupon,
+            // F3-07: impuesto aplicado (incluido = ya estaba dentro de los precios)
+            'impuesto' => $this->impuesto_nombre ? [
+                'nombre' => $this->impuesto_nombre,
+                'tasa' => $this->impuesto_tasa,
+                'monto' => $this->impuesto,
+                'incluido' => $this->precios_con_impuesto,
+            ] : null,
             'total' => $this->total,
             'moneda' => $this->moneda, // F3-04: ISO 4217
             'direccion' => $this->direccion_entrega,

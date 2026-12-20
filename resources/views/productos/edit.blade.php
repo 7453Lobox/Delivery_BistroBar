@@ -79,6 +79,16 @@
                         <label class="form-label fw-semibold">{{ __('Precio Delivery (:moneda)', ['moneda' => \App\Support\Dinero::simbolo()]) }}</label>
                         <input type="number" step="{{ \App\Support\Dinero::paso() }}" name="precio_delivery" value="{{ old('precio_delivery', $producto->precio_delivery) }}" class="form-control">
                     </div>
+                    @php($impConf = \App\Support\Impuestos::de())
+                    @if($impConf['activo'])
+                    {{-- F3-07: tasa propia del producto (vacío = la de la empresa; 0 = exento) --}}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="impuestoTasa">{{ __('Impuesto propio (%)') }}</label>
+                        <input type="number" step="0.01" min="0" max="100" name="impuesto_tasa" id="impuestoTasa" value="{{ old('impuesto_tasa', $producto->impuesto_tasa) }}" class="form-control @error('impuesto_tasa') is-invalid @enderror">
+                        @error('impuesto_tasa')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <div class="form-text">{{ __('Vacío = :etiqueta de la empresa. 0 = exento.', ['etiqueta' => \App\Support\Impuestos::etiqueta($impConf['nombre'], $impConf['tasa'], $impConf['incluido'])]) }}</div>
+                    </div>
+                    @endif
                     <div class="form-check form-switch mb-2">
                         <input class="form-check-input" type="checkbox" name="disponible" value="1" id="disp" {{ old('disponible', $producto->disponible) ? 'checked' : '' }}>
                         <label class="form-check-label" for="disp">{{ __('Disponible para pedidos') }}</label>

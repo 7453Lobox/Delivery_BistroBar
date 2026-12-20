@@ -17,6 +17,8 @@ class GuardarProductoRequest extends SolicitudFormulario
             'descripcion' => 'nullable|string|max:2000',
             'precio' => 'required|numeric|min:0|max:99999999',
             'precio_delivery' => 'nullable|numeric|min:0|max:99999999',
+            // F3-07: vacío = la tasa de la empresa; 0 = exento
+            'impuesto_tasa' => 'nullable|numeric|min:0|max:100',
             'unidad' => 'required|string|max:30',
             'stock' => 'required|integer|min:0|max:9999999',
             'stock_original' => 'nullable|integer',

@@ -112,7 +112,7 @@
                     <div class="row g-2 mb-3" id="listaProductos">
                         @foreach($productos as $p)
                         <div class="col-md-6 producto-card" data-nombre="{{ strtolower($p->nombre) }}" data-codigo="{{ strtolower($p->codigo) }}">
-                            <div class="producto-item border rounded-3 p-2" data-id="{{ $p->id }}" data-titulo="{{ $p->nombre }}" data-precio="{{ $p->precio_final }}">
+                            <div class="producto-item border rounded-3 p-2" data-id="{{ $p->id }}" data-titulo="{{ $p->nombre }}" data-precio="{{ $p->precio_final }}" data-tasa="{{ $p->impuesto_tasa }}">
                                 <div class="d-flex justify-content-between">
                                     <span class="fw-semibold small">{{ $p->nombre }}</span>
                                     <span class="text-primary fw-bold">{{ \App\Support\Dinero::formato($p->precio_final) }}</span>
@@ -158,7 +158,12 @@
         <div class="col-lg-4">
             <div class="card mb-3">
                 <div class="card-header"><i class="bi bi-receipt me-2 text-primary"></i>{{ __('Resumen del Pedido') }}</div>
-                <div class="card-body">
+                @php($impConf = \App\Support\Impuestos::de())
+                {{-- F3-07: configuración del impuesto para la vista previa (el servidor recalcula) --}}
+                <div class="card-body" id="resumenPedido"
+                     data-impuesto-activo="{{ $impConf['activo'] ? '1' : '0' }}"
+                     data-impuesto-tasa="{{ $impConf['tasa'] }}"
+                     data-impuesto-incluido="{{ $impConf['incluido'] ? '1' : '0' }}">
                     <div class="d-flex justify-content-between mb-2">
                         <span class="text-muted">{{ __('Subtotal:') }}</span>
                         <strong id="resumenSubtotal">{{ \App\Support\Dinero::formato(0) }}</strong>
@@ -198,6 +203,12 @@
                                 class="form-control form-control-sm text-end" style="width:80px" min="0">
                         </div>
                     </div>
+                    @if($impConf['activo'])
+                    <div class="d-flex justify-content-between mb-2" id="filaImpuesto">
+                        <span class="text-muted">{{ \App\Support\Impuestos::etiqueta($impConf['nombre'], $impConf['tasa'], $impConf['incluido']) }}:</span>
+                        <strong id="resumenImpuesto">{{ \App\Support\Dinero::formato(0) }}</strong>
+                    </div>
+                    @endif
                     <hr>
                     <div class="d-flex justify-content-between mb-1">
                         <span class="fw-bold fs-5">{{ __('TOTAL:') }}</span>
@@ -271,7 +282,7 @@ document.getElementById('buscarProducto').addEventListener('input', function() {
 // F1-17: eventos enlazados aquí (la CSP estricta bloquea onclick/onchange en el HTML).
 document.getElementById('listaProductos').addEventListener('click', function (e) {
     const item = e.target.closest('.producto-item');
-    if (item) agregarProducto(parseInt(item.dataset.id, 10), item.dataset.titulo, parseFloat(item.dataset.precio));
+    if (item) agregarProducto(parseInt(item.dataset.id, 10), item.dataset.titulo, parseFloat(item.dataset.precio), item.dataset.tasa === '' ? null : parseFloat(item.dataset.tasa));
 });
 document.getElementById('itemsContainer').addEventListener('change', function (e) {
     if (e.target.classList.contains('js-cantidad')) cambiarCantidad(e.target.dataset.id, e.target.value);
@@ -282,12 +293,12 @@ document.getElementById('itemsContainer').addEventListener('click', function (e)
 });
 document.getElementById('btnCupon')?.addEventListener('click', () => aplicarCupon());
 
-function agregarProducto(id, nombre, precio) {
+function agregarProducto(id, nombre, precio, tasa = null) {
     if(items[id]) {
         items[id].cantidad++;
         document.getElementById('qty_' + id).value = items[id].cantidad;
     } else {
-        items[id] = { nombre, precio, cantidad: 1 };
+        items[id] = { nombre, precio, cantidad: 1, tasa };
         itemIndex++;
         const tr = document.createElement('tr');
         tr.className = 'item-row';
@@ -390,16 +401,39 @@ function recalcularCupon() {
     cuponTimer = setTimeout(aplicarCupon, 400);
 }
 
+// F3-07: vista previa del impuesto (mismas reglas que App\Support\Impuestos::calcular).
+// El descuento se reparte entre los productos según su valor; el envío no lleva impuesto.
+const impuestoConf = (function () {
+    const d = document.getElementById('resumenPedido').dataset;
+    return { activo: d.impuestoActivo === '1', tasa: parseFloat(d.impuestoTasa) || 0, incluido: d.impuestoIncluido === '1' };
+})();
+
+function calcularImpuesto(subtotal, descuentoTotal) {
+    if (!impuestoConf.activo || subtotal <= 0) return 0;
+    const proporcion = Math.max(0, 1 - descuentoTotal / subtotal);
+    let impuesto = 0;
+    for (const id in items) {
+        const tasa = items[id].tasa === null || isNaN(items[id].tasa) ? impuestoConf.tasa : items[id].tasa;
+        const neto = items[id].precio * items[id].cantidad * proporcion;
+        impuesto += impuestoConf.incluido ? neto * tasa / (100 + tasa) : neto * tasa / 100;
+    }
+    const factor = Math.pow(10, CrmDinero.config().decimales ?? 2);
+    return Math.round(impuesto * factor) / factor;
+}
+
 function actualizarTotales(revisarCupon = true) {
     const subtotal = calcularSubtotal();
     if (revisarCupon) recalcularCupon();
     const delivery  = parseFloat(document.getElementById('costoDelivery').value) || 0;
     const descuento = parseFloat(document.getElementById('descuento').value) || 0;
-    const total = subtotal + delivery - descuento - cuponDescuento;
+    const impuesto = calcularImpuesto(subtotal, descuento + cuponDescuento);
+    const total = subtotal + delivery - descuento - cuponDescuento + (impuestoConf.incluido ? 0 : impuesto);
     const count = Object.keys(items).length;
     revisarMinimoZona(subtotal);
 
     document.getElementById('resumenSubtotal').textContent = CrmDinero.formato(subtotal);
+    const celdaImpuesto = document.getElementById('resumenImpuesto');
+    if (celdaImpuesto) celdaImpuesto.textContent = CrmDinero.formato(impuesto);
     document.getElementById('resumenTotal').textContent    = CrmDinero.formato(total);
     document.getElementById('contadorItems').textContent   = (count !== 1 ? @json(__(':cantidad items')) : @json(__(':cantidad item'))).replace(':cantidad', count);
 }

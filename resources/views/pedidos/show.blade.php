@@ -85,7 +85,18 @@
                         @if($pedido->descuento > 0)
                         <tr class="text-danger"><td colspan="3" class="text-end">{{ $pedido->codigo_cupon ? __('Descuento (cupón :codigo):', ['codigo' => $pedido->codigo_cupon]) : __('Descuento:') }}</td><td class="text-end pe-3">- {{ \App\Support\Dinero::formato($pedido->descuento, $pedido->moneda) }}</td></tr>
                         @endif
+                        {{-- F3-07: impuesto guardado en el pedido (sumado al total o incluido en los precios) --}}
+                        @if($pedido->impuesto > 0 || $pedido->impuesto_nombre)
+                        @unless($pedido->precios_con_impuesto)
+                        <tr><td colspan="3" class="text-end">{{ \App\Support\Impuestos::etiqueta($pedido->impuesto_nombre, $pedido->impuesto_tasa, false) }}:</td><td class="text-end pe-3">{{ \App\Support\Dinero::formato($pedido->impuesto, $pedido->moneda) }}</td></tr>
+                        @endunless
+                        @endif
                         <tr class="table-primary"><td colspan="3" class="text-end fs-5">{{ __('TOTAL:') }}</td><td class="text-end pe-3 fs-5">{{ \App\Support\Dinero::formato($pedido->total, $pedido->moneda) }}</td></tr>
+                        @if($pedido->impuesto > 0 || $pedido->impuesto_nombre)
+                        @if($pedido->precios_con_impuesto)
+                        <tr class="fw-normal"><td colspan="4" class="text-end pe-3 small text-muted">{{ __('Incluye :impuesto: :monto', ['impuesto' => \App\Support\Impuestos::etiqueta($pedido->impuesto_nombre, $pedido->impuesto_tasa, false), 'monto' => \App\Support\Dinero::formato($pedido->impuesto, $pedido->moneda)]) }}</td></tr>
+                        @endif
+                        @endif
                     </tfoot>
                 </table>
             </div>

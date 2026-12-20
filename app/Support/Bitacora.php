@@ -62,6 +62,8 @@ class Bitacora
         'activo' => 'Activo', 'rol' => 'Rol', 'two_factor_confirmed_at' => 'Doble factor confirmado',
         'numero' => 'Número', 'estado' => 'Estado', 'estado_pago' => 'Estado de pago', 'tipo_pago' => 'Tipo de pago',
         'subtotal' => 'Subtotal', 'descuento' => 'Descuento', 'costo_delivery' => 'Costo de envío', 'total' => 'Total',
+        'impuesto' => 'Impuesto', 'impuesto_nombre' => 'Nombre del impuesto', 'impuesto_tasa' => 'Tasa de impuesto',
+        'impuesto_activo' => 'Cobra impuesto', 'precios_con_impuesto' => 'Precios con impuesto incluido',
         'cliente_id' => 'Cliente', 'repartidor_id' => 'Repartidor', 'user_id' => 'Usuario', 'cupon_id' => 'Cupón',
         'direccion_entrega' => 'Dirección de entrega', 'referencia_entrega' => 'Referencia', 'distrito_entrega' => 'Distrito',
         'notas' => 'Notas', 'motivo_cancelacion' => 'Motivo de cancelación', 'fecha_programada' => 'Fecha programada',

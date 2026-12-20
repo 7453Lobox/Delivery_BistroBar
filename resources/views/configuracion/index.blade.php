@@ -88,6 +88,79 @@
 @endif
 
 @if($empresa)
+{{-- F3-07: impuestos de la empresa --}}
+@php([$impSugeridoNombre, $impSugeridoTasa] = \App\Support\Impuestos::sugerido($empresa->pais))
+@php($impSugeridoTasaTexto = \App\Support\Formato::numero($impSugeridoTasa, $impSugeridoTasa == floor($impSugeridoTasa) ? 0 : 2))
+<div class="card mt-3">
+    <div class="card-header"><i class="bi bi-percent me-2 text-primary"></i>{{ __('Impuestos') }}</div>
+    <div class="card-body">
+        @can('editar configuracion')
+        <form method="POST" action="{{ route('configuracion.impuestos') }}">
+            @csrf @method('PUT')
+            <div class="form-check form-switch mb-3">
+                <input type="hidden" name="impuesto_activo" value="0">
+                <input type="checkbox" class="form-check-input" name="impuesto_activo" id="impuestoActivo" value="1"
+                       @checked(old('impuesto_activo', $empresa->impuesto_activo))>
+                <label class="form-check-label fw-semibold" for="impuestoActivo">{{ __('Cobrar impuesto en los pedidos') }}</label>
+                @error('impuesto_activo')<div class="text-danger small">{{ $message }}</div>@enderror
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold" for="impuestoNombre">{{ __('Nombre del impuesto') }}</label>
+                    <input type="text" name="impuesto_nombre" id="impuestoNombre" maxlength="20"
+                           value="{{ old('impuesto_nombre', $empresa->impuesto_nombre ?: $impSugeridoNombre) }}"
+                           class="form-control @error('impuesto_nombre') is-invalid @enderror">
+                    @error('impuesto_nombre')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold" for="impuestoTasa">{{ __('Tasa') }}</label>
+                    <div class="input-group has-validation">
+                        <input type="number" name="impuesto_tasa" id="impuestoTasa" step="0.01" min="0" max="100"
+                               value="{{ old('impuesto_tasa', ($empresa->impuesto_tasa !== null && (float) $empresa->impuesto_tasa > 0) ? (float) $empresa->impuesto_tasa : $impSugeridoTasa) }}"
+                               class="form-control @error('impuesto_tasa') is-invalid @enderror">
+                        <span class="input-group-text">%</span>
+                        @error('impuesto_tasa')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                </div>
+            </div>
+            <div class="form-check mt-3">
+                <input type="hidden" name="precios_con_impuesto" value="0">
+                <input type="checkbox" class="form-check-input" name="precios_con_impuesto" id="preciosConImpuesto" value="1"
+                       @checked(old('precios_con_impuesto', $empresa->precios_con_impuesto ?? true))>
+                <label class="form-check-label" for="preciosConImpuesto">{{ __('Los precios de los productos ya incluyen el impuesto') }}</label>
+                @error('precios_con_impuesto')<div class="text-danger small">{{ $message }}</div>@enderror
+            </div>
+            <div class="form-text mt-3">
+                @if($impSugeridoTasa > 0)
+                {{ __('Sugerido para :pais: :nombre :tasa %. Confírmalo con tu contador.', ['pais' => __(\App\Support\Paises::datos((string) $empresa->pais)['nombre']), 'nombre' => $impSugeridoNombre, 'tasa' => $impSugeridoTasaTexto]) }}<br>
+                @endif
+                {{ __('El costo de envío no lleva impuesto. Los pedidos ya creados no cambian.') }}
+            </div>
+            <div class="d-flex justify-content-end mt-3">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-check-lg me-1"></i>{{ __('Guardar impuestos') }}
+                </button>
+            </div>
+        </form>
+        @else
+        @php($impConf = \App\Support\Impuestos::de($empresa))
+        <dl class="row mb-0 small">
+            <dt class="col-sm-5">{{ __('Cobrar impuesto en los pedidos') }}</dt>
+            <dd class="col-sm-7">{{ $empresa->impuesto_activo ? __('Sí') : __('No') }}</dd>
+            @if($empresa->impuesto_activo)
+            <dt class="col-sm-5">{{ __('Impuesto') }}</dt>
+            <dd class="col-sm-7">{{ \App\Support\Impuestos::etiqueta($impConf['nombre'], $impConf['tasa'], $impConf['incluido']) }}</dd>
+            <dt class="col-sm-5">{{ __('Los precios de los productos ya incluyen el impuesto') }}</dt>
+            <dd class="col-sm-7">{{ $impConf['incluido'] ? __('Sí') : __('No') }}</dd>
+            @endif
+        </dl>
+        <div class="form-text mt-2">{{ __('El costo de envío no lleva impuesto. Los pedidos ya creados no cambian.') }}</div>
+        @endcan
+    </div>
+</div>
+@endif
+
+@if($empresa)
 {{-- F2-08: plan y módulos de la empresa (los cambia la plataforma, no la empresa) --}}
 <div class="card mt-3">
     <div class="card-header d-flex justify-content-between align-items-center">

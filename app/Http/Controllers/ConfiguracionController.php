@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Configuracion\ActualizarConfiguracionRequest;
+use App\Http\Requests\Configuracion\ActualizarImpuestosRequest;
 use App\Http\Requests\Configuracion\ActualizarLogoRequest;
 use App\Models\Configuracion;
 use App\Support\EmpresaActual;
@@ -26,6 +27,15 @@ class ConfiguracionController extends Controller
         $empresa->cambiarLogo($archivo instanceof UploadedFile ? $archivo : null);
 
         return back()->with('success', $archivo ? __('Logo actualizado.') : __('Logo quitado.'));
+    }
+
+    /** F3-07: impuestos de la empresa (los pedidos ya creados no cambian). */
+    public function impuestos(ActualizarImpuestosRequest $request)
+    {
+        $empresa = EmpresaActual::empresa() ?? abort(404);
+        $empresa->update($request->validated());
+
+        return back()->with('success', __('Impuestos guardados. Se aplican a los pedidos nuevos.'));
     }
 
     /**

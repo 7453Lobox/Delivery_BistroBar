@@ -50,6 +50,7 @@ class Empresa extends Model
 
     protected $fillable = [
         'nombre', 'subdominio', 'pais', 'moneda', 'zona_horaria', 'idioma', 'logo', 'estado',
+        'impuesto_activo', 'impuesto_nombre', 'impuesto_tasa', 'precios_con_impuesto', // F3-07
     ];
 
     protected $attributes = [
@@ -64,6 +65,8 @@ class Empresa extends Model
     {
         return [
             'estado' => EstadoEmpresa::class,
+            'impuesto_activo' => 'boolean',
+            'precios_con_impuesto' => 'boolean',
         ];
     }
 

@@ -33,6 +33,7 @@ class Pedido extends Model
     protected $fillable = [
         'numero', 'cliente_id', 'user_id', 'repartidor_id',
         'direccion_entrega', 'referencia_entrega', 'distrito_entrega', 'ciudad_entrega', 'codigo_postal_entrega', 'zona_id',
+        'impuesto', 'impuesto_nombre', 'impuesto_tasa', 'precios_con_impuesto',
         'estado', 'tipo_pago', 'estado_pago',
         'subtotal', 'costo_delivery', 'descuento', 'cupon_id', 'codigo_cupon', 'total',
         'notas', 'motivo_cancelacion', 'fecha_programada', 'fecha_entrega',
@@ -46,6 +47,8 @@ class Pedido extends Model
         'costo_delivery' => 'decimal:2',
         'descuento' => 'decimal:2',
         'total' => 'decimal:2',
+        'impuesto' => 'decimal:2',
+        'precios_con_impuesto' => 'boolean',
         'fecha_programada' => 'datetime',
         'fecha_entrega' => 'datetime',
     ];

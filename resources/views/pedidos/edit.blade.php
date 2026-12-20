@@ -64,7 +64,17 @@
                         <tr><td>{{ __('Subtotal') }}</td><td class="text-end">{{ \App\Support\Dinero::formato($pedido->subtotal, $pedido->moneda) }}</td></tr>
                         <tr><td>{{ __('Delivery') }}</td><td class="text-end">{{ \App\Support\Dinero::formato($pedido->costo_delivery, $pedido->moneda) }}</td></tr>
                         <tr><td>{{ __('Descuento') }}</td><td class="text-end">- {{ \App\Support\Dinero::formato($pedido->descuento, $pedido->moneda) }}</td></tr>
+                        @if($pedido->impuesto > 0 || $pedido->impuesto_nombre)
+                        @unless($pedido->precios_con_impuesto)
+                        <tr><td>{{ \App\Support\Impuestos::etiqueta($pedido->impuesto_nombre, $pedido->impuesto_tasa, false) }}</td><td class="text-end">{{ \App\Support\Dinero::formato($pedido->impuesto, $pedido->moneda) }}</td></tr>
+                        @endunless
+                        @endif
                         <tr class="fw-bold border-top"><td>{{ __('Total') }}</td><td class="text-end">{{ \App\Support\Dinero::formato($pedido->total, $pedido->moneda) }}</td></tr>
+                        @if($pedido->impuesto > 0 || $pedido->impuesto_nombre)
+                        @if($pedido->precios_con_impuesto)
+                        <tr><td colspan="2" class="text-end small text-muted">{{ __('Incluye :impuesto: :monto', ['impuesto' => \App\Support\Impuestos::etiqueta($pedido->impuesto_nombre, $pedido->impuesto_tasa, false), 'monto' => \App\Support\Dinero::formato($pedido->impuesto, $pedido->moneda)]) }}</td></tr>
+                        @endif
+                        @endif
                     </table>
                 </div>
             </div>
