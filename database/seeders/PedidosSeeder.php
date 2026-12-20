@@ -12,6 +12,7 @@ use App\Models\Repartidor;
 use App\Models\User;
 use App\Models\Zona;
 use App\Support\EmpresaActual;
+use App\Support\MetodosPago;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +38,7 @@ class PedidosSeeder extends Seeder
         }
 
         $estadosFlujo = ['entregado', 'entregado', 'entregado', 'entregado', 'entregado', 'en_camino', 'listo', 'preparando', 'confirmado', 'pendiente', 'cancelado'];
-        $tiposPago = ['efectivo', 'yape', 'plin', 'tarjeta', 'transferencia'];
+        $tiposPago = MetodosPago::delPais(); // F3-08: los del país de la empresa
         $contador = 1;
 
         // Generar pedidos repartidos en 30 días, con más densidad en días recientes

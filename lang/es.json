@@ -1235,5 +1235,17 @@
     "Tasa de impuesto": "Tasa de impuesto",
     "Vacío = :etiqueta de la empresa. 0 = exento.": "Vacío = :etiqueta de la empresa. 0 = exento.",
     "nombre del impuesto": "nombre del impuesto",
-    "tasa": "tasa"
+    "tasa": "tasa",
+    "Bizum": "Bizum",
+    "Bre-B": "Bre-B",
+    "Daviplata": "Daviplata",
+    "Elige al menos un método de pago.": "Elige al menos un método de pago.",
+    "Guardar métodos de pago": "Guardar métodos de pago",
+    "Métodos de pago": "Métodos de pago",
+    "Métodos de pago guardados.": "Métodos de pago guardados.",
+    "Nequi": "Nequi",
+    "OXXO": "OXXO",
+    "PSE": "PSE",
+    "SPEI": "SPEI",
+    "Son los que se pueden elegir al crear un pedido y al registrar un pago. Los pedidos ya creados conservan el suyo.": "Son los que se pueden elegir al crear un pedido y al registrar un pago. Los pedidos ya creados conservan el suyo."
 }

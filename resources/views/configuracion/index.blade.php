@@ -161,6 +161,43 @@
 @endif
 
 @if($empresa)
+{{-- F3-08: métodos de pago que acepta la empresa (los de su país) --}}
+@php($metodosActivos = \App\Support\MetodosPago::activos($empresa))
+<div class="card mt-3">
+    <div class="card-header"><i class="bi bi-wallet2 me-2 text-primary"></i>{{ __('Métodos de pago') }}</div>
+    <div class="card-body">
+        @can('editar configuracion')
+        <form method="POST" action="{{ route('configuracion.metodos-pago') }}">
+            @csrf @method('PUT')
+            <div class="row g-2">
+                @foreach(\App\Support\MetodosPago::delPais($empresa->pais) as $m)
+                <div class="col-6 col-md-4">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" name="metodos_pago[]" id="metodo_{{ $m }}" value="{{ $m }}"
+                               @checked(in_array($m, old('metodos_pago', $metodosActivos), true))>
+                        <label class="form-check-label" for="metodo_{{ $m }}">
+                            <i class="bi {{ \App\Support\MetodosPago::icono($m) }} me-1"></i>{{ \App\Support\MetodosPago::nombre($m) }}
+                        </label>
+                    </div>
+                </div>
+                @endforeach
+            </div>
+            @error('metodos_pago')<div class="text-danger small mt-2">{{ $message }}</div>@enderror
+            <div class="form-text mt-3">{{ __('Son los que se pueden elegir al crear un pedido y al registrar un pago. Los pedidos ya creados conservan el suyo.') }}</div>
+            <div class="d-flex justify-content-end mt-3">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-check-lg me-1"></i>{{ __('Guardar métodos de pago') }}
+                </button>
+            </div>
+        </form>
+        @else
+        <p class="mb-0 small">{{ collect($metodosActivos)->map(fn ($m) => \App\Support\MetodosPago::nombre($m))->implode(', ') }}</p>
+        @endcan
+    </div>
+</div>
+@endif
+
+@if($empresa)
 {{-- F2-08: plan y módulos de la empresa (los cambia la plataforma, no la empresa) --}}
 <div class="card mt-3">
     <div class="card-header d-flex justify-content-between align-items-center">

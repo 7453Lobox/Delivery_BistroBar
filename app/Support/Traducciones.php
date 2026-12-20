@@ -99,6 +99,7 @@ final class Traducciones
             array_values(Permisos::NOMBRES),
             array_values(Valores::TEXTOS),
             array_values(EntregaService::TEXTOS),
+            array_column(MetodosPago::LISTA, 0),
             array_column(Direccion::FORMATOS, 0),
             array_column(Direccion::FORMATOS, 1),
             array_column(Direccion::FORMATOS, 2),

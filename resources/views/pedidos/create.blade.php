@@ -223,8 +223,9 @@
                     <div class="mb-3">
                         <label class="form-label fw-semibold">{{ __('Método de Pago *') }}</label>
                         <select name="tipo_pago" class="form-select" required>
-                            @foreach(['efectivo'=>'💵 '.__('Efectivo'),'tarjeta'=>'💳 '.__('Tarjeta'),'transferencia'=>'🏦 '.__('Transferencia'),'yape'=>'📱 Yape','plin'=>'📱 Plin'] as $val=>$lbl)
-                            <option value="{{ $val }}" {{ old('tipo_pago')===$val?'selected':'' }}>{{ $lbl }}</option>
+                            {{-- F3-08: los métodos del país que la empresa acepta --}}
+                            @foreach(\App\Support\MetodosPago::activos() as $val)
+                            <option value="{{ $val }}" {{ old('tipo_pago')===$val?'selected':'' }}>{{ \App\Support\MetodosPago::nombre($val) }}</option>
                             @endforeach
                         </select>
                     </div>

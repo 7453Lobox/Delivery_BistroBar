@@ -267,8 +267,8 @@
                         <input type="hidden" name="pedido_id" value="{{ $pedido->id }}">
                         <label class="form-label small mb-1" for="pagoMetodo">{{ __('Método') }}</label>
                         <select name="metodo" id="pagoMetodo" class="form-select form-select-sm mb-2">
-                            @foreach(['efectivo','tarjeta','transferencia','yape','plin'] as $m)
-                            <option value="{{ $m }}" {{ old('metodo', $pedido->tipo_pago) === $m ? 'selected' : '' }}>{{ \App\Support\Valores::texto($m) }}</option>
+                            @foreach(\App\Support\MetodosPago::paraPagos($pedido->tipo_pago) as $m)
+                            <option value="{{ $m }}" {{ old('metodo', $pedido->tipo_pago) === $m ? 'selected' : '' }}>{{ \App\Support\MetodosPago::nombre($m) }}</option>
                             @endforeach
                         </select>
                         <label class="form-label small mb-1" for="pagoMonto">{{ __('Monto (máx. :monto)', ['monto' => \App\Support\Dinero::formato($saldoPago, $pedido->moneda)]) }}</label>

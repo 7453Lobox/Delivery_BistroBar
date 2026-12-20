@@ -168,6 +168,10 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa',
         Route::post('/configuracion/logo', [ConfiguracionController::class, 'logo'])
             ->name('configuracion.logo')
             ->middleware('can:editar configuracion');
+        // F3-08: métodos de pago que acepta la empresa
+        Route::put('/configuracion/metodos-pago', [ConfiguracionController::class, 'metodosPago'])
+            ->name('configuracion.metodos-pago')
+            ->middleware('can:editar configuracion');
         // F3-07: impuestos de la empresa
         Route::put('/configuracion/impuestos', [ConfiguracionController::class, 'impuestos'])
             ->name('configuracion.impuestos')

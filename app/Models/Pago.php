@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\PerteneceAEmpresa;
 use App\Models\Concerns\RegistraActividad;
+use App\Support\MetodosPago;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -43,13 +44,6 @@ class Pago extends Model
 
     public function getMetodoIconoAttribute(): string
     {
-        return match ($this->metodo) {
-            'efectivo' => 'bi-cash-coin',
-            'tarjeta' => 'bi-credit-card',
-            'transferencia' => 'bi-bank',
-            'yape' => 'bi-phone',
-            'plin' => 'bi-phone-fill',
-            default => 'bi-wallet2',
-        };
+        return MetodosPago::icono($this->metodo); // F3-08
     }
 }

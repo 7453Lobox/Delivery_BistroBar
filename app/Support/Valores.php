@@ -16,6 +16,7 @@ final class Valores
         'efectivo' => 'Efectivo',
         'tarjeta' => 'Tarjeta',
         'transferencia' => 'Transferencia',
+        // Los de cada país (Nequi, Bre-B, SPEI...) salen de MetodosPago (F3-08)
         'yape' => 'Yape',
         'plin' => 'Plin',
         'otro' => 'Otro',
@@ -65,6 +66,10 @@ final class Valores
     {
         if ($valor === null || $valor === '') {
             return '—';
+        }
+
+        if (! isset(self::TEXTOS[$valor]) && isset(MetodosPago::LISTA[$valor])) {
+            return MetodosPago::nombre($valor); // F3-08: Bre-B, Nequi, SPEI...
         }
 
         return __(self::TEXTOS[$valor] ?? ucfirst(str_replace('_', ' ', $valor)));

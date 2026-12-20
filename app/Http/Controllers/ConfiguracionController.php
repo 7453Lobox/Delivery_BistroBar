@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Configuracion\ActualizarConfiguracionRequest;
 use App\Http\Requests\Configuracion\ActualizarImpuestosRequest;
 use App\Http\Requests\Configuracion\ActualizarLogoRequest;
+use App\Http\Requests\Configuracion\ActualizarMetodosPagoRequest;
 use App\Models\Configuracion;
 use App\Support\EmpresaActual;
+use App\Support\MetodosPago;
 use Illuminate\Http\UploadedFile;
 
 class ConfiguracionController extends Controller
@@ -27,6 +29,17 @@ class ConfiguracionController extends Controller
         $empresa->cambiarLogo($archivo instanceof UploadedFile ? $archivo : null);
 
         return back()->with('success', $archivo ? __('Logo actualizado.') : __('Logo quitado.'));
+    }
+
+    /** F3-08: métodos de pago que acepta la empresa (de los de su país). */
+    public function metodosPago(ActualizarMetodosPagoRequest $request)
+    {
+        $empresa = EmpresaActual::empresa() ?? abort(404);
+        $elegidos = array_values($request->validated()['metodos_pago']);
+        // Todos los del país = NULL: si después se agrega un método al país, queda activo
+        $empresa->update(['metodos_pago' => $elegidos == MetodosPago::delPais($empresa->pais) ? null : $elegidos]);
+
+        return back()->with('success', __('Métodos de pago guardados.'));
     }
 
     /** F3-07: impuestos de la empresa (los pedidos ya creados no cambian). */

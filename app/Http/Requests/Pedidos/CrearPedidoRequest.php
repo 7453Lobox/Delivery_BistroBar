@@ -6,7 +6,9 @@ use App\Http\Requests\SolicitudFormulario;
 use App\Models\Zona;
 use App\Rules\CodigoPostalValido;
 use App\Support\EnEmpresa;
+use App\Support\MetodosPago;
 use App\Support\Modulos;
+use Illuminate\Validation\Rule;
 
 /** Crear un pedido. Los precios, el envío y el descuento del cupón se calculan en el servidor. */
 class CrearPedidoRequest extends SolicitudFormulario
@@ -20,7 +22,7 @@ class CrearPedidoRequest extends SolicitudFormulario
             'distrito_entrega' => 'nullable|string|max:80',
             'ciudad_entrega' => 'nullable|string|max:80', // F3-06
             'codigo_postal_entrega' => ['nullable', 'string', 'max:10', new CodigoPostalValido],
-            'tipo_pago' => 'required|in:efectivo,tarjeta,transferencia,yape,plin',
+            'tipo_pago' => ['required', Rule::in(MetodosPago::activos())], // F3-08
             // F4-05: con zonas activas el costo sale de la zona; sin zonas se escribe a mano.
             // F2-09: sin el módulo de zonas, la zona no se pide y se ignora.
             'zona_id' => [Modulos::activo('zonas') && Zona::activas()->exists() ? 'required' : 'nullable', EnEmpresa::existe('zonas')->where('activo', true)],

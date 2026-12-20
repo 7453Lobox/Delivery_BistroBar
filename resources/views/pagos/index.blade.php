@@ -51,8 +51,8 @@
             <div class="col-md-2">
                 <select name="metodo" class="form-select">
                     <option value="">{{ __('Todos los métodos') }}</option>
-                    @foreach(['efectivo','tarjeta','transferencia','yape','plin'] as $m)
-                    <option value="{{ $m }}" {{ request('metodo')===$m?'selected':'' }}>{{ \App\Support\Valores::texto($m) }}</option>
+                    @foreach(\App\Support\MetodosPago::paraPagos() as $m)
+                    <option value="{{ $m }}" {{ request('metodo')===$m?'selected':'' }}>{{ \App\Support\MetodosPago::nombre($m) }}</option>
                     @endforeach
                 </select>
             </div>
