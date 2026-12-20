@@ -37,6 +37,7 @@ final class Permisos
         'crear clientes' => 'Crear clientes',
         'editar clientes' => 'Editar clientes',
         'eliminar clientes' => 'Eliminar clientes',
+        'gestionar datos personales' => 'Exportar y borrar los datos personales de un cliente (F3-10)',
         'ver productos' => 'Ver productos, categorías e inventario',
         'crear productos' => 'Crear productos y categorías',
         'editar productos' => 'Editar productos, categorías y ajustar stock',
@@ -72,7 +73,7 @@ final class Permisos
 
         'admin' => [
             'ver dashboard',
-            'ver clientes', 'crear clientes', 'editar clientes', 'eliminar clientes',
+            'ver clientes', 'crear clientes', 'editar clientes', 'eliminar clientes', 'gestionar datos personales',
             'ver productos', 'crear productos', 'editar productos', 'eliminar productos',
             'ver pedidos', 'crear pedidos', 'editar pedidos', 'cancelar pedidos',
             'ver repartidores', 'crear repartidores', 'editar repartidores', 'eliminar repartidores',

@@ -6,6 +6,8 @@ use App\Http\Requests\SolicitudFormulario;
 use App\Rules\CodigoPostalValido;
 use App\Rules\TelefonoValido;
 use App\Support\EnEmpresa;
+use App\Support\ProteccionDatos;
+use Illuminate\Validation\Rule;
 
 /** Crear o editar un cliente. */
 class GuardarClienteRequest extends SolicitudFormulario
@@ -28,6 +30,10 @@ class GuardarClienteRequest extends SolicitudFormulario
             'codigo_postal' => ['nullable', 'string', 'max:10', new CodigoPostalValido], // F3-06
             'tipo' => 'required|in:regular,frecuente,vip',
             'notas' => 'nullable|string|max:2000',
+            // F3-10: autorización para tratar sus datos (Ley 1581) y para publicidad
+            'autoriza_datos' => 'nullable|boolean',
+            'autoriza_datos_medio' => ['nullable', 'required_if_accepted:autoriza_datos', Rule::in(array_keys(ProteccionDatos::MEDIOS))],
+            'acepta_publicidad' => 'nullable|boolean',
             'activo' => 'sometimes|boolean',
         ];
     }

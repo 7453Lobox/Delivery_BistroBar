@@ -75,6 +75,14 @@
                             <a href="{{ route('clientes.show', $cliente) }}" class="fw-semibold text-decoration-none">
                                 {{ $cliente->nombre_completo }}
                             </a>
+                            {{-- F3-10: estado de la autorización de datos --}}
+                            @if($cliente->anonimizado_at)
+                                <span class="badge bg-secondary ms-1">{{ __('Datos suprimidos') }}</span>
+                            @elseif($cliente->autoriza_datos_at)
+                                <i class="bi bi-shield-check text-success ms-1" title="{{ __('Autorizó el tratamiento de datos') }}"></i>
+                            @else
+                                <i class="bi bi-shield-exclamation text-warning ms-1" title="{{ __('Sin autorización de datos') }}"></i>
+                            @endif
                             @if($cliente->email)<div class="text-muted small">{{ $cliente->email }}</div>@endif
                         </td>
                         <td><i class="bi bi-telephone text-muted me-1"></i>{{ \App\Support\Telefono::mostrar($cliente->telefono) }}</td>

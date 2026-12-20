@@ -34,11 +34,11 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">{{ __('Teléfono *') }}</label>
-                            <input type="text" name="telefono" value=\"{{ old('telefono', \App\Support\Telefono::mostrar($cliente->telefono, '')) }}\" class="form-control" required>
+                            <input type="text" name="telefono" value="{{ old('telefono', \App\Support\Telefono::mostrar($cliente->telefono, '')) }}" class="form-control" required>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">{{ __('Teléfono Alt.') }}</label>
-                            <input type="text" name="telefono_alt" value=\"{{ old('telefono_alt', \App\Support\Telefono::mostrar($cliente->telefono_alt, '')) }}\" class="form-control">
+                            <input type="text" name="telefono_alt" value="{{ old('telefono_alt', \App\Support\Telefono::mostrar($cliente->telefono_alt, '')) }}" class="form-control">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">{{ __('Email') }}</label>
@@ -90,6 +90,44 @@
                             @error('codigo_postal')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         @endif
+                    </div>
+                </div>
+            </div>
+
+            {{-- F3-10: autorización para tratar sus datos (Ley 1581) y para publicidad --}}
+            <div class="card mt-3">
+                <div class="card-header"><i class="bi bi-shield-lock me-2"></i>{{ __('Protección de datos') }}</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <input type="hidden" name="autoriza_datos" value="0">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" name="autoriza_datos" id="autoriza_datos" value="1" @checked(old('autoriza_datos', $cliente->autoriza_datos_at !== null))>
+                                <label class="form-check-label" for="autoriza_datos">{{ __('El cliente autoriza el tratamiento de sus datos personales') }}</label>
+                            </div>
+                            <input type="hidden" name="acepta_publicidad" value="0">
+                            <div class="form-check mt-2">
+                                <input type="checkbox" class="form-check-input" name="acepta_publicidad" id="acepta_publicidad" value="1" @checked(old('acepta_publicidad', $cliente->acepta_publicidad))>
+                                <label class="form-check-label" for="acepta_publicidad">{{ __('Acepta recibir publicidad y promociones') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="autoriza_datos_medio">{{ __('¿Cómo lo autorizó?') }}</label>
+                            <select name="autoriza_datos_medio" id="autoriza_datos_medio" class="form-select @error('autoriza_datos_medio') is-invalid @enderror">
+                                <option value="">—</option>
+                                @foreach(\App\Support\ProteccionDatos::MEDIOS as $clave => $texto)
+                                <option value="{{ $clave }}" @selected(old('autoriza_datos_medio', $cliente->autoriza_datos_medio) === $clave)>{{ __($texto) }}</option>
+                                @endforeach
+                            </select>
+                            @error('autoriza_datos_medio')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                    </div>
+                    @if($cliente->autoriza_datos_at)
+                    <div class="form-text mt-2"><i class="bi bi-shield-check text-success me-1"></i>{{ __('Autorizó el :fecha', ['fecha' => \App\Support\Formato::fechaHora($cliente->autoriza_datos_at)]) }}</div>
+                    @endif
+                    <div class="form-text mt-2">
+                        {{ __('Antes de guardar sus datos, infórmale la política de tratamiento de datos.') }}
+                        <a href="{{ route('politica-datos') }}" target="_blank" rel="noopener">{{ __('Ver la política') }}</a>
                     </div>
                 </div>
             </div>

@@ -50,7 +50,7 @@ class ClienteController extends Controller implements HasMiddleware
 
     public function store(GuardarClienteRequest $request)
     {
-        $data = $request->validated();
+        $data = $this->autorizacion($request->validated());
 
         $cliente = Cliente::create($data);
 
@@ -72,7 +72,7 @@ class ClienteController extends Controller implements HasMiddleware
 
     public function update(GuardarClienteRequest $request, Cliente $cliente)
     {
-        $data = $request->validated();
+        $data = $this->autorizacion($request->validated(), $cliente);
 
         $cliente->update($data);
 
@@ -89,5 +89,27 @@ class ClienteController extends Controller implements HasMiddleware
 
         return redirect()->route('clientes.index')
             ->with('success', __('Cliente eliminado correctamente.'));
+    }
+
+    /**
+     * F3-10: la casilla "autoriza el tratamiento de datos" se guarda como fecha y
+     * medio (prueba de la autorización). Si no vino en el formulario, no se toca.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function autorizacion(array $data, ?Cliente $cliente = null): array
+    {
+        if (array_key_exists('autoriza_datos', $data)) {
+            if ($data['autoriza_datos']) {
+                $data['autoriza_datos_at'] = $cliente->autoriza_datos_at ?? now();
+            } else {
+                $data['autoriza_datos_at'] = null;
+                $data['autoriza_datos_medio'] = null;
+            }
+        }
+        unset($data['autoriza_datos']);
+
+        return $data;
     }
 }

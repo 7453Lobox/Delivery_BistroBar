@@ -52,6 +52,7 @@ class Empresa extends Model
         'nombre', 'subdominio', 'pais', 'moneda', 'zona_horaria', 'idioma', 'logo', 'estado',
         'impuesto_activo', 'impuesto_nombre', 'impuesto_tasa', 'precios_con_impuesto', // F3-07
         'metodos_pago', // F3-08
+        'politica_datos', 'politica_datos_at', // F3-10
     ];
 
     protected $attributes = [
@@ -69,6 +70,7 @@ class Empresa extends Model
             'impuesto_activo' => 'boolean',
             'precios_con_impuesto' => 'boolean',
             'metodos_pago' => 'array', // F3-08
+            'politica_datos_at' => 'datetime',
         ];
     }
 

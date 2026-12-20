@@ -35,7 +35,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-semibold">{{ __('Teléfono') }}</label>
-                        <input type="text" name="telefono" value=\"{{ old('telefono', \App\Support\Telefono::mostrar($user->telefono, '')) }}\"
+                        <input type="text" name="telefono" value="{{ old('telefono', \App\Support\Telefono::mostrar($user->telefono, '')) }}"
                                class="form-control @error('telefono') is-invalid @enderror">
                         @error('telefono')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>

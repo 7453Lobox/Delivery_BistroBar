@@ -29,7 +29,7 @@
                             <input type="text" name="dni" value="{{ old('dni', $repartidor->dni) }}" class="form-control @error('dni') is-invalid @enderror" required>
                             @error('dni')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
                         <div class="col-md-4"><label class="form-label fw-semibold">{{ __('Teléfono *') }}</label>
-                            <input type="text" name="telefono" value=\"{{ old('telefono', \App\Support\Telefono::mostrar($repartidor->telefono, '')) }}\" class="form-control" required></div>
+                            <input type="text" name="telefono" value="{{ old('telefono', \App\Support\Telefono::mostrar($repartidor->telefono, '')) }}" class="form-control" required></div>
                         <div class="col-md-4"><label class="form-label fw-semibold">{{ __('Estado') }}</label>
                             <select name="estado" class="form-select">
                                 @foreach(['disponible','ocupado','descanso','inactivo'] as $e)

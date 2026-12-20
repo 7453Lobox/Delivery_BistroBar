@@ -128,6 +128,7 @@
 
     <div class="footer-text">
         <i class="bi bi-shield-lock me-1"></i>{{ __('Acceso restringido al personal autorizado') }}
+        <div class="mt-1"><a href="{{ route('politica-datos') }}" class="text-muted">{{ __('Política de tratamiento de datos') }}</a></div>
     </div>
 </div>
 

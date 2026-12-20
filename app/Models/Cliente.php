@@ -32,6 +32,7 @@ class Cliente extends Model
         'nombre', 'apellido', 'email', 'telefono', 'telefono_alt',
         'direccion', 'referencia', 'ciudad', 'distrito', 'codigo_postal',
         'latitud', 'longitud', 'tipo', 'notas', 'activo',
+        'autoriza_datos_at', 'autoriza_datos_medio', 'acepta_publicidad', // F3-10
     ];
 
     /** F1-20: teléfono y dirección cifrados en la base (AES-256 con APP_KEY). */
@@ -41,6 +42,9 @@ class Cliente extends Model
         'direccion' => 'encrypted',
         'referencia' => 'encrypted',
         'activo' => 'boolean',
+        'autoriza_datos_at' => 'datetime',
+        'acepta_publicidad' => 'boolean',
+        'anonimizado_at' => 'datetime',
         'latitud' => 'decimal:8',
         'longitud' => 'decimal:8',
     ];

@@ -21,6 +21,7 @@ use App\Http\Controllers\Plataforma\PlanController as PlataformaPlanController;
 use App\Http\Controllers\Plataforma\SoporteController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProteccionDatosController;
 use App\Http\Controllers\RepartidorController;
 use App\Http\Controllers\RepartidorPanelController;
 use App\Http\Controllers\ReporteController;
@@ -31,6 +32,9 @@ use Illuminate\Support\Facades\Route;
 
 // Redirect raíz al dashboard
 Route::get('/', fn () => redirect()->route('inicio'));
+
+// F3-10: política de tratamiento de datos (pública: la de la empresa de la dirección visitada)
+Route::get('/politica-de-datos', [ProteccionDatosController::class, 'politica'])->name('politica-datos');
 
 // Página de inicio según el rol: el repartidor va a su panel, el resto al dashboard
 Route::get('/inicio', function () {
@@ -55,6 +59,11 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa',
     // Clientes
     Route::middleware('can:ver clientes')->group(function () {
         Route::resource('clientes', ClienteController::class);
+        // F3-10: derechos de acceso y supresión del cliente
+        Route::middleware('can:gestionar datos personales')->group(function () {
+            Route::get('/clientes/{cliente}/datos-personales', [ProteccionDatosController::class, 'exportar'])->name('clientes.datos.exportar');
+            Route::delete('/clientes/{cliente}/datos-personales', [ProteccionDatosController::class, 'suprimir'])->name('clientes.datos.suprimir');
+        });
     });
 
     // Productos y Categorías
@@ -167,6 +176,10 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa',
             ->middleware('can:editar configuracion');
         Route::post('/configuracion/logo', [ConfiguracionController::class, 'logo'])
             ->name('configuracion.logo')
+            ->middleware('can:editar configuracion');
+        // F3-10: política de tratamiento de datos de la empresa
+        Route::put('/configuracion/politica-datos', [ProteccionDatosController::class, 'guardarPolitica'])
+            ->name('configuracion.politica-datos')
             ->middleware('can:editar configuracion');
         // F3-08: métodos de pago que acepta la empresa
         Route::put('/configuracion/metodos-pago', [ConfiguracionController::class, 'metodosPago'])

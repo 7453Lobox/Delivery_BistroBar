@@ -198,6 +198,40 @@
 @endif
 
 @if($empresa)
+{{-- F3-10: política de tratamiento de datos personales (Ley 1581 en Colombia) --}}
+<div class="card mt-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-shield-lock me-2 text-primary"></i>{{ __('Política de tratamiento de datos') }}</span>
+        <a href="{{ route('politica-datos') }}" target="_blank" rel="noopener" class="small text-decoration-none">
+            <i class="bi bi-box-arrow-up-right me-1"></i>{{ __('Ver cómo la ven tus clientes') }}
+        </a>
+    </div>
+    <div class="card-body">
+        @can('editar configuracion')
+        @if(blank($empresa->politica_datos))
+        <div class="alert alert-warning small"><i class="bi bi-exclamation-triangle me-1"></i>{{ __('Estás usando el borrador de la plataforma. Debe revisarlo un abogado antes de publicarlo.') }}</div>
+        @elseif($empresa->politica_datos_at)
+        <div class="form-text mb-2">{{ __('Actualizada el :fecha', ['fecha' => \App\Support\Formato::fechaHora($empresa->politica_datos_at)]) }}</div>
+        @endif
+        <form method="POST" action="{{ route('configuracion.politica-datos') }}">
+            @csrf @method('PUT')
+            <textarea name="politica_datos" rows="14" class="form-control @error('politica_datos') is-invalid @enderror">{{ old('politica_datos', $empresa->politica_datos ?? \App\Support\ProteccionDatos::borrador($empresa)) }}</textarea>
+            @error('politica_datos')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            <div class="form-text mt-2">{{ __('Si borras todo el texto, se vuelve a usar el borrador.') }}</div>
+            <div class="d-flex justify-content-end mt-3">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-check-lg me-1"></i>{{ __('Guardar política') }}
+                </button>
+            </div>
+        </form>
+        @else
+        <p class="mb-0 small">{{ __('La política está publicada para tus clientes en el enlace de arriba.') }}</p>
+        @endcan
+    </div>
+</div>
+@endif
+
+@if($empresa)
 {{-- F2-08: plan y módulos de la empresa (los cambia la plataforma, no la empresa) --}}
 <div class="card mt-3">
     <div class="card-header d-flex justify-content-between align-items-center">
