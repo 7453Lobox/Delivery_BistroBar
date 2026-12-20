@@ -149,7 +149,7 @@
                     <div>
                         <div class="fw-bold">{{ $pedido->repartidor->nombre_completo }}</div>
                         <div class="text-muted small"><i class="{{ $pedido->repartidor->vehiculo_icono }} me-1"></i>{{ \App\Support\Valores::texto($pedido->repartidor->tipo_vehiculo) }}</div>
-                        <div class="text-muted small"><i class="bi bi-telephone me-1"></i>{{ $pedido->repartidor->telefono }}</div>
+                        <div class="text-muted small"><i class="bi bi-telephone me-1"></i>{{ \App\Support\Telefono::mostrar($pedido->repartidor->telefono) }}</div>
                     </div>
                     <div class="ms-auto text-end">
                         <span class="badge bg-{{ $pedido->repartidor->estado === 'disponible' ? 'success' : 'warning' }}">{{ \App\Support\Valores::texto($pedido->repartidor->estado) }}</span>
@@ -209,7 +209,7 @@
             <div class="card-body">
                 @if($pedido->cliente)
                 <div class="fw-bold">{{ $pedido->cliente->nombre_completo }}</div>
-                <div class="text-muted small mb-1"><i class="bi bi-telephone me-1"></i>{{ $pedido->cliente->telefono }}</div>
+                <div class="text-muted small mb-1"><i class="bi bi-telephone me-1"></i>{{ \App\Support\Telefono::mostrar($pedido->cliente->telefono) }}</div>
                 <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ $pedido->direccion_entrega }}</div>
                 @if($pedido->distrito_entrega)<div class="text-muted small">{{ $pedido->distrito_entrega }}</div>@endif
                 @if($pedido->zona)<div class="text-muted small"><i class="bi bi-geo me-1"></i>{{ __('Zona: :zona', ['zona' => $pedido->zona->nombre]) }}</div>@endif

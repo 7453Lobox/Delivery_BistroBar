@@ -46,7 +46,7 @@
                     <div class="mt-1">
                         <i class="bi bi-person me-1"></i>{{ $e->pedido->cliente->nombre }}
                         @if($e->pedido->cliente->telefono)
-                            <a href="tel:{{ $e->pedido->cliente->telefono }}" class="ms-2"><i class="bi bi-telephone"></i> {{ $e->pedido->cliente->telefono }}</a>
+                            <a href="{{ \App\Support\Telefono::enlace($e->pedido->cliente->telefono) }}" class="ms-2"><i class="bi bi-telephone"></i> {{ \App\Support\Telefono::mostrar($e->pedido->cliente->telefono) }}</a>
                         @endif
                     </div>
                     <div class="text-muted small mt-1"><i class="bi bi-geo-alt"></i> {{ $e->pedido->direccion_entrega }}</div>

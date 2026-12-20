@@ -77,7 +77,7 @@
                             </a>
                             @if($cliente->email)<div class="text-muted small">{{ $cliente->email }}</div>@endif
                         </td>
-                        <td><i class="bi bi-telephone text-muted me-1"></i>{{ $cliente->telefono }}</td>
+                        <td><i class="bi bi-telephone text-muted me-1"></i>{{ \App\Support\Telefono::mostrar($cliente->telefono) }}</td>
                         <td>{{ $cliente->distrito ?? '—' }}</td>
                         <td>
                             @php $tipoBadge = ['regular'=>'secondary','frecuente'=>'info','vip'=>'warning'][$cliente->tipo] ?? 'secondary'; @endphp

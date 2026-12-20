@@ -41,9 +41,9 @@
                                 <option value="{{ $c->id }}"
                                     data-dir="{{ $c->direccion }}"
                                     data-dist="{{ $c->distrito }}"
-                                    data-tel="{{ $c->telefono }}"
+                                    data-tel="{{ \App\Support\Telefono::mostrar($c->telefono) }}"
                                     {{ request('cliente')===$c->ulid || old('cliente_id')==$c->id?'selected':'' }}>
-                                    {{ $c->nombre_completo }} — {{ $c->telefono }}
+                                    {{ $c->nombre_completo }} — {{ \App\Support\Telefono::mostrar($c->telefono) }}
                                 </option>
                                 @endforeach
                             </select>

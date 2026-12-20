@@ -113,7 +113,7 @@ it('no acepta imágenes SVG en productos', function () {
 });
 
 it('solo vincula a un repartidor usuarios con rol repartidor y sin otra ficha', function () {
-    $base = ['nombre' => 'Luis', 'apellido' => 'Pérez', 'telefono' => '300', 'tipo_vehiculo' => 'bicicleta'];
+    $base = ['nombre' => 'Luis', 'apellido' => 'Pérez', 'telefono' => '3001234567', 'tipo_vehiculo' => 'bicicleta'];
     $operador = usuarioConRol('operador');
 
     $this->actingAs($this->admin)->post(route('repartidores.store'), $base + ['dni' => '111', 'user_id' => $operador->id])

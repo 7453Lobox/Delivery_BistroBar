@@ -80,7 +80,7 @@
                         </td>
                         <td>
                             <div class="fw-semibold">{{ $pedido->cliente?->nombre_completo ?? '—' }}</div>
-                            <div class="text-muted small">{{ $pedido->cliente?->telefono }}</div>
+                            <div class="text-muted small">{{ \App\Support\Telefono::mostrar($pedido->cliente?->telefono) }}</div>
                         </td>
                         <td>
                             <div class="small">{{ Str::limit($pedido->direccion_entrega, 35) }}</div>

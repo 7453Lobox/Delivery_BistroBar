@@ -5,6 +5,7 @@ namespace App\Http\Requests\Repartidores;
 use App\Http\Requests\SolicitudFormulario;
 use App\Models\Repartidor;
 use App\Models\User;
+use App\Rules\TelefonoValido;
 use App\Support\EmpresaActual;
 use App\Support\EnEmpresa;
 use Illuminate\Validation\Rule;
@@ -13,6 +14,9 @@ use Spatie\Permission\Models\Role;
 /** Crear o editar un repartidor. */
 class GuardarRepartidorRequest extends SolicitudFormulario
 {
+    /** F3-05: se guardan en E.164 */
+    protected array $telefonos = ['telefono', 'telefono_alt'];
+
     public function rules(): array
     {
         $repartidor = $this->route('repartidor');
@@ -31,8 +35,8 @@ class GuardarRepartidorRequest extends SolicitudFormulario
             'nombre' => 'required|string|max:100',
             'apellido' => 'required|string|max:100',
             'dni' => ['required', 'string', 'max:15', EnEmpresa::unico('repartidores', 'dni')->ignore($repartidor)],
-            'telefono' => 'required|string|max:20',
-            'telefono_alt' => 'nullable|string|max:20',
+            'telefono' => ['required', 'string', 'max:20', new TelefonoValido],
+            'telefono_alt' => ['nullable', 'string', 'max:20', new TelefonoValido],
             'email' => 'nullable|email|max:150',
             'tipo_vehiculo' => 'required|in:moto,bicicleta,auto,pie',
             'placa' => 'nullable|string|max:10',

@@ -34,11 +34,11 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">{{ __('Teléfono *') }}</label>
-                            <input type="text" name="telefono" value="{{ old('telefono', $cliente->telefono) }}" class="form-control" required>
+                            <input type="text" name="telefono" value=\"{{ old('telefono', \App\Support\Telefono::mostrar($cliente->telefono, '')) }}\" class="form-control" required>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">{{ __('Teléfono Alt.') }}</label>
-                            <input type="text" name="telefono_alt" value="{{ old('telefono_alt', $cliente->telefono_alt) }}" class="form-control">
+                            <input type="text" name="telefono_alt" value=\"{{ old('telefono_alt', \App\Support\Telefono::mostrar($cliente->telefono_alt, '')) }}\" class="form-control">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">{{ __('Email') }}</label>

@@ -7,6 +7,7 @@ use App\Models\Configuracion;
 use App\Models\Pedido;
 use App\Support\Dinero;
 use App\Support\Modulos;
+use App\Support\Telefono;
 use Illuminate\Support\Facades\Mail;
 
 class NotificacionService
@@ -59,7 +60,7 @@ class NotificacionService
             'preparando' => __('Hola :nombre, estamos preparando tu pedido *:numero*. Pronto saldrá hacia ti. — :empresa', $datos),
             'listo' => __('Tu pedido *:numero* está listo y será asignado al repartidor. — :empresa', $datos),
             'en_camino' => __('¡Tu pedido *:numero* va en camino! 🛵', $datos).' '.($pedido->repartidor ? __('Repartidor: :repartidor.', ['repartidor' => $pedido->repartidor->nombre]) : '').
-                             ($pedido->repartidor && $pedido->repartidor->telefono ? ' '.__('Tel: :telefono.', ['telefono' => $pedido->repartidor->telefono]) : '')." — {$empresa}",
+                             ($pedido->repartidor && $pedido->repartidor->telefono ? ' '.__('Tel: :telefono.', ['telefono' => Telefono::mostrar($pedido->repartidor->telefono)]) : '')." — {$empresa}",
             'entregado' => __('¡Pedido *:numero* entregado! Gracias por tu compra, :nombre. Cuéntanos qué tal tu experiencia. — :empresa', $datos),
             'cancelado' => __('Tu pedido *:numero* fue cancelado.', $datos).' '.($pedido->motivo_cancelacion ? __('Motivo: :motivo.', ['motivo' => $pedido->motivo_cancelacion]) : '')." — {$empresa}",
             default => __('Tu pedido *:numero* tiene un nuevo estado: :estado. — :empresa', $datos + ['estado' => ucfirst($pedido->estado)]),
@@ -71,16 +72,11 @@ class NotificacionService
      */
     public function linkWhatsapp(?string $telefono, string $mensaje): ?string
     {
-        if (! $telefono) {
+        // F3-05: número completo con código de país (E.164). Sin prefijo se toma
+        // el país de la empresa (antes se asumía Perú, +51, para todos).
+        $tel = Telefono::whatsapp($telefono);
+        if (! $tel) {
             return null;
-        }
-        $tel = preg_replace('/\D/', '', $telefono);
-        if (strlen($tel) < 9) {
-            return null;
-        }
-        // Si vino sin código de país, asumimos Perú (+51)
-        if (strlen($tel) <= 9) {
-            $tel = '51'.$tel;
         }
 
         return 'https://wa.me/'.$tel.'?text='.rawurlencode($mensaje);

@@ -48,7 +48,7 @@
                 <div class="label">{{ __('Cliente') }}</div>
                 <strong>{{ $pedido->cliente->nombre }}</strong><br>
                 @if($pedido->cliente->documento) {{ __('DNI/RUC:') }} {{ $pedido->cliente->documento }}<br>@endif
-                @if($pedido->cliente->telefono) {{ __('Tel:') }} {{ $pedido->cliente->telefono }}<br>@endif
+                @if($pedido->cliente->telefono) {{ __('Tel:') }} {{ \App\Support\Telefono::mostrar($pedido->cliente->telefono) }}<br>@endif
                 @if($pedido->cliente->email) {{ $pedido->cliente->email }}@endif
             </div>
         </div>

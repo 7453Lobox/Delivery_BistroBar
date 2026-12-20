@@ -1193,5 +1193,6 @@
     "Precio Base (:moneda) *": "Precio Base (:moneda) *",
     "Precio Delivery (:moneda)": "Precio Delivery (:moneda)",
     "Si el cliente pagó con más, registra :saldo y escribe lo recibido: el vuelto se calcula solo.": "Si el cliente pagó con más, registra :saldo y escribe lo recibido: el vuelto se calcula solo.",
-    "Vuelto: :monto.": "Vuelto: :monto."
+    "Vuelto: :monto.": "Vuelto: :monto.",
+    "El teléfono no es válido. Si es de otro país, escríbelo con su prefijo (+57, +52, +34...).": "El teléfono no es válido. Si es de otro país, escríbelo con su prefijo (+57, +52, +34...)."
 }

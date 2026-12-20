@@ -64,7 +64,7 @@
                                 {{ \App\Support\Valores::texto($rep->estado) }}
                             </span>
                         </div>
-                        <div class="text-muted small"><i class="bi bi-telephone me-1"></i>{{ $rep->telefono }}</div>
+                        <div class="text-muted small"><i class="bi bi-telephone me-1"></i>{{ \App\Support\Telefono::mostrar($rep->telefono) }}</div>
                         <div class="text-muted small"><i class="{{ $rep->vehiculo_icono }} me-1"></i>{{ \App\Support\Valores::texto($rep->tipo_vehiculo) }}{{ $rep->placa ? ' · ' . $rep->placa : '' }}</div>
                         @if($rep->zona_asignada)
                         <div class="text-muted small"><i class="bi bi-map me-1"></i>{{ $rep->zona_asignada }}</div>

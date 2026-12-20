@@ -56,7 +56,7 @@
                         <a href="{{ route('clientes.show', $c) }}" class="fw-semibold text-decoration-none">{{ $c->nombre_completo }}</a>
                         @if($c->email)<div class="text-muted small">{{ $c->email }}</div>@endif
                     </td>
-                    <td class="small">{{ $c->telefono }}</td>
+                    <td class="small">{{ \App\Support\Telefono::mostrar($c->telefono) }}</td>
                     <td>
                         @php $tipoBadge = ['regular'=>'secondary','frecuente'=>'info','vip'=>'warning'][$c->tipo] ?? 'secondary'; @endphp
                         <span class="badge bg-{{ $tipoBadge }}">{{ \App\Support\Valores::texto($c->tipo) }}</span>

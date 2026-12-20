@@ -31,7 +31,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-semibold">{{ __('Teléfono') }}</label>
-                        <input type="text" name="telefono" value="{{ old('telefono', $usuario->telefono) }}" class="form-control">
+                        <input type="text" name="telefono" value=\"{{ old('telefono', \App\Support\Telefono::mostrar($usuario->telefono, '')) }}\" class="form-control">
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-semibold">{{ __('Rol *') }}</label>

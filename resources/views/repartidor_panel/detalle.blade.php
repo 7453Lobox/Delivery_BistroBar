@@ -21,10 +21,10 @@
     <div class="card-body">
         <h5>{{ $entrega->pedido->cliente->nombre }}</h5>
         @if($entrega->pedido->cliente->telefono)
-        <a href="tel:{{ $entrega->pedido->cliente->telefono }}" class="btn btn-sm btn-success me-2">
+        <a href="{{ \App\Support\Telefono::enlace($entrega->pedido->cliente->telefono) }}" class="btn btn-sm btn-success me-2">
             <i class="bi bi-telephone me-1"></i>{{ __('Llamar') }}
         </a>
-        <a href="https://wa.me/51{{ preg_replace('/\D/','',$entrega->pedido->cliente->telefono) }}" target="_blank" class="btn btn-sm btn-success">
+        <a href="https://wa.me/{{ \App\Support\Telefono::whatsapp($entrega->pedido->cliente->telefono) }}" target="_blank" class="btn btn-sm btn-success">
             <i class="bi bi-whatsapp me-1"></i>WhatsApp
         </a>
         @endif

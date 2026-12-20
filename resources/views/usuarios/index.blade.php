@@ -66,7 +66,7 @@
                             </div>
                         </td>
                         <td>{{ $usuario->email }}</td>
-                        <td>{{ $usuario->telefono ?? '—' }}</td>
+                        <td>{{ \App\Support\Telefono::mostrar($usuario->telefono) }}</td>
                         <td>
                             @php $rolColor = ['super-admin'=>'danger','admin'=>'primary','operador'=>'info','repartidor'=>'success'][$usuario->getRoleNames()->first()] ?? 'secondary'; @endphp
                             <span class="badge bg-{{ $rolColor }}">{{ $usuario->nombre_rol }}</span>

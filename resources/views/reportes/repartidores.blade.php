@@ -59,7 +59,7 @@
                             <img src="{{ $rep->foto_url }}" class="avatar-sm" alt="">
                             <div>
                                 <div class="fw-semibold small">{{ $rep->nombre_completo }}</div>
-                                <div class="text-muted" style="font-size:0.75rem;">{{ $rep->telefono }}</div>
+                                <div class="text-muted" style="font-size:0.75rem;">{{ \App\Support\Telefono::mostrar($rep->telefono) }}</div>
                             </div>
                         </div>
                     </td>
