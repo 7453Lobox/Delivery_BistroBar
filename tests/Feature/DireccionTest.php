@@ -13,6 +13,7 @@ afterEach(fn () => EmpresaActual::fijar(null));
 
 it('arma la dirección en el orden de cada país', function () {
     expect(Direccion::linea('Calle 45 # 12-30', 'Chapinero', 'Bogotá', null, 'CO'))->toBe('Calle 45 # 12-30, Chapinero, Bogotá')
+        ->and(Direccion::linea('Calle 45 # 12-30', 'Chapinero', 'Bogotá', '110231', 'CO'))->toBe('Calle 45 # 12-30, Chapinero, Bogotá 110231')
         ->and(Direccion::linea('Av. Reforma 123', 'Juárez', 'Ciudad de México', '06600', 'MX'))->toBe('Av. Reforma 123, Col. Juárez, 06600 Ciudad de México')
         ->and(Direccion::linea('Calle Mayor 10', null, 'Madrid', '28013', 'ES'))->toBe('Calle Mayor 10, 28013 Madrid')
         ->and(Direccion::linea('Av. Larco 123', 'Miraflores', 'Lima', null, 'PE'))->toBe('Av. Larco 123, Miraflores, Lima')
@@ -28,7 +29,10 @@ it('el sector y el código postal dependen del país', function () {
         ->and(Direccion::sector('MX'))->toBe('Colonia')
         ->and(Direccion::sector('PE'))->toBe('Distrito')
         ->and(Direccion::usaCodigoPostal('MX'))->toBeTrue()
-        ->and(Direccion::usaCodigoPostal('CO'))->toBeFalse()
+        ->and(Direccion::usaCodigoPostal('CO'))->toBeTrue()
+        ->and(Direccion::usaCodigoPostal('PE'))->toBeFalse()
+        ->and(Direccion::codigoPostalValido('110231', 'CO'))->toBeTrue()
+        ->and(Direccion::codigoPostalValido('11023', 'CO'))->toBeFalse()
         ->and(Direccion::codigoPostalValido('06600', 'MX'))->toBeTrue()
         ->and(Direccion::codigoPostalValido('6600', 'MX'))->toBeFalse()
         ->and(Direccion::codigoPostalValido('', 'MX'))->toBeTrue();
@@ -56,7 +60,7 @@ it('el formulario del cliente pide el código postal en México y lo valida', fu
     expect(Cliente::query()->where('nombre', 'Ana')->value('codigo_postal'))->toBe('06600');
 });
 
-it('en Colombia no se pide código postal y la ciudad no trae Lima', function () {
+it('en Colombia el código postal es opcional y la ciudad no trae Lima', function () {
     sembrarRoles();
     $empresa = Empresa::query()->first();
     $empresa->update(['pais' => 'CO']);
@@ -64,5 +68,5 @@ it('en Colombia no se pide código postal y la ciudad no trae Lima', function ()
     $admin = usuarioConRol('admin', empresa: $empresa);
 
     $this->actingAs($admin)->get(route('clientes.create'))->assertOk()
-        ->assertDontSee('name="codigo_postal"', false)->assertSeeText('Barrio')->assertDontSee('value="Lima"', false);
+        ->assertSee('name="codigo_postal"', false)->assertSeeText('Barrio')->assertDontSee('value="Lima"', false);
 });
