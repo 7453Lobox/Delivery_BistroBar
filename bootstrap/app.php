@@ -10,6 +10,7 @@ use App\Http\Middleware\AplicarIdioma;
 use App\Http\Middleware\AsegurarUsuarioActivo;
 use App\Http\Middleware\CabecerasSeguridad;
 use App\Http\Middleware\CerrarSesionPorInactividad;
+use App\Http\Middleware\DescartarFiltrosEnLista;
 use App\Http\Middleware\ExigirDobleFactor;
 use App\Http\Middleware\ExigirEmpresaElegida;
 use App\Http\Middleware\ExigirModulo;
@@ -67,10 +68,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Empresa por la dirección (crm-happywok.xatrix.co): se reconoce antes de la sesión;
         // con la sesión ya abierta, solo se permiten usuarios de esa empresa.
         $middleware->web(
-            prepend: [IdentificarEmpresaPorHost::class],
+            prepend: [IdentificarEmpresaPorHost::class, DescartarFiltrosEnLista::class],
             append: [ExigirUsuarioDeLaEmpresaDelHost::class, AplicarIdioma::class, AgruparBitacora::class, VerificarTurnstile::class],
         );
-        $middleware->api(append: [AplicarIdioma::class, AgruparBitacora::class]);
+        $middleware->api(prepend: [DescartarFiltrosEnLista::class], append: [AplicarIdioma::class, AgruparBitacora::class]);
 
         // Límite general de la API (limitador 'api' en AppServiceProvider)
         $middleware->throttleApi();
