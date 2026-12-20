@@ -30,6 +30,9 @@ class GuardarClienteRequest extends SolicitudFormulario
             'codigo_postal' => ['nullable', 'string', 'max:10', new CodigoPostalValido], // F3-06
             'tipo' => 'required|in:regular,frecuente,vip',
             'notas' => 'nullable|string|max:2000',
+            // F3-09: documento para la factura electrónica (sin documento = consumidor final)
+            'tipo_documento' => ['nullable', 'required_with:numero_documento', Rule::in(array_keys(config('facturacion.tipos_documento')))],
+            'numero_documento' => 'nullable|alpha_num|max:20',
             // F3-10: autorización para tratar sus datos (Ley 1581) y para publicidad
             'autoriza_datos' => 'nullable|boolean',
             'autoriza_datos_medio' => ['nullable', 'required_if_accepted:autoriza_datos', Rule::in(array_keys(ProteccionDatos::MEDIOS))],

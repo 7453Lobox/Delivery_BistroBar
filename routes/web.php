@@ -10,6 +10,8 @@ use App\Http\Controllers\ConfiguracionController;
 use App\Http\Controllers\CuponController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EntregaController;
+use App\Http\Controllers\FacturacionConfigController;
+use App\Http\Controllers\FacturaController;
 use App\Http\Controllers\IntegracionController;
 use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\PagoController;
@@ -167,6 +169,19 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa',
     });
     Route::get('/zonas/{zona}/tarifa', [ZonaController::class, 'tarifa'])
         ->middleware(['modulo:zonas', 'can:crear pedidos'])->name('zonas.tarifa');
+
+    // F3-09: facturación electrónica
+    Route::middleware(['modulo:facturacion', 'can:facturar'])->group(function () {
+        Route::get('/facturas', [FacturaController::class, 'index'])->name('facturas.index');
+        Route::get('/facturas/{factura}', [FacturaController::class, 'show'])->name('facturas.show');
+        Route::post('/facturas/{factura}/reintentar', [FacturaController::class, 'reintentar'])->name('facturas.reintentar');
+        Route::post('/pedidos/{pedido}/factura', [FacturaController::class, 'emitir'])->name('facturas.emitir');
+    });
+    Route::middleware(['modulo:facturacion', 'can:editar configuracion'])->prefix('configuracion/facturacion')->name('facturacion.')->group(function () {
+        Route::put('/datos-fiscales', [FacturacionConfigController::class, 'datosFiscales'])->name('datos-fiscales');
+        Route::post('/resoluciones', [FacturacionConfigController::class, 'guardarResolucion'])->name('resoluciones.store');
+        Route::patch('/resoluciones/{resolucion}/desactivar', [FacturacionConfigController::class, 'desactivarResolucion'])->name('resoluciones.desactivar');
+    });
 
     // Configuración
     Route::middleware('can:ver configuracion')->group(function () {

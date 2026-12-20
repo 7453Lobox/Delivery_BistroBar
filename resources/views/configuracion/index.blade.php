@@ -232,6 +232,178 @@
 @endif
 
 @if($empresa)
+@feature('facturacion')
+{{-- F3-09: datos fiscales y resoluciones de numeración para la factura electrónica --}}
+@php($proveedorFactura = (string) config('facturacion.proveedor'))
+@php($resolucionesFactura = \App\Models\ResolucionFacturacion::query()->latest('id')->get())
+<div class="card mt-3">
+    <div class="card-header"><i class="bi bi-receipt-cutoff me-2 text-primary"></i>{{ __('Facturación electrónica') }}</div>
+    <div class="card-body">
+        <div class="form-text mb-3">
+            {{ __('La resolución de numeración la da la DIAN (en el portal de facturación electrónica). Proveedor actual: :proveedor.', ['proveedor' => $proveedorFactura]) }}
+            @if($proveedorFactura === 'simulado')
+            <br>{{ __('Las facturas son simuladas hasta que se conecte un proveedor autorizado.') }}
+            @endif
+        </div>
+
+        <h6 class="fw-semibold mb-3">{{ __('Datos fiscales') }}</h6>
+        @can('editar configuracion')
+        <form method="POST" action="{{ route('facturacion.datos-fiscales') }}">
+            @csrf @method('PUT')
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold" for="facturaNit">{{ __('NIT') }}</label>
+                    <div class="input-group has-validation">
+                        <input type="text" name="nit" id="facturaNit" maxlength="20" value="{{ old('nit', $empresa->nit) }}"
+                               class="form-control @error('nit') is-invalid @enderror">
+                        <span class="input-group-text">-</span>
+                        <input type="text" name="nit_dv" id="facturaNitDv" maxlength="1" inputmode="numeric" value="{{ old('nit_dv', $empresa->nit_dv) }}"
+                               class="form-control flex-grow-0 w-auto @error('nit_dv') is-invalid @enderror" size="2" title="{{ __('Dígito de verificación') }}" aria-label="{{ __('Dígito de verificación') }}">
+                        @error('nit')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        @error('nit_dv')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="form-text">{{ __('Número y dígito de verificación (DV).') }}</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold" for="facturaRazonSocial">{{ __('Razón social') }}</label>
+                    <input type="text" name="razon_social" id="facturaRazonSocial" maxlength="150" value="{{ old('razon_social', $empresa->razon_social) }}"
+                           class="form-control @error('razon_social') is-invalid @enderror">
+                    @error('razon_social')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold" for="facturaRegimen">{{ __('Régimen') }}</label>
+                    <select name="regimen_fiscal" id="facturaRegimen" class="form-select @error('regimen_fiscal') is-invalid @enderror">
+                        <option value="">—</option>
+                        @foreach(config('facturacion.regimenes') as $clave => $texto)
+                        <option value="{{ $clave }}" @selected(old('regimen_fiscal', $empresa->regimen_fiscal) === $clave)>{{ __($texto) }}</option>
+                        @endforeach
+                    </select>
+                    @error('regimen_fiscal')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+            </div>
+            <div class="d-flex justify-content-end mt-3">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-check-lg me-1"></i>{{ __('Guardar datos fiscales') }}
+                </button>
+            </div>
+        </form>
+        @else
+        <dl class="row mb-0 small">
+            <dt class="col-sm-4">{{ __('NIT') }}</dt>
+            <dd class="col-sm-8">{{ $empresa->nit ? $empresa->nit.($empresa->nit_dv !== null && $empresa->nit_dv !== '' ? '-'.$empresa->nit_dv : '') : '—' }}</dd>
+            <dt class="col-sm-4">{{ __('Razón social') }}</dt>
+            <dd class="col-sm-8">{{ $empresa->razon_social ?: '—' }}</dd>
+            <dt class="col-sm-4">{{ __('Régimen') }}</dt>
+            <dd class="col-sm-8">{{ $empresa->regimen_fiscal ? __(config('facturacion.regimenes')[$empresa->regimen_fiscal] ?? $empresa->regimen_fiscal) : '—' }}</dd>
+        </dl>
+        @endcan
+
+        <h6 class="fw-semibold mt-4 mb-3">{{ __('Resoluciones de numeración') }}</h6>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>{{ __('Resolución') }}</th>
+                        <th>{{ __('Prefijo') }}</th>
+                        <th>{{ __('Rango') }}</th>
+                        <th>{{ __('Vigencia') }}</th>
+                        <th class="text-end">{{ __('Disponibles') }}</th>
+                        <th>{{ __('Estado') }}</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @forelse($resolucionesFactura as $r)
+                    <tr>
+                        <td>{{ $r->numero_resolucion }}</td>
+                        <td>{{ $r->prefijo !== '' ? $r->prefijo : '—' }}</td>
+                        <td class="text-nowrap">{{ \App\Support\Formato::numero($r->desde) }} – {{ \App\Support\Formato::numero($r->hasta) }}</td>
+                        {{-- Columnas date: se muestran tal cual (sin cambiar de zona horaria) --}}
+                        <td class="text-nowrap small">{{ $r->vigente_desde->format('d/m/Y') }} – {{ $r->vigente_hasta->format('d/m/Y') }}</td>
+                        <td class="text-end">{{ \App\Support\Formato::numero(\App\Services\FacturacionService::disponibles($r)) }}</td>
+                        <td>
+                            @if(! $r->activa)
+                            <span class="badge bg-secondary">{{ __('Inactiva') }}</span>
+                            @elseif($r->vigente())
+                            <span class="badge bg-success">{{ __('Vigente') }}</span>
+                            @else
+                            <span class="badge bg-warning text-dark">{{ __('Vencida') }}</span>
+                            @endif
+                        </td>
+                        <td class="text-end">
+                            @if($r->activa)
+                            @can('editar configuracion')
+                            <form method="POST" action="{{ route('facturacion.resoluciones.desactivar', $r) }}" class="d-inline"
+                                  data-confirmar="{{ __('¿Desactivar la resolución :numero? Ya no se usará para numerar facturas.', ['numero' => $r->numero_resolucion]) }}">
+                                @csrf @method('PATCH')
+                                <button type="submit" class="btn btn-sm btn-outline-danger">{{ __('Desactivar') }}</button>
+                            </form>
+                            @endcan
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="7" class="text-center text-muted py-3">{{ __('No hay resoluciones registradas. Sin una resolución vigente no se pueden emitir facturas.') }}</td></tr>
+                @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @can('editar configuracion')
+        <h6 class="fw-semibold mt-4 mb-3">{{ __('Agregar resolución') }}</h6>
+        <form method="POST" action="{{ route('facturacion.resoluciones.store') }}">
+            @csrf
+            <div class="row g-3">
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold" for="resPrefijo">{{ __('Prefijo') }}</label>
+                    <input type="text" name="prefijo" id="resPrefijo" maxlength="10" value="{{ old('prefijo') }}"
+                           class="form-control @error('prefijo') is-invalid @enderror" placeholder="{{ __('Ej: FE') }}">
+                    @error('prefijo')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold" for="resNumero">{{ __('Número de resolución') }}</label>
+                    <input type="text" name="numero_resolucion" id="resNumero" maxlength="30" value="{{ old('numero_resolucion') }}"
+                           class="form-control @error('numero_resolucion') is-invalid @enderror">
+                    @error('numero_resolucion')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold" for="resDesde">{{ __('Desde') }}</label>
+                    <input type="number" name="desde" id="resDesde" min="1" step="1" value="{{ old('desde') }}"
+                           class="form-control @error('desde') is-invalid @enderror">
+                    @error('desde')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold" for="resHasta">{{ __('Hasta') }}</label>
+                    <input type="number" name="hasta" id="resHasta" min="1" step="1" value="{{ old('hasta') }}"
+                           class="form-control @error('hasta') is-invalid @enderror">
+                    @error('hasta')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold" for="resVigenteDesde">{{ __('Vigente desde') }}</label>
+                    <input type="date" name="vigente_desde" id="resVigenteDesde" value="{{ old('vigente_desde') }}"
+                           class="form-control @error('vigente_desde') is-invalid @enderror">
+                    @error('vigente_desde')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold" for="resVigenteHasta">{{ __('Vigente hasta') }}</label>
+                    <input type="date" name="vigente_hasta" id="resVigenteHasta" value="{{ old('vigente_hasta') }}"
+                           class="form-control @error('vigente_hasta') is-invalid @enderror">
+                    @error('vigente_hasta')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+            </div>
+            <div class="d-flex justify-content-end mt-3">
+                <button type="submit" class="btn btn-outline-primary px-4">
+                    <i class="bi bi-plus-lg me-1"></i>{{ __('Agregar resolución') }}
+                </button>
+            </div>
+        </form>
+        @endcan
+    </div>
+</div>
+@endfeature
+@endif
+
+@if($empresa)
 {{-- F2-08: plan y módulos de la empresa (los cambia la plataforma, no la empresa) --}}
 <div class="card mt-3">
     <div class="card-header d-flex justify-content-between align-items-center">

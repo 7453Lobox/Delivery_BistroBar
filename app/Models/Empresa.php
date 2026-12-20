@@ -53,6 +53,7 @@ class Empresa extends Model
         'impuesto_activo', 'impuesto_nombre', 'impuesto_tasa', 'precios_con_impuesto', // F3-07
         'metodos_pago', // F3-08
         'politica_datos', 'politica_datos_at', // F3-10
+        'nit', 'nit_dv', 'razon_social', 'regimen_fiscal', // F3-09
     ];
 
     protected $attributes = [

@@ -37,6 +37,8 @@
                     <div class="mb-2"><i class="bi bi-telephone me-2 text-muted"></i>{{ \App\Support\Telefono::mostrar($cliente->telefono) }}</div>
                     @if($cliente->telefono_alt)<div class="mb-2"><i class="bi bi-telephone-plus me-2 text-muted"></i>{{ \App\Support\Telefono::mostrar($cliente->telefono_alt) }}</div>@endif
                     @if($cliente->email)<div class="mb-2"><i class="bi bi-envelope me-2 text-muted"></i>{{ $cliente->email }}</div>@endif
+                    {{-- F3-09: documento para la factura electrónica --}}
+                    @if($cliente->numero_documento)<div class="mb-2"><i class="bi bi-person-vcard me-2 text-muted"></i>{{ $cliente->tipo_documento }} {{ $cliente->numero_documento }}</div>@endif
                     <div class="mb-2"><i class="bi bi-geo-alt me-2 text-muted"></i>{{ \App\Support\Direccion::linea($cliente->direccion, $cliente->distrito, $cliente->ciudad, $cliente->codigo_postal) }}</div>
                     @if($cliente->referencia)<div class="mb-2 text-muted small"><i class="bi bi-info-circle me-2"></i>{{ $cliente->referencia }}</div>@endif
                 </div>

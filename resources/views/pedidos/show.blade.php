@@ -293,6 +293,43 @@
             </div>
         </div>
 
+        {{-- F3-09: factura electrónica del pedido --}}
+        @feature('facturacion')
+        @can('facturar')
+        @php
+            $facturaPedido = \App\Models\Factura::query()->where('pedido_id', $pedido->id)->first();
+        @endphp
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-receipt-cutoff me-2"></i>{{ __('Factura electrónica') }}</span>
+                @if($facturaPedido)
+                <span class="badge bg-{{ $facturaPedido->estadoColor() }}">{{ $facturaPedido->estadoTexto() }}</span>
+                @endif
+            </div>
+            <div class="card-body">
+                @if($facturaPedido)
+                <div class="mb-2 small"><strong>{{ __('Número:') }}</strong> {{ $facturaPedido->numero_completo }}</div>
+                <a href="{{ route('facturas.show', $facturaPedido) }}" class="btn btn-sm btn-outline-primary w-100">
+                    <i class="bi bi-eye me-1"></i>{{ __('Ver factura') }}
+                </a>
+                @elseif($pedido->estado !== 'cancelado')
+                <form method="POST" action="{{ route('facturas.emitir', $pedido) }}" data-confirmar="{{ __('¿Emitir la factura electrónica de este pedido?') }}">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-primary w-100">
+                        <i class="bi bi-receipt me-1"></i>{{ __('Emitir factura electrónica') }}
+                    </button>
+                </form>
+                @else
+                <div class="small text-muted">{{ __('Pedido cancelado: no se factura.') }}</div>
+                @endif
+                @if(config('facturacion.proveedor') === 'simulado')
+                <div class="small text-muted mt-2"><i class="bi bi-info-circle me-1"></i>{{ __('Proveedor de prueba: sin validez fiscal') }}</div>
+                @endif
+            </div>
+        </div>
+        @endcan
+        @endfeature
+
         <!-- Info adicional -->
         <div class="card">
             <div class="card-header"><i class="bi bi-info-circle me-2"></i>{{ __('Información') }}</div>

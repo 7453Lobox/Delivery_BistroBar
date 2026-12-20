@@ -54,6 +54,25 @@
                                 <option value="vip" {{ old('tipo')=='vip'?'selected':'' }}>{{ __('VIP') }}</option>
                             </select>
                         </div>
+                        {{-- F3-09: documento para la factura electrónica --}}
+                        @if(\App\Support\Modulos::activo('facturacion'))
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="tipo_documento">{{ __('Tipo de documento') }}</label>
+                            <select name="tipo_documento" id="tipo_documento" class="form-select @error('tipo_documento') is-invalid @enderror">
+                                <option value="">—</option>
+                                @foreach(config('facturacion.tipos_documento') as $clave => $texto)
+                                <option value="{{ $clave }}" @selected(old('tipo_documento') === $clave)>{{ __($texto) }}</option>
+                                @endforeach
+                            </select>
+                            @error('tipo_documento')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="numero_documento">{{ __('Número de documento') }}</label>
+                            <input type="text" name="numero_documento" id="numero_documento" value="{{ old('numero_documento') }}" maxlength="20" class="form-control @error('numero_documento') is-invalid @enderror">
+                            @error('numero_documento')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-12 form-text mt-1">{{ __('Para la factura electrónica. Sin documento se factura como consumidor final.') }}</div>
+                        @endif
                     </div>
                 </div>
             </div>

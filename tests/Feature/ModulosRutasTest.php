@@ -32,6 +32,8 @@ const MODULO_DE_RUTA = [
     'cupones.' => 'cupones',
     'zonas.' => 'zonas',
     'integraciones.' => 'integraciones',
+    'facturas.' => 'facturacion',
+    'facturacion.' => 'facturacion',
 ];
 
 function moduloEsperado(Ruta $ruta): ?string

@@ -40,9 +40,11 @@ it('cada acción que recibe datos (POST/PUT/PATCH) usa un FormRequest', function
     // Acciones que no leen datos del formulario: cerrar sesión, verificar la
     // cadena de la bitácora, renovar el plazo de inactividad y salir de la
     // empresa en la que entró el super-admin (F2-13), y crear o cancelar el alta
-    // de una empresa (usa lo validado en los pasos anteriores, F2-14).
+    // de una empresa (usa lo validado en los pasos anteriores, F2-14), y emitir,
+    // reintentar una factura o desactivar una resolución (F3-09: solo el registro de la ruta).
     $sinDatos = ['logout', 'api/logout', 'bitacora/verificar', 'sesion/mantener', 'plataforma/salir',
-        'plataforma/empresas/nueva/crear', 'plataforma/empresas/nueva/cancelar'];
+        'plataforma/empresas/nueva/crear', 'plataforma/empresas/nueva/cancelar',
+        'pedidos/{pedido}/factura', 'facturas/{factura}/reintentar', 'configuracion/facturacion/resoluciones/{resolucion}/desactivar'];
 
     $faltan = collect(Route::getRoutes())
         ->filter(fn ($r) => array_intersect($r->methods(), ['POST', 'PUT', 'PATCH']) && str_starts_with((string) $r->getActionName(), 'App\\'))

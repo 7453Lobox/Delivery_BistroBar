@@ -221,6 +221,15 @@
         @endcan
         @endfeature
 
+        {{-- F3-09: facturación electrónica --}}
+        @feature('facturacion')
+        @can('facturar')
+        <li><a href="{{ route('facturas.index') }}" class="nav-link {{ request()->routeIs('facturas.*') ? 'active' : '' }}">
+            <i class="bi bi-receipt-cutoff"></i><span>{{ __('Facturas') }}</span>
+        </a></li>
+        @endcan
+        @endfeature
+
         {{-- F2-09: solo si la empresa tiene el módulo --}}
         @feature('cupones')
         @can('gestionar cupones')

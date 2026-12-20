@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Facturacion\ProveedorFacturacion;
 use App\Listeners\RegistrarEventosSeguridad;
 use App\Models\Empresa;
 use App\Support\Busqueda;
@@ -29,6 +30,14 @@ class AppServiceProvider extends ServiceProvider
     {
         // F2-03: empresa actual, una por petición, trabajo en cola o prueba
         $this->app->scoped(EmpresaActual::class);
+
+        // F3-09: proveedor de facturación electrónica (config/facturacion.php)
+        $this->app->bind(ProveedorFacturacion::class, function () {
+            $clave = (string) config('facturacion.proveedor');
+            $clase = config("facturacion.proveedores.{$clave}") ?? throw new \RuntimeException("Proveedor de facturación desconocido: {$clave}");
+
+            return $this->app->make($clase);
+        });
 
         // F3-02: lang/es_CO.json (y las demás variantes) sobre lang/es.json
         // (extend: el proveedor de traducciones es diferido y volvería a registrar el suyo)

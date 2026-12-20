@@ -33,6 +33,7 @@ class Cliente extends Model
         'direccion', 'referencia', 'ciudad', 'distrito', 'codigo_postal',
         'latitud', 'longitud', 'tipo', 'notas', 'activo',
         'autoriza_datos_at', 'autoriza_datos_medio', 'acepta_publicidad', // F3-10
+        'tipo_documento', 'numero_documento', // F3-09
     ];
 
     /** F1-20: teléfono y dirección cifrados en la base (AES-256 con APP_KEY). */

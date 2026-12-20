@@ -6,12 +6,14 @@ use App\Models\Cliente;
 use App\Models\Cupon;
 use App\Models\Empresa;
 use App\Models\Entrega;
+use App\Models\Factura;
 use App\Models\MovimientoStock;
 use App\Models\Pago;
 use App\Models\Pedido;
 use App\Models\PedidoItem;
 use App\Models\Producto;
 use App\Models\Repartidor;
+use App\Models\ResolucionFacturacion;
 use App\Models\Scopes\EmpresaScope;
 use App\Models\User;
 use App\Models\Zona;
@@ -66,7 +68,14 @@ function datosDeEmpresa(Empresa $empresa, string $marca, User $usuario): array
         MovimientoStock::forceCreate(['producto_id' => $producto->id, 'user_id' => $usuario->id, 'tipo' => 'entrada', 'cantidad' => 20,
             'stock_anterior' => 0, 'stock_nuevo' => 20, 'motivo' => "Compra {$marca}"]);
 
-        return compact('cliente', 'categoria', 'producto', 'zona', 'cupon', 'repartidor', 'pedido', 'entrega');
+        // F3-09: facturación
+        $resolucion = ResolucionFacturacion::forceCreate(['prefijo' => 'R'.substr($marca, 0, 3), 'numero_resolucion' => "RES-{$marca}", 'desde' => 1, 'hasta' => 100,
+            'vigente_desde' => now()->subMonth()->toDateString(), 'vigente_hasta' => now()->addYear()->toDateString(), 'activa' => true]);
+        $factura = Factura::forceCreate(['pedido_id' => $pedido->id, 'resolucion_id' => $resolucion->id, 'prefijo' => $resolucion->prefijo, 'numero' => 1,
+            'numero_completo' => $resolucion->prefijo.'1', 'cliente_nombre' => "Cliente {$marca}", 'total' => 25, 'moneda' => 'COP',
+            'estado' => 'error', 'proveedor' => 'simulado']);
+
+        return compact('cliente', 'categoria', 'producto', 'zona', 'cupon', 'repartidor', 'pedido', 'entrega', 'resolucion', 'factura');
     });
 }
 

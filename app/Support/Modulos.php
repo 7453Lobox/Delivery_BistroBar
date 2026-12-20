@@ -37,6 +37,7 @@ final class Modulos
         'reportes' => ['Reportes', 'Reportes de ventas, clientes y repartidores.', false],
         'notificaciones' => ['Notificaciones', 'Avisos al cliente por WhatsApp y correo.', false],
         'integraciones' => ['Integraciones (API)', 'Llaves de API para conectar otros sistemas.', false],
+        'facturacion' => ['Facturación electrónica', 'Facturas electrónicas de los pedidos con un proveedor autorizado (DIAN).', false],
     ];
 
     /** @return list<string> */
