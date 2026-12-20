@@ -38,6 +38,7 @@ class Bitacora
         'login_fallido' => ['Login fallido', 'danger'],
         'login_bloqueado' => ['Bloqueo por intentos', 'danger'],
         'clave_restablecida' => ['Contraseña restablecida', 'warning'],
+        'enlace_recuperacion_otra_direccion' => ['Recuperación desde otra dirección', 'warning'],
         '2fa_iniciado' => ['2FA en configuración', 'info'],
         '2fa_activado' => ['2FA activado', 'success'],
         '2fa_desactivado' => ['2FA desactivado', 'danger'],

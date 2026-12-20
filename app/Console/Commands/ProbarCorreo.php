@@ -58,7 +58,7 @@ class ProbarCorreo extends Command
         } catch (\Throwable $e) {
             report($e);
             $this->error('No se pudo enviar: '.$e->getMessage());
-            $this->line('Revisa MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD y MAIL_ENCRYPTION en el .env '
+            $this->line('Revisa MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD y MAIL_SCHEME (smtps para el puerto 465) en el .env '
                 .'y después ejecuta: php artisan config:clear');
 
             return self::FAILURE;

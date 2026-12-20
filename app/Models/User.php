@@ -6,6 +6,7 @@ use App\Models\Concerns\RegistraActividad;
 use App\Models\Concerns\TieneUlid;
 use App\Support\Avatar;
 use App\Support\EmpresaActual;
+use App\Support\HostEmpresa;
 use App\Support\LimitesPlan;
 use App\Support\Permisos;
 use Closure;
@@ -276,6 +277,18 @@ class User extends Authenticatable implements PasskeyUser
      */
     public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
     {
+        // En la dirección de una empresa solo se recupera la cuenta de sus usuarios: a
+        // otro (super-admin u otra empresa) el enlace le dejaría cambiar una contraseña
+        // con la que no puede entrar ahí. La pantalla responde igual (no delata cuentas).
+        $empresaHost = HostEmpresa::actual();
+        if ($empresaHost && $this->empresa_id !== $empresaHost->id) {
+            activity('seguridad')->event('enlace_recuperacion_otra_direccion')->causedBy($this)->performedOn($this)
+                ->withProperties(['direccion' => $empresaHost->subdominio])
+                ->log('pidió recuperar la contraseña desde la dirección de otra empresa (no se envió)');
+
+            return;
+        }
+
         try {
             $this->notify(new ResetPassword($token));
 
