@@ -250,6 +250,49 @@
         </div>
     </div>
 
+    {{-- Datos de prueba: para mostrar la empresa a un cliente y vaciarla antes de entregarla --}}
+    <div class="col-12">
+        <div class="card border-warning">
+            <div class="card-header"><i class="bi bi-database-gear me-2 text-warning"></i>{{ __('Datos de prueba') }}</div>
+            <div class="card-body">
+                <p class="small text-muted mb-3">
+                    {{ __('Carga clientes, productos, repartidores y pedidos de los últimos 30 días para mostrar cómo se ven el tablero, los reportes y el flujo de pedidos. Antes de entregar la empresa, bórralos: se vacía solo esta empresa.') }}
+                </p>
+                <div class="d-flex flex-wrap gap-3 small mb-3">
+                    @foreach($datos as $tabla => $cantidad)
+                    <span class="badge bg-light text-dark border">{{ __(ucfirst($tabla)) }}: {{ \App\Support\Formato::numero($cantidad, 0) }}</span>
+                    @endforeach
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        @if($vacia)
+                        <form method="POST" action="{{ route('plataforma.empresas.demo', $empresa) }}" data-confirmar="{{ __('¿Cargar datos de prueba en :empresa?', ['empresa' => $empresa->nombre]) }}">
+                            @csrf
+                            <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-magic me-1"></i>{{ __('Cargar datos de prueba') }}</button>
+                        </form>
+                        @else
+                        <div class="small text-muted"><i class="bi bi-info-circle me-1"></i>{{ __('La empresa ya tiene datos. Para cargar los de prueba, primero bórralos.') }}</div>
+                        @endif
+                    </div>
+                    <div class="col-md-7">
+                        @unless($vacia)
+                        <form method="POST" action="{{ route('plataforma.empresas.vaciar', $empresa) }}" data-confirmar="{{ __('Se borrarán TODOS los clientes, productos, pedidos, pagos, entregas, repartidores, zonas, cupones y facturas de :empresa. No se puede deshacer. ¿Continuar?', ['empresa' => $empresa->nombre]) }}">
+                            @csrf @method('DELETE')
+                            <label for="confirmacion" class="form-label small">{{ __('Para borrar, escribe el subdominio de la empresa: :sub', ['sub' => $empresa->subdominio]) }}</label>
+                            <div class="input-group">
+                                <input type="text" name="confirmacion" id="confirmacion" class="form-control @error('confirmacion') is-invalid @enderror" autocomplete="off" required>
+                                <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i>{{ __('Borrar datos de la empresa') }}</button>
+                                @error('confirmacion')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                            <div class="form-text">{{ __('Se conservan la empresa, sus usuarios, su configuración y la bitácora.') }}</div>
+                        </form>
+                        @endunless
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     {{-- Actividad de la plataforma sobre la empresa --}}
     <div class="col-12">
         <div class="card">

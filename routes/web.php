@@ -243,6 +243,9 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa',
         Route::post('/empresas/{empresa}/plan', [PlataformaEmpresaController::class, 'cambiarPlan'])->name('empresas.plan');
         Route::post('/empresas/{empresa}/modulos', [PlataformaEmpresaController::class, 'ajustarModulo'])->name('empresas.modulos');
         Route::post('/empresas/{empresa}/logo', [PlataformaEmpresaController::class, 'logo'])->name('empresas.logo');
+        // Datos de prueba para mostrar la empresa a un cliente, y vaciarla antes de entregarla
+        Route::post('/empresas/{empresa}/datos-prueba', [PlataformaEmpresaController::class, 'cargarDemo'])->name('empresas.demo');
+        Route::delete('/empresas/{empresa}/datos', [PlataformaEmpresaController::class, 'vaciar'])->name('empresas.vaciar');
         Route::get('/ajustes', [PlataformaAjustesController::class, 'index'])->name('ajustes.index');
         Route::put('/ajustes', [PlataformaAjustesController::class, 'update'])->name('ajustes.update');
         Route::post('/empresas/{empresa}/entrar', [SoporteController::class, 'entrar'])->name('empresas.entrar');

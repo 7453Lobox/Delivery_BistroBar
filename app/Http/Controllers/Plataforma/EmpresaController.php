@@ -9,11 +9,13 @@ use App\Http\Requests\Plataforma\ActualizarEmpresaRequest;
 use App\Http\Requests\Plataforma\AjustarModuloEmpresaRequest;
 use App\Http\Requests\Plataforma\CambiarEstadoEmpresaRequest;
 use App\Http\Requests\Plataforma\CambiarPlanEmpresaRequest;
+use App\Http\Requests\Plataforma\VaciarEmpresaRequest;
 use App\Models\Actividad;
 use App\Models\Empresa;
 use App\Models\Plan;
 use App\Models\Scopes\EmpresaScope;
 use App\Models\User;
+use App\Support\DatosDemo;
 use App\Support\LimitesPlan;
 use App\Support\Modulos;
 use App\Support\Paises;
@@ -76,7 +78,31 @@ class EmpresaController extends Controller
             'planes' => Plan::orderBy('orden')->get(),
             'estados' => EstadoEmpresa::cases(),
             'paises' => Paises::LISTA,
+            'datos' => DatosDemo::conteo($empresa),
+            'vacia' => DatosDemo::vacia($empresa),
         ]);
+    }
+
+    /** Carga datos de prueba (solo en una empresa sin datos del negocio). */
+    public function cargarDemo(Empresa $empresa)
+    {
+        try {
+            $creado = DatosDemo::cargar($empresa);
+        } catch (\DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', __('Datos de prueba cargados: :pedidos pedidos, :clientes clientes y :productos productos.', $creado));
+    }
+
+    /** Borra todos los datos del negocio de la empresa (pide escribir el subdominio). */
+    public function vaciar(VaciarEmpresaRequest $request, Empresa $empresa)
+    {
+        $borrado = DatosDemo::vaciar($empresa);
+
+        return back()->with('success', __('Se borraron los datos de la empresa (:pedidos pedidos, :clientes clientes). La configuración y los usuarios se conservan.', [
+            'pedidos' => $borrado['pedidos'] ?? 0, 'clientes' => $borrado['clientes'] ?? 0,
+        ]));
     }
 
     public function update(ActualizarEmpresaRequest $request, Empresa $empresa)
