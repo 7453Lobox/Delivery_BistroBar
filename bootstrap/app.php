@@ -25,6 +25,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Laravel\Sanctum\Http\Middleware\CheckAbilities;
 use Laravel\Sanctum\Http\Middleware\CheckForAnyAbility;
+use Sentry\Laravel\Integration;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
@@ -96,6 +97,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // F1-23: los errores se envían a Sentry si hay SENTRY_LARAVEL_DSN (sin él, no hace nada)
+        Integration::handles($exceptions);
+
         // Reglas de negocio rechazadas: cambio de estado no permitido (F4-01) o
         // stock insuficiente (F4-02). El mensaje ya está en español.
         $reglaDeNegocio = function (DomainException $e, Request $request) {

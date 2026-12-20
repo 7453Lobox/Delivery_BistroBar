@@ -9,10 +9,12 @@ use App\Support\CargadorTraducciones;
 use App\Support\EmpresaActual;
 use App\Support\Modulos;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -37,6 +39,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // F1-23: /up (para UptimeRobot) también comprueba la base de datos; si no
+        // responde, /up da 500 y llega la alerta de caída.
+        Event::listen(DiagnosingHealth::class, fn () => DB::select('select 1'));
+
         // IP real detrás de Cloudflare (lista en config/app.php)
         TrustProxies::at(config('app.proxies_confiables'));
 
