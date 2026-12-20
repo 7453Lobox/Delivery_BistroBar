@@ -52,7 +52,7 @@
             </div>
             <div class="mb-4">
                 <label for="pais" class="form-label fw-semibold">{{ __('País') }}</label>
-                <select name="pais" id="pais" class="form-select" aria-describedby="ayudaPais">
+                <select name="pais" id="pais" class="form-select" aria-describedby="ayudaPais" data-pais-region="{{ \App\Support\Paises::paraFormulario() }}">
                     @foreach($paises as $codigo => $pais)
                     <option value="{{ $codigo }}" @selected(old('pais', $datos['pais'] ?? \App\Support\Paises::POR_DEFECTO) === $codigo)>{{ __($pais['nombre']) }}</option>
                     @endforeach

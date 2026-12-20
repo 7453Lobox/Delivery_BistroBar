@@ -16,7 +16,7 @@
 {{-- F3-09: mientras no se conecte un proveedor autorizado, las facturas son simuladas --}}
 @if(config('facturacion.proveedor') === 'simulado')
 <div class="alert alert-info small">
-    <i class="bi bi-info-circle me-1"></i>{{ __('Proveedor de prueba: las facturas son simuladas y no se envían a la DIAN. El proveedor real se configura cuando lo elija el contador.') }}
+    <i class="bi bi-info-circle me-1"></i>{{ __('Mientras no se conecte el proveedor de facturación electrónica, se generan órdenes de compra: no se envían a la DIAN.') }}
 </div>
 @endif
 

@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * montos) y lo que respondió el proveedor.
  *
  * Estados: pendiente (creada, sin enviar), emitida (aceptada por el proveedor),
- * simulada (proveedor de prueba: no tiene validez), rechazada, error (no se pudo enviar).
+ * simulada ("Orden de compra": proveedor de prueba, no se envía a la DIAN), rechazada, error (no se pudo enviar).
  */
 class Factura extends Model
 {
@@ -24,7 +24,7 @@ class Factura extends Model
     public const ESTADOS = [
         'pendiente' => ['Pendiente', 'secondary'],
         'emitida' => ['Emitida', 'success'],
-        'simulada' => ['Simulada (sin validez)', 'info'],
+        'simulada' => ['Orden de compra', 'info'], // sin proveedor real: no se envía a la DIAN
         'rechazada' => ['Rechazada', 'danger'],
         'error' => ['Error al enviar', 'warning'],
     ];

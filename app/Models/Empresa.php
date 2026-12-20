@@ -7,6 +7,7 @@ use App\Models\Concerns\RegistraActividad;
 use App\Models\Concerns\TieneUlid;
 use App\Support\ArchivosEmpresa;
 use App\Support\EmpresaActual;
+use App\Support\Impuestos;
 use App\Support\Modulos;
 use App\Support\Paises;
 use App\Support\Secuencia;
@@ -84,6 +85,15 @@ class Empresa extends Model
             $empresa->subdominio = strtolower(trim($empresa->subdominio));
             $empresa->pais = strtoupper($empresa->pais);
             $empresa->moneda = strtoupper($empresa->moneda);
+
+            // Al elegir o cambiar el país: sus métodos de pago (todos los del país) y,
+            // si la empresa aún no cobra impuesto, el impuesto sugerido del país.
+            if (! $empresa->exists || $empresa->isDirty('pais')) {
+                $empresa->metodos_pago = null;
+                if (! $empresa->impuesto_activo) {
+                    [$empresa->impuesto_nombre, $empresa->impuesto_tasa] = Impuestos::sugerido($empresa->pais);
+                }
+            }
         });
     }
 

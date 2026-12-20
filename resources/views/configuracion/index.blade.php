@@ -88,6 +88,67 @@
 @endif
 
 @if($empresa)
+{{-- País y región: al elegir el país se proponen su moneda, zona horaria e idioma --}}
+<div class="card mt-3">
+    <div class="card-header"><i class="bi bi-globe-americas me-2 text-primary"></i>{{ __('País y región') }}</div>
+    <div class="card-body">
+        @can('editar configuracion')
+        <form method="POST" action="{{ route('configuracion.region') }}">
+            @csrf @method('PUT')
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold" for="regionPais">{{ __('País') }}</label>
+                    <select name="pais" id="regionPais" class="form-select @error('pais') is-invalid @enderror" data-pais-region="{{ \App\Support\Paises::paraFormulario() }}">
+                        @foreach(\App\Support\Paises::LISTA as $codigo => $datosPais)
+                        <option value="{{ $codigo }}" @selected(old('pais', $empresa->pais) === $codigo)>{{ __($datosPais['nombre']) }}</option>
+                        @endforeach
+                    </select>
+                    @error('pais')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold" for="regionMoneda">{{ __('Moneda') }}</label>
+                    <select name="moneda" id="regionMoneda" class="form-select @error('moneda') is-invalid @enderror">
+                        @foreach(\App\Support\Paises::monedas() as $moneda)
+                        <option value="{{ $moneda }}" @selected(old('moneda', $empresa->moneda) === $moneda)>{{ $moneda }}</option>
+                        @endforeach
+                    </select>
+                    @error('moneda')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold" for="regionZona">{{ __('Zona horaria') }}</label>
+                    <select name="zona_horaria" id="regionZona" class="form-select @error('zona_horaria') is-invalid @enderror">
+                        @foreach(collect(\App\Support\Paises::LISTA)->pluck('zona_horaria')->push($empresa->zona_horaria)->unique() as $zona)
+                        <option value="{{ $zona }}" @selected(old('zona_horaria', $empresa->zona_horaria) === $zona)>{{ $zona }}</option>
+                        @endforeach
+                    </select>
+                    @error('zona_horaria')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold" for="regionIdioma">{{ __('Idioma') }}</label>
+                    <select name="idioma" id="regionIdioma" class="form-select @error('idioma') is-invalid @enderror">
+                        @foreach(\App\Support\Paises::idiomas() as $idioma)
+                        <option value="{{ $idioma }}" @selected(old('idioma', $empresa->idioma) === $idioma)>{{ $idioma }}</option>
+                        @endforeach
+                    </select>
+                    @error('idioma')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+            </div>
+            <div class="alert alert-info small mt-3 mb-0 d-none" data-pais-aviso>
+                {{ __('Se propusieron la moneda, la zona horaria y el idioma del país. Al guardar también se ajustan los métodos de pago y el impuesto sugerido.') }}
+            </div>
+            <div class="form-text mt-2">{{ __('Los pedidos ya creados conservan su moneda.') }}</div>
+            <div class="d-flex justify-content-end mt-3">
+                <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check-lg me-1"></i>{{ __('Guardar país y región') }}</button>
+            </div>
+        </form>
+        @else
+        <p class="mb-0 small">{{ __(\App\Support\Paises::datos((string) $empresa->pais)['nombre']) }} · {{ $empresa->moneda }} · {{ $empresa->zona_horaria }} · {{ $empresa->idioma }}</p>
+        @endcan
+    </div>
+</div>
+@endif
+
+@if($empresa)
 {{-- F3-07: impuestos de la empresa --}}
 @php([$impSugeridoNombre, $impSugeridoTasa] = \App\Support\Impuestos::sugerido($empresa->pais))
 @php($impSugeridoTasaTexto = \App\Support\Formato::numero($impSugeridoTasa, $impSugeridoTasa == floor($impSugeridoTasa) ? 0 : 2))
@@ -242,7 +303,7 @@
         <div class="form-text mb-3">
             {{ __('La resolución de numeración la da la DIAN (en el portal de facturación electrónica). Proveedor actual: :proveedor.', ['proveedor' => $proveedorFactura]) }}
             @if($proveedorFactura === 'simulado')
-            <br>{{ __('Las facturas son simuladas hasta que se conecte un proveedor autorizado.') }}
+            <br>{{ __('Mientras no se conecte un proveedor autorizado, se generan órdenes de compra (no se envían a la DIAN).') }}
             @endif
         </div>
 

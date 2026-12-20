@@ -23,6 +23,15 @@ class Paises
     public const POR_DEFECTO = 'CO';
 
     /** @return list<string> */
+    /** Para <select data-pais-region>: país => moneda, zona horaria e idioma (JSON). */
+    public static function paraFormulario(): string
+    {
+        return (string) json_encode(array_map(
+            fn ($p) => ['moneda' => $p['moneda'], 'zona_horaria' => $p['zona_horaria'], 'idioma' => $p['idioma']],
+            self::LISTA,
+        ));
+    }
+
     public static function codigos(): array
     {
         return array_keys(self::LISTA);

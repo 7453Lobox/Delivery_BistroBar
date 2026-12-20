@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', __('Factura :numero', ['numero' => $factura->numero_completo]))
+@section('title', ($factura->estado === 'simulada' ? __('Orden de compra :numero', ['numero' => $factura->numero_completo]) : __('Factura :numero', ['numero' => $factura->numero_completo])))
 
 @section('breadcrumb')
     <nav aria-label="breadcrumb"><ol class="breadcrumb mb-0">
@@ -16,7 +16,7 @@
 @endphp
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h4 class="page-title d-inline"><i class="bi bi-receipt-cutoff me-2 text-primary"></i>{{ __('Factura :numero', ['numero' => $factura->numero_completo]) }}</h4>
+        <h4 class="page-title d-inline"><i class="bi bi-receipt-cutoff me-2 text-primary"></i>{{ ($factura->estado === 'simulada' ? __('Orden de compra :numero', ['numero' => $factura->numero_completo]) : __('Factura :numero', ['numero' => $factura->numero_completo])) }}</h4>
         <span class="badge bg-{{ $factura->estadoColor() }} ms-2 fs-6">{{ $factura->estadoTexto() }}</span>
     </div>
     <div class="d-flex gap-2">
@@ -38,7 +38,7 @@
 
 @if($factura->estado === 'simulada')
 <div class="alert alert-info small">
-    <i class="bi bi-info-circle me-1"></i>{{ __('Factura simulada por el proveedor de prueba: no se envió a la DIAN y no tiene validez fiscal.') }}
+    <i class="bi bi-info-circle me-1"></i>{{ __('Orden de compra: no se envió a la DIAN.') }}
 </div>
 @endif
 

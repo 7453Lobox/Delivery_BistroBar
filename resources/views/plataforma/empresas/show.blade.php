@@ -181,7 +181,7 @@
                     <div class="row g-2 mb-2">
                         <div class="col-6">
                             <label for="pais" class="form-label fw-semibold">{{ __('País') }}</label>
-                            <select name="pais" id="pais" class="form-select">
+                            <select name="pais" id="pais" class="form-select" data-pais-region="{{ \App\Support\Paises::paraFormulario() }}">
                                 @foreach($paises as $codigo => $pais)
                                 <option value="{{ $codigo }}" @selected(old('pais', $empresa->pais) === $codigo)>{{ __($pais['nombre']) }}</option>
                                 @endforeach

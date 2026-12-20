@@ -310,20 +310,20 @@
                 @if($facturaPedido)
                 <div class="mb-2 small"><strong>{{ __('Número:') }}</strong> {{ $facturaPedido->numero_completo }}</div>
                 <a href="{{ route('facturas.show', $facturaPedido) }}" class="btn btn-sm btn-outline-primary w-100">
-                    <i class="bi bi-eye me-1"></i>{{ __('Ver factura') }}
+                    <i class="bi bi-eye me-1"></i>{{ $facturaPedido->estado === 'simulada' ? __('Ver orden de compra') : __('Ver factura') }}
                 </a>
                 @elseif($pedido->estado !== 'cancelado')
-                <form method="POST" action="{{ route('facturas.emitir', $pedido) }}" data-confirmar="{{ __('¿Emitir la factura electrónica de este pedido?') }}">
+                <form method="POST" action="{{ route('facturas.emitir', $pedido) }}" data-confirmar="{{ config('facturacion.proveedor') === 'simulado' ? __('¿Generar la orden de compra de este pedido?') : __('¿Emitir la factura electrónica de este pedido?') }}">
                     @csrf
                     <button type="submit" class="btn btn-sm btn-primary w-100">
-                        <i class="bi bi-receipt me-1"></i>{{ __('Emitir factura electrónica') }}
+                        <i class="bi bi-receipt me-1"></i>{{ config('facturacion.proveedor') === 'simulado' ? __('Generar orden de compra') : __('Emitir factura electrónica') }}
                     </button>
                 </form>
                 @else
                 <div class="small text-muted">{{ __('Pedido cancelado: no se factura.') }}</div>
                 @endif
                 @if(config('facturacion.proveedor') === 'simulado')
-                <div class="small text-muted mt-2"><i class="bi bi-info-circle me-1"></i>{{ __('Proveedor de prueba: sin validez fiscal') }}</div>
+                <div class="small text-muted mt-2"><i class="bi bi-info-circle me-1"></i>{{ __('Se genera una orden de compra (sin envío a la DIAN).') }}</div>
                 @endif
             </div>
         </div>

@@ -115,4 +115,30 @@ window.CrmDinero = (function () {
         }
         campo.form.requestSubmit ? campo.form.requestSubmit() : campo.form.submit();
     });
+
+    // País de la empresa: al elegirlo, propone su moneda, zona horaria e idioma en el
+    // mismo formulario (se pueden cambiar a mano). <select data-pais-region='{"CO":{...}}'>
+    document.addEventListener('change', function (e) {
+        const campo = e.target;
+        if (!campo.matches || !campo.matches('[data-pais-region]') || !campo.form) {
+            return;
+        }
+        let paises = {};
+        try { paises = JSON.parse(campo.dataset.paisRegion || '{}'); } catch (err) { return; }
+        const datos = paises[campo.value];
+        if (!datos) {
+            return;
+        }
+        ['moneda', 'zona_horaria', 'idioma'].forEach(function (nombre) {
+            const destino = campo.form.querySelector('[name="' + nombre + '"]');
+            if (destino && datos[nombre]) {
+                destino.value = datos[nombre];
+                destino.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+        const aviso = campo.form.querySelector('[data-pais-aviso]');
+        if (aviso) {
+            aviso.classList.remove('d-none');
+        }
+    });
 })();

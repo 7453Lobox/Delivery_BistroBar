@@ -1365,5 +1365,20 @@
     "vigente desde": "vigente desde",
     "vigente hasta": "vigente hasta",
     "¿Desactivar la resolución :numero? Ya no se usará para numerar facturas.": "¿Desactivar la resolución :numero? Ya no se usará para numerar facturas.",
-    "¿Emitir la factura electrónica de este pedido?": "¿Emitir la factura electrónica de este pedido?"
+    "¿Emitir la factura electrónica de este pedido?": "¿Emitir la factura electrónica de este pedido?",
+    "Generar orden de compra": "Generar orden de compra",
+    "Guardar país y región": "Guardar país y región",
+    "Los pedidos ya creados conservan su moneda.": "Los pedidos ya creados conservan su moneda.",
+    "Mientras no se conecte el proveedor de facturación electrónica, se generan órdenes de compra: no se envían a la DIAN.": "Mientras no se conecte el proveedor de facturación electrónica, se generan órdenes de compra: no se envían a la DIAN.",
+    "Mientras no se conecte un proveedor autorizado, se generan órdenes de compra (no se envían a la DIAN).": "Mientras no se conecte un proveedor autorizado, se generan órdenes de compra (no se envían a la DIAN).",
+    "Orden de compra :numero": "Orden de compra :numero",
+    "Orden de compra :numero generada.": "Orden de compra :numero generada.",
+    "Orden de compra: no se envió a la DIAN.": "Orden de compra: no se envió a la DIAN.",
+    "País y región": "País y región",
+    "País y región guardados.": "País y región guardados.",
+    "País y región guardados. Se ajustaron los métodos de pago y el impuesto sugerido del nuevo país: revísalos abajo.": "País y región guardados. Se ajustaron los métodos de pago y el impuesto sugerido del nuevo país: revísalos abajo.",
+    "Se genera una orden de compra (sin envío a la DIAN).": "Se genera una orden de compra (sin envío a la DIAN).",
+    "Se propusieron la moneda, la zona horaria y el idioma del país. Al guardar también se ajustan los métodos de pago y el impuesto sugerido.": "Se propusieron la moneda, la zona horaria y el idioma del país. Al guardar también se ajustan los métodos de pago y el impuesto sugerido.",
+    "Ver orden de compra": "Ver orden de compra",
+    "¿Generar la orden de compra de este pedido?": "¿Generar la orden de compra de este pedido?"
 }

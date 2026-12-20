@@ -6,6 +6,7 @@ use App\Http\Requests\Configuracion\ActualizarConfiguracionRequest;
 use App\Http\Requests\Configuracion\ActualizarImpuestosRequest;
 use App\Http\Requests\Configuracion\ActualizarLogoRequest;
 use App\Http\Requests\Configuracion\ActualizarMetodosPagoRequest;
+use App\Http\Requests\Configuracion\ActualizarRegionRequest;
 use App\Models\Configuracion;
 use App\Support\EmpresaActual;
 use App\Support\MetodosPago;
@@ -29,6 +30,19 @@ class ConfiguracionController extends Controller
         $empresa->cambiarLogo($archivo instanceof UploadedFile ? $archivo : null);
 
         return back()->with('success', $archivo ? __('Logo actualizado.') : __('Logo quitado.'));
+    }
+
+    /** País y región de la empresa (moneda, zona horaria, idioma). */
+    public function region(ActualizarRegionRequest $request)
+    {
+        $empresa = EmpresaActual::empresa() ?? abort(404);
+        $cambioPais = $empresa->pais !== $request->validated()['pais'];
+        $empresa->update($request->validated());
+        EmpresaActual::olvidar($empresa->id);
+
+        return back()->with('success', $cambioPais
+            ? __('País y región guardados. Se ajustaron los métodos de pago y el impuesto sugerido del nuevo país: revísalos abajo.')
+            : __('País y región guardados.'));
     }
 
     /** F3-08: métodos de pago que acepta la empresa (de los de su país). */

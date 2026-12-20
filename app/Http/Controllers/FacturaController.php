@@ -51,7 +51,7 @@ class FacturaController extends Controller
     {
         return match ($factura->estado) {
             'emitida' => ['success', __('Factura :numero emitida.', ['numero' => $factura->numero_completo])],
-            'simulada' => ['success', __('Factura :numero simulada (proveedor de prueba: no tiene validez fiscal).', ['numero' => $factura->numero_completo])],
+            'simulada' => ['success', __('Orden de compra :numero generada.', ['numero' => $factura->numero_completo])],
             'rechazada' => ['error', __('El proveedor rechazó la factura :numero: :motivo', ['numero' => $factura->numero_completo, 'motivo' => $factura->error])],
             default => ['error', __('No se pudo enviar la factura :numero. Puedes reintentar.', ['numero' => $factura->numero_completo])],
         };

@@ -192,6 +192,10 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa',
         Route::post('/configuracion/logo', [ConfiguracionController::class, 'logo'])
             ->name('configuracion.logo')
             ->middleware('can:editar configuracion');
+        // País y región: al cambiar el país se ajustan moneda, zona horaria, idioma, métodos de pago e impuesto sugerido
+        Route::put('/configuracion/region', [ConfiguracionController::class, 'region'])
+            ->name('configuracion.region')
+            ->middleware('can:editar configuracion');
         // F3-10: política de tratamiento de datos de la empresa
         Route::put('/configuracion/politica-datos', [ProteccionDatosController::class, 'guardarPolitica'])
             ->name('configuracion.politica-datos')
