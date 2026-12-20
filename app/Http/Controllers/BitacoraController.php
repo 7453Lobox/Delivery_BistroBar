@@ -8,6 +8,7 @@ use App\Models\Scopes\EmpresaScope;
 use App\Models\User;
 use App\Support\Bitacora;
 use App\Support\ExcelSimple;
+use App\Support\Formato;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -36,7 +37,7 @@ class BitacoraController extends Controller
             ->pluck('total', 'batch_uuid');
 
         // "Hoy" según la hora local, aunque las fechas se guarden en UTC
-        $hoy = now(config('app.zona_horaria_visual'))->startOfDay()->utc();
+        $hoy = Formato::inicioDelDia();
         $resumen = [
             'cambios_hoy' => Actividad::where('created_at', '>=', $hoy)->where('log_name', '!=', 'seguridad')->count(),
             'fallidos_hoy' => Actividad::where('created_at', '>=', $hoy)->whereIn('event', ['login_fallido', '2fa_fallido'])->count(),
@@ -70,7 +71,7 @@ class BitacoraController extends Controller
             ->withProperties(['formato' => strtoupper($formato), 'filtros' => $filtros, 'registros' => min($total, $limite)])
             ->log('exportó la bitácora');
 
-        $nombre = 'bitacora_'.now(config('app.zona_horaria_visual'))->format('Y-m-d_His');
+        $nombre = 'bitacora_'.Formato::ahora()->format('Y-m-d_His');
         $encabezados = ['ID', __('Fecha'), __('Usuario'), __('Rol'), __('Módulo'), __('Evento'), __('Descripción'), __('Registro'), __('Cambios (antes → después)'), 'IP', __('Dispositivo'), __('Origen'), __('Operación')];
 
         return match ($formato) {
@@ -117,7 +118,7 @@ class BitacoraController extends Controller
             $linea = str_repeat('=', 78);
             fwrite($out, "\xEF\xBB\xBF");
             fwrite($out, __('BITÁCORA DE AUDITORÍA - :app', ['app' => config('app.name')])."\r\n");
-            fwrite($out, __('Generado: :fecha por :usuario', ['fecha' => now(config('app.zona_horaria_visual'))->format('d/m/Y h:i:s a'), 'usuario' => auth()->user()->name])."\r\n");
+            fwrite($out, __('Generado: :fecha por :usuario', ['fecha' => Formato::fechaHoraSegundos(now()), 'usuario' => auth()->user()->name])."\r\n");
             fwrite($out, __('Filtros: :filtros', ['filtros' => $this->describirFiltros($filtros)])."\r\n");
             fwrite($out, ($total > $limite
                 ? __('Registros: :cantidad de :total (límite del formato)', ['cantidad' => min($total, $limite), 'total' => $total])
@@ -126,7 +127,7 @@ class BitacoraController extends Controller
 
             foreach ($consulta->cursor() as $a) {
                 [$evento] = Bitacora::evento($a->event);
-                $fecha = $a->created_at->timezone(config('app.zona_horaria_visual'))->format('d/m/Y h:i:s a');
+                $fecha = Formato::fechaHoraSegundos($a->created_at);
                 $usuario = $a->causer?->name ?? ($a->origen === 'consola' ? __('Sistema') : __('Sin sesión'));
 
                 fwrite($out, "#{$a->id} | {$fecha} | {$usuario} | ".Bitacora::modulo($a->log_name)." | {$evento}\r\n");
@@ -152,7 +153,7 @@ class BitacoraController extends Controller
             'filtros' => $this->describirFiltros($filtros),
             'total' => $total,
             'limite' => $limite,
-            'generadoEn' => now(config('app.zona_horaria_visual')),
+            'generadoEn' => Formato::ahora(),
             'generadoPor' => auth()->user()->name,
         ])->setPaper('a4', 'landscape')
             ->setOption('isFontSubsettingEnabled', true); // incrusta solo los caracteres usados
@@ -169,7 +170,7 @@ class BitacoraController extends Controller
 
         return [
             $a->id,
-            $a->created_at->timezone(config('app.zona_horaria_visual'))->format('Y-m-d H:i:s'),
+            Formato::local($a->created_at)?->format('Y-m-d H:i:s'),
             $a->causer?->name ?? ($a->origen === 'consola' ? __('Sistema') : __('Sin sesión')),
             $a->causer?->getRoleNames()->first() ?? '',
             Bitacora::modulo($a->log_name),
@@ -248,8 +249,8 @@ class BitacoraController extends Controller
             ->when($request->filled('usuario'), fn ($q) => $q->where('causer_type', User::class)->where('causer_id', $request->integer('usuario')))
             ->when($request->filled('modulo'), fn ($q) => $q->where('log_name', $request->modulo))
             ->when($request->filled('evento'), fn ($q) => $q->where('event', $request->evento))
-            ->when($request->filled('desde'), fn ($q) => $q->where('created_at', '>=', $request->date('desde', null, config('app.zona_horaria_visual'))->startOfDay()->utc()))
-            ->when($request->filled('hasta'), fn ($q) => $q->where('created_at', '<=', $request->date('hasta', null, config('app.zona_horaria_visual'))->endOfDay()->utc()))
+            ->when($request->filled('desde'), fn ($q) => $q->where('created_at', '>=', Formato::inicioDelDia($request->string('desde')->value())))
+            ->when($request->filled('hasta'), fn ($q) => $q->where('created_at', '<=', Formato::finDelDia($request->string('hasta')->value())))
             ->when($request->filled('lote'), fn ($q) => $q->where('batch_uuid', $request->lote))
             ->when($request->boolean('alertas'), fn ($q) => $q->whereIn('event', Bitacora::EVENTOS_ALERTA))
             ->whereBuscar(['description', 'properties', 'ip'], $request->input('buscar'));

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Configuracion;
 use App\Models\Pedido;
+use App\Support\Formato;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
@@ -42,11 +43,11 @@ class ComprobanteController extends Controller
      */
     public function reporteVentas(Request $request)
     {
-        $desde = $request->input('desde', now()->startOfMonth()->toDateString());
-        $hasta = $request->input('hasta', now()->toDateString());
+        $desde = $request->input('desde', Formato::ahora()->startOfMonth()->toDateString());
+        $hasta = $request->input('hasta', Formato::ahora()->toDateString());
 
         $pedidos = Pedido::with('cliente')
-            ->whereBetween('created_at', [$desde.' 00:00:00', $hasta.' 23:59:59'])
+            ->whereBetween('created_at', [Formato::inicioDelDia($desde), Formato::finDelDia($hasta)]) // F3-03: días de la empresa
             ->where('estado', 'entregado')
             ->orderBy('created_at')
             ->get();

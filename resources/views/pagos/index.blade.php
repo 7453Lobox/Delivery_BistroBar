@@ -123,7 +123,7 @@
                         </td>
                         <td class="small">{{ $pago->registradoPor?->name ?? '—' }}</td>
                         <td><span class="badge bg-{{ $pago->estado === 'completado' ? 'success' : 'warning' }}">{{ \App\Support\Valores::texto($pago->estado) }}</span></td>
-                        <td class="small text-muted">{{ $pago->fecha_pago->format('d/m/Y H:i') }}</td>
+                        <td class="small text-muted">{{ \App\Support\Formato::fechaHora($pago->fecha_pago) }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="9" class="text-center text-muted py-5">

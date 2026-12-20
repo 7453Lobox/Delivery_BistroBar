@@ -24,7 +24,7 @@
     <hr>
     <div class="center bold">{{ __('PEDIDO :numero', ['numero' => $pedido->numero]) }}</div>
     <hr>
-    <div>{{ __('Fecha:') }} {{ $pedido->created_at->format('d/m/Y H:i') }}</div>
+    <div>{{ __('Fecha:') }} {{ \App\Support\Formato::fechaHora($pedido->created_at) }}</div>
     <div>{{ __('Cliente:') }} {{ $pedido->cliente->nombre }}</div>
     @if($pedido->cliente->telefono)<div>{{ __('Tel:') }} {{ $pedido->cliente->telefono }}</div>@endif
     <div>{{ __('Direccion:') }} {{ $pedido->direccion_entrega }}</div>
@@ -63,6 +63,6 @@
 
     <hr>
     <div class="center">{{ __('¡Gracias por su compra!') }}</div>
-    <div class="center" style="font-size:9px">{{ now()->format('d/m/Y H:i:s') }}</div>
+    <div class="center" style="font-size:9px">{{ \App\Support\Formato::fechaHoraSegundos(now()) }}</div>
 </body>
 </html>

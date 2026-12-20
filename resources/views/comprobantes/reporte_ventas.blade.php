@@ -17,7 +17,7 @@
 </head>
 <body>
     <h1>{{ $empresa['nombre'] }} - {{ __('Reporte de Ventas') }}</h1>
-    <div class="meta">{{ __('Período: :desde al :hasta', ['desde' => \Carbon\Carbon::parse($desde)->format('d/m/Y'), 'hasta' => \Carbon\Carbon::parse($hasta)->format('d/m/Y')]) }} | {{ __('Generado: :fecha', ['fecha' => now()->format('d/m/Y H:i')]) }}</div>
+    <div class="meta">{{ __('Período: :desde al :hasta', ['desde' => \Carbon\Carbon::parse($desde)->format('d/m/Y'), 'hasta' => \Carbon\Carbon::parse($hasta)->format('d/m/Y')]) }} | {{ __('Generado: :fecha', ['fecha' => \App\Support\Formato::fechaHora(now())]) }}</div>
 
     <table>
         <thead>
@@ -33,7 +33,7 @@
             @foreach($pedidos as $p)
             <tr>
                 <td>{{ $p->numero }}</td>
-                <td>{{ $p->created_at->format('d/m/Y H:i') }}</td>
+                <td>{{ \App\Support\Formato::fechaHora($p->created_at) }}</td>
                 <td>{{ $p->cliente->nombre ?? '—' }}</td>
                 <td>{{ \App\Support\Valores::texto($p->tipo_pago) }}</td>
                 <td class="text-right">S/ {{ number_format($p->total, 2) }}</td>

@@ -130,7 +130,7 @@
                             </div>
                             <div class="col-md-4">
                                 <input type="datetime-local" name="fecha_entrega_estimada" class="form-control"
-                                    value="{{ now()->addMinutes(45)->format('Y-m-d\TH:i') }}">
+                                    value="{{ \App\Support\Formato::ahora()->addMinutes(45)->format('Y-m-d\TH:i') }}">
                             </div>
                             <div class="col-md-3">
                                 <button type="submit" class="btn btn-primary w-100">
@@ -173,8 +173,8 @@
                     <tr>
                         <td class="ps-3"><span class="badge bg-{{ $entrega->estado_badge }}">{{ \App\Services\EntregaService::texto($entrega->estado) }}</span></td>
                         <td>{{ $entrega->repartidor?->nombre }}</td>
-                        <td class="small text-muted">{{ $entrega->fecha_asignacion->format('H:i') }}</td>
-                        <td class="small text-muted">{{ $entrega->fecha_entrega_real?->format('H:i') ?? '—' }}</td>
+                        <td class="small text-muted">{{ \App\Support\Formato::hora($entrega->fecha_asignacion) }}</td>
+                        <td class="small text-muted">{{ \App\Support\Formato::hora($entrega->fecha_entrega_real) }}</td>
                         <td class="small">{{ $entrega->tiempo_minutos ? __(':minutos min', ['minutos' => $entrega->tiempo_minutos]) : '—' }}</td>
                         <td class="pe-3">
                             @if(!in_array($entrega->estado, ['entregado','fallido','devuelto']) && \App\Support\Modulos::activo('repartidores'))
@@ -239,7 +239,7 @@
                 <div class="small {{ $pago->estado === 'completado' ? 'text-success' : 'text-muted' }}">
                     <i class="bi {{ $pago->metodo_icono }} me-1"></i>S/ {{ number_format($pago->monto, 2) }} · {{ \App\Support\Valores::texto($pago->metodo) }}
                     @if($pago->vuelto > 0)<span class="text-muted">{{ __('(vuelto :monto)', ['monto' => 'S/ '.number_format($pago->vuelto, 2)]) }}</span>@endif
-                    — {{ $pago->fecha_pago->timezone(config('app.zona_horaria_visual'))->format('d/m h:i a') }}
+                    — {{ \App\Support\Formato::diaHora($pago->fecha_pago) }}
                     @if($pago->estado !== 'completado')<span class="badge bg-secondary">{{ $pago->estado }}</span>@endif
                 </div>
                 @endforeach
@@ -287,10 +287,10 @@
         <div class="card">
             <div class="card-header"><i class="bi bi-info-circle me-2"></i>{{ __('Información') }}</div>
             <div class="card-body small">
-                <div class="mb-1"><strong>{{ __('Creado:') }}</strong> {{ $pedido->created_at->format('d/m/Y H:i') }}</div>
+                <div class="mb-1"><strong>{{ __('Creado:') }}</strong> {{ \App\Support\Formato::fechaHora($pedido->created_at) }}</div>
                 <div class="mb-1"><strong>{{ __('Operador:') }}</strong> {{ $pedido->operador?->name }}</div>
-                @if($pedido->fecha_programada)<div class="mb-1"><strong>{{ __('Programado:') }}</strong> {{ $pedido->fecha_programada->format('d/m H:i') }}</div>@endif
-                @if($pedido->fecha_entrega)<div class="mb-1"><strong>{{ __('Entregado:') }}</strong> {{ $pedido->fecha_entrega->format('d/m/Y H:i') }}</div>@endif
+                @if($pedido->fecha_programada)<div class="mb-1"><strong>{{ __('Programado:') }}</strong> {{ \App\Support\Formato::diaHora($pedido->fecha_programada) }}</div>@endif
+                @if($pedido->fecha_entrega)<div class="mb-1"><strong>{{ __('Entregado:') }}</strong> {{ \App\Support\Formato::fechaHora($pedido->fecha_entrega) }}</div>@endif
                 @if($pedido->notas)<div class="mt-2 p-2 bg-light rounded"><small><strong>{{ __('Notas:') }}</strong> {{ $pedido->notas }}</small></div>@endif
                 @if($pedido->motivo_cancelacion)<div class="mt-2 p-2 bg-danger-subtle rounded"><small><strong>{{ __('Cancelación:') }}</strong> {{ $pedido->motivo_cancelacion }}</small></div>@endif
             </div>
@@ -309,7 +309,7 @@
                             @endif
                             <span class="badge bg-{{ $h->estado_nuevo->color() }}">{{ $h->estado_nuevo->texto() }}</span>
                         </span>
-                        <span class="text-muted text-nowrap">{{ $h->created_at->timezone(config('app.zona_horaria_visual'))->format('d/m h:i a') }}</span>
+                        <span class="text-muted text-nowrap">{{ \App\Support\Formato::diaHora($h->created_at) }}</span>
                     </div>
                     <div class="text-muted">{{ $h->usuario?->name ?? __('Sistema') }} · {{ $h->origen_texto }}</div>
                     @if($h->motivo)<div class="mt-1"><strong>{{ __('Motivo:') }}</strong> {{ $h->motivo }}</div>@endif

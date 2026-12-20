@@ -33,7 +33,7 @@
                 </select>
             </div>
             <div class="col-md-3">
-                <input type="date" name="fecha" value="{{ request('fecha', date('Y-m-d')) }}" class="form-control">
+                <input type="date" name="fecha" value="{{ request('fecha', \App\Support\Formato::ahora()->format('Y-m-d')) }}" class="form-control">
             </div>
             <div class="col-auto">
                 <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>{{ __('Filtrar') }}</button>
@@ -76,8 +76,8 @@
                                 <span class="small">{{ $entrega->repartidor?->nombre }}</span>
                             </div>
                         </td>
-                        <td class="small text-muted">{{ $entrega->fecha_asignacion->format('H:i') }}</td>
-                        <td class="small text-muted">{{ $entrega->fecha_entrega_estimada?->format('H:i') ?? '—' }}</td>
+                        <td class="small text-muted">{{ \App\Support\Formato::hora($entrega->fecha_asignacion) }}</td>
+                        <td class="small text-muted">{{ \App\Support\Formato::hora($entrega->fecha_entrega_estimada) }}</td>
                         <td><span class="badge bg-{{ $entrega->estado_badge }}">{{ \App\Services\EntregaService::texto($entrega->estado) }}</span></td>
                         <td class="pe-3">
                             @if(!in_array($entrega->estado, ['entregado','fallido','devuelto']))

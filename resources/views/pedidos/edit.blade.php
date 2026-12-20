@@ -39,7 +39,7 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">{{ __('Fecha programada') }}</label>
-                            <input type="datetime-local" name="fecha_programada" value="{{ old('fecha_programada', optional($pedido->fecha_programada)->format('Y-m-d\TH:i')) }}" class="form-control">
+                            <input type="datetime-local" name="fecha_programada" value="{{ old('fecha_programada', \App\Support\Formato::campoFechaHora($pedido->fecha_programada)) }}" class="form-control">
                         </div>
                         <div class="col-12">
                             <label class="form-label fw-semibold">{{ __('Notas / observaciones') }}</label>

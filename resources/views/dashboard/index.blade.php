@@ -131,7 +131,7 @@
                                 <td>{{ $pedido->repartidor?->nombre ?? '—' }}</td>
                                 <td><strong>S/ {{ number_format($pedido->total, 2) }}</strong></td>
                                 <td><span class="badge bg-{{ $pedido->estado_badge }}">{{ $pedido->estado_texto }}</span></td>
-                                <td class="text-muted small">{{ $pedido->created_at->format('H:i') }}</td>
+                                <td class="text-muted small">{{ \App\Support\Formato::hora($pedido->created_at) }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="6" class="text-center text-muted py-4">{{ __('No hay pedidos hoy') }}</td></tr>

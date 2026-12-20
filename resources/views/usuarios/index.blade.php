@@ -72,7 +72,7 @@
                             <span class="badge bg-{{ $rolColor }}">{{ $usuario->nombre_rol }}</span>
                         </td>
                         <td><span class="badge bg-{{ $usuario->activo ? 'success' : 'secondary' }}">{{ $usuario->activo ? __('Activo') : __('Inactivo') }}</span></td>
-                        <td class="small text-muted">{{ $usuario->created_at->format('d/m/Y') }}</td>
+                        <td class="small text-muted">{{ \App\Support\Formato::fecha($usuario->created_at) }}</td>
                         <td class="text-end pe-3">
                             @can('editar usuarios')
                             <a href="{{ route('usuarios.edit', $usuario) }}" class="btn btn-sm btn-outline-warning" title="{{ __('Editar') }}"><i class="bi bi-pencil"></i></a>

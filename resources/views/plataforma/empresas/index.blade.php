@@ -94,7 +94,7 @@
                         <td class="text-end {{ $topePedidos && $pedidosMes[$empresa->id] >= $topePedidos ? 'text-danger fw-semibold' : '' }}">
                             {{ $pedidosMes[$empresa->id] }}{{ $topePedidos ? ' / '.$topePedidos : '' }}
                         </td>
-                        <td class="small text-muted">{{ $empresa->created_at?->timezone(config('app.zona_horaria_visual'))->format('d/m/Y') }}</td>
+                        <td class="small text-muted">{{ \App\Support\Formato::fecha($empresa->created_at) }}</td>
                         <td class="text-end pe-3">
                             <a href="{{ route('plataforma.empresas.show', $empresa) }}" class="btn btn-sm btn-outline-primary" title="{{ __('Ver ficha') }}"><i class="bi bi-eye"></i></a>
                         </td>

@@ -10,7 +10,7 @@ use App\Models\Repartidor;
 use App\Policies\EntregaPolicy;
 use App\Services\EntregaService;
 use App\Services\PedidoEstadoService;
-use Carbon\Carbon;
+use App\Support\Formato;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -32,7 +32,7 @@ class EntregaController extends Controller
             $query->where('repartidor_id', $request->repartidor_id);
         }
         if ($request->filled('fecha')) {
-            $query->whereDate('fecha_asignacion', $request->fecha);
+            $query->whereBetween('fecha_asignacion', Formato::rangoDelDia($request->fecha));
         }
 
         $entregas = $query->latest()->paginate(20)->withQueryString();
@@ -52,7 +52,7 @@ class EntregaController extends Controller
         $entregas->asignar(
             $pedido,
             $repartidor,
-            ! empty($v['fecha_entrega_estimada']) ? Carbon::parse($v['fecha_entrega_estimada']) : null,
+            Formato::desdeCampo($v['fecha_entrega_estimada'] ?? null), // F3-03: hora local de la empresa → UTC
             $v['observaciones'] ?? null,
         );
 

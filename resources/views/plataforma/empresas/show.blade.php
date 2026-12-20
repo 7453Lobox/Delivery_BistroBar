@@ -262,7 +262,7 @@
                         @forelse($actividad as $registro)
                             @php($props = $registro->properties)
                             <tr>
-                                <td class="ps-3 small text-nowrap">{{ $registro->created_at->timezone(config('app.zona_horaria_visual'))->format('d/m/Y H:i') }}</td>
+                                <td class="ps-3 small text-nowrap">{{ \App\Support\Formato::fechaHora($registro->created_at) }}</td>
                                 <td class="small">{{ $registro->causer?->name ?? __('Sistema') }}</td>
                                 <td class="small">{{ $registro->description }}</td>
                                 <td class="small text-muted">

@@ -4,6 +4,7 @@ namespace App\Actions\Fortify;
 
 use App\Mail\CorreoTexto;
 use App\Models\User;
+use App\Support\Formato;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
@@ -45,7 +46,7 @@ class ResetUserPassword implements ResetsUserPasswords
                 __('Tu contraseña de CRM Delivery cambió'),
                 __('Hola :nombre, la contraseña de tu cuenta en CRM Delivery se cambió el :fecha. Si no fuiste tú, avisa de inmediato al administrador.', [
                     'nombre' => $user->name,
-                    'fecha' => now(config('app.zona_horaria_visual'))->format('d/m/Y h:i a'),
+                    'fecha' => Formato::fechaHora(now()),
                 ])
             ));
         } catch (\Throwable $e) {

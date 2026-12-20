@@ -113,7 +113,7 @@
                     <td><strong>S/ {{ number_format($p->total, 2) }}</strong></td>
                     <td><span class="badge bg-{{ $p->estado_badge }}">{{ $p->estado_texto }}</span></td>
                     <td><span class="badge bg-{{ $p->estado_pago === 'pagado' ? 'success' : 'warning' }}">{{ \App\Support\Valores::texto($p->estado_pago) }}</span></td>
-                    <td class="small text-muted">{{ $p->created_at->format('d/m H:i') }}</td>
+                    <td class="small text-muted">{{ \App\Support\Formato::diaHora($p->created_at) }}</td>
                 </tr>
                 @empty
                 <tr><td colspan="9" class="text-center text-muted py-4">{{ __('Sin registros en este período') }}</td></tr>

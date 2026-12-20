@@ -43,7 +43,7 @@
                     <tbody>
                         @forelse($movimientos as $m)
                         <tr>
-                            <td class="ps-3"><small>{{ $m->created_at->format('d/m/Y H:i') }}</small></td>
+                            <td class="ps-3"><small>{{ \App\Support\Formato::fechaHora($m->created_at) }}</small></td>
                             <td><span class="badge bg-{{ $m->tipoBadge() }}">{{ $m->tipoTexto() }}</span></td>
                             <td class="text-center fw-bold {{ $m->cantidad > 0 ? 'text-success' : 'text-danger' }}">
                                 {{ $m->cantidad > 0 ? '+' : '' }}{{ $m->cantidad }}

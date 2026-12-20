@@ -1186,5 +1186,12 @@
     "usuario: :valor": "usuario: :valor",
     "usuarios": "usuarios",
     "¡Pedido *:numero* entregado! Gracias por tu compra, :nombre. Cuéntanos qué tal tu experiencia. — :empresa": "¡Pedido *:numero* entregado! Gracias por tu compra, :nombre. Cuéntanos qué tal tu experiencia. — :empresa",
-    "¡Tu pedido *:numero* va en camino! 🛵": "¡Tu pedido *:numero* va en camino! 🛵"
+    "¡Tu pedido *:numero* va en camino! 🛵": "¡Tu pedido *:numero* va en camino! 🛵",
+    "El cupón aún no es válido (desde el :fecha).": "El cupón aún no es válido (desde el :fecha).",
+    "El cupón no está activo.": "El cupón no está activo.",
+    "El cupón venció el :fecha.": "El cupón venció el :fecha.",
+    "El cupón ya alcanzó su límite de usos.": "El cupón ya alcanzó su límite de usos.",
+    "Este cupón es solo para el primer pedido del cliente.": "Este cupón es solo para el primer pedido del cliente.",
+    "Este cupón es solo para el primer pedido: elige el cliente.": "Este cupón es solo para el primer pedido: elige el cliente.",
+    "Este cupón pide un subtotal mínimo de :monto.": "Este cupón pide un subtotal mínimo de :monto."
 }

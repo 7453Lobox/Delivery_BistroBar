@@ -23,12 +23,12 @@
 </head>
 <body>
 <footer>
-    {{ config('app.name') }} · {{ __('Bitácora de auditoría') }} · {{ __('generada el :fecha por :usuario', ['fecha' => $generadoEn->format('d/m/Y h:i a'), 'usuario' => $generadoPor]) }} · {{ __('página') }} <span class="pagina"></span>
+    {{ config('app.name') }} · {{ __('Bitácora de auditoría') }} · {{ __('generada el :fecha por :usuario', ['fecha' => \App\Support\Formato::fechaHora($generadoEn), 'usuario' => $generadoPor]) }} · {{ __('página') }} <span class="pagina"></span>
 </footer>
 
 <h1>{{ __('Bitácora de auditoría') }}</h1>
 <div class="meta">
-    {{ __('Generada el :fecha por :usuario', ['fecha' => $generadoEn->format('d/m/Y h:i:s a'), 'usuario' => $generadoPor]) }}<br>
+    {{ __('Generada el :fecha por :usuario', ['fecha' => \App\Support\Formato::fechaHoraSegundos($generadoEn), 'usuario' => $generadoPor]) }}<br>
     {{ __('Filtros: :filtros', ['filtros' => $filtros]) }}<br>
     {{ __('Registros: :cantidad', ['cantidad' => $registros->count()]) }}@if($total > $limite) {{ __('de :total (el PDF incluye hasta :limite; para todos use Excel)', ['total' => $total, 'limite' => $limite]) }}@endif
 </div>
@@ -47,9 +47,9 @@
     </thead>
     <tbody>
     @foreach($registros as $a)
-        @php [$evento] = Bitacora::evento($a->event); $fecha = $a->created_at->timezone(config('app.zona_horaria_visual')); @endphp
+        @php [$evento] = Bitacora::evento($a->event); $fecha = \App\Support\Formato::local($a->created_at); @endphp
         <tr class="{{ in_array($a->event, Bitacora::EVENTOS_ALERTA, true) ? 'alerta' : '' }}">
-            <td>{{ $fecha->format('d/m/Y') }}<br><span class="muted">{{ $fecha->format('h:i:s a') }}</span></td>
+            <td>{{ \App\Support\Formato::fecha($fecha) }}<br><span class="muted">{{ \App\Support\Formato::horaSegundos($fecha) }}</span></td>
             <td>{{ $a->causer?->name ?? ($a->origen === 'consola' ? __('Sistema') : __('Sin sesión')) }}<br><span class="muted">{{ $a->causer?->getRoleNames()->first() }}</span></td>
             <td><span class="badge">{{ Bitacora::modulo($a->log_name) }}</span></td>
             <td>{{ $evento }}</td>

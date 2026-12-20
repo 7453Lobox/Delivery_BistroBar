@@ -64,7 +64,7 @@
                         <td class="ps-3"><a href="{{ route('pedidos.show', $e->pedido) }}" class="text-decoration-none">{{ $e->pedido?->numero }}</a></td>
                         <td class="small">{{ $e->pedido?->cliente?->nombre_completo }}</td>
                         <td><span class="badge bg-{{ $e->estado_badge }}">{{ $e->estado }}</span></td>
-                        <td class="small text-muted">{{ $e->fecha_asignacion->format('d/m H:i') }}</td>
+                        <td class="small text-muted">{{ \App\Support\Formato::diaHora($e->fecha_asignacion) }}</td>
                         <td class="small">{{ $e->tiempo_minutos ? __(':minutos min', ['minutos' => $e->tiempo_minutos]) : '—' }}</td>
                         <td class="small">{{ $e->calificacion ? '⭐ ' . $e->calificacion : '—' }}</td>
                     </tr>

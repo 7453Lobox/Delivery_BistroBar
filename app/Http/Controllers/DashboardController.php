@@ -7,23 +7,26 @@ use App\Models\Pago;
 use App\Models\Pedido;
 use App\Models\Producto;
 use App\Models\Repartidor;
+use App\Support\Formato;
 use App\Support\Modulos;
-use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
     public function index()
     {
-        $hoy = Carbon::today();
+        // F3-03: "hoy" y "este mes" son días de la empresa, no de UTC
+        $hoy = Formato::rangoDelDia();
+        $ahora = Formato::ahora();
+        $mes = [$ahora->startOfMonth()->utc(), $ahora->endOfMonth()->utc()];
 
         // KPIs principales
         $kpis = [
-            'pedidos_hoy' => Pedido::whereDate('created_at', $hoy)->count(),
+            'pedidos_hoy' => Pedido::whereBetween('created_at', $hoy)->count(),
             'pedidos_pendientes' => Pedido::whereIn('estado', ['pendiente', 'confirmado', 'preparando'])->count(),
             'en_camino' => Pedido::where('estado', 'en_camino')->count(),
-            'entregados_hoy' => Pedido::whereDate('created_at', $hoy)->where('estado', 'entregado')->count(),
-            'ingresos_hoy' => Pago::whereDate('created_at', $hoy)->where('estado', 'completado')->sum('monto'),
-            'ingresos_mes' => Pago::whereMonth('created_at', $hoy->month)->whereYear('created_at', $hoy->year)->where('estado', 'completado')->sum('monto'),
+            'entregados_hoy' => Pedido::whereBetween('created_at', $hoy)->where('estado', 'entregado')->count(),
+            'ingresos_hoy' => Pago::whereBetween('created_at', $hoy)->where('estado', 'completado')->sum('monto'),
+            'ingresos_mes' => Pago::whereBetween('created_at', $mes)->where('estado', 'completado')->sum('monto'),
             'clientes_total' => Cliente::activos()->count(),
             'repartidores_disp' => Repartidor::disponibles()->count(),
         ];
@@ -32,16 +35,16 @@ class DashboardController extends Controller
         $pedidos7dias = [];
         $labels7dias = [];
         for ($i = 6; $i >= 0; $i--) {
-            $fecha = Carbon::today()->subDays($i);
+            $fecha = $ahora->subDays($i);
             $labels7dias[] = $fecha->format('d/m');
-            $pedidos7dias[] = Pedido::whereDate('created_at', $fecha)->count();
+            $pedidos7dias[] = Pedido::whereBetween('created_at', Formato::rangoDelDia($fecha->toDateString()))->count();
         }
 
         // Ingresos últimos 7 días
         $ingresos7dias = [];
         for ($i = 6; $i >= 0; $i--) {
-            $fecha = Carbon::today()->subDays($i);
-            $ingresos7dias[] = Pago::whereDate('created_at', $fecha)->where('estado', 'completado')->sum('monto');
+            $fecha = $ahora->subDays($i);
+            $ingresos7dias[] = Pago::whereBetween('created_at', Formato::rangoDelDia($fecha->toDateString()))->where('estado', 'completado')->sum('monto');
         }
 
         // Distribución de estados de pedidos
@@ -57,8 +60,8 @@ class DashboardController extends Controller
             ->get();
 
         // Top repartidores del mes
-        $topRepartidores = Repartidor::withCount(['entregas' => function ($q) use ($hoy) {
-            $q->whereMonth('created_at', $hoy->month)->where('estado', 'entregado');
+        $topRepartidores = Repartidor::withCount(['entregas' => function ($q) use ($mes) {
+            $q->whereBetween('created_at', $mes)->where('estado', 'entregado');
         }])
             ->orderByDesc('entregas_count')
             ->limit(5)

@@ -37,7 +37,7 @@
                     {{ __('COMPROBANTE DE VENTA') }}<br>
                     <span style="color:#0d6efd; font-size:18px">{{ $pedido->numero }}</span>
                 </div>
-                <div style="margin-top:6px">{{ $pedido->created_at->format('d/m/Y H:i') }}</div>
+                <div style="margin-top:6px">{{ \App\Support\Formato::fechaHora($pedido->created_at) }}</div>
             </td>
         </tr></table>
     </div>
@@ -104,7 +104,7 @@
     </div>
 
     <div class="footer">
-        {{ __('Documento generado el :fecha', ['fecha' => now()->format('d/m/Y H:i')]) }} - {{ $empresa['nombre'] }}
+        {{ __('Documento generado el :fecha', ['fecha' => \App\Support\Formato::fechaHora(now())]) }} - {{ $empresa['nombre'] }}
     </div>
 </body>
 </html>

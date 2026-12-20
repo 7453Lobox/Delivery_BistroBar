@@ -6,6 +6,7 @@ use App\Http\Requests\Pagos\RegistrarPagoRequest;
 use App\Models\Pago;
 use App\Models\Pedido;
 use App\Services\PagoService;
+use App\Support\Formato;
 use Illuminate\Http\Request;
 
 class PagoController extends Controller
@@ -21,16 +22,16 @@ class PagoController extends Controller
             $query->where('estado', $request->estado);
         }
         if ($request->filled('fecha_desde')) {
-            $query->whereDate('fecha_pago', '>=', $request->fecha_desde);
+            $query->where('fecha_pago', '>=', Formato::inicioDelDia($request->fecha_desde));
         }
         if ($request->filled('fecha_hasta')) {
-            $query->whereDate('fecha_pago', '<=', $request->fecha_hasta);
+            $query->where('fecha_pago', '<=', Formato::finDelDia($request->fecha_hasta));
         }
 
         $pagos = $query->latest()->paginate(20)->withQueryString();
         $resumen = [
-            'total_hoy' => Pago::whereDate('fecha_pago', today())->where('estado', 'completado')->sum('monto'),
-            'total_mes' => Pago::whereMonth('fecha_pago', now()->month)->where('estado', 'completado')->sum('monto'),
+            'total_hoy' => Pago::whereBetween('fecha_pago', Formato::rangoDelDia())->where('estado', 'completado')->sum('monto'),
+            'total_mes' => Pago::whereBetween('fecha_pago', [Formato::ahora()->startOfMonth()->utc(), Formato::ahora()->endOfMonth()->utc()])->where('estado', 'completado')->sum('monto'),
             'por_metodo' => Pago::where('estado', 'completado')
                 ->selectRaw('metodo, SUM(monto) as total, COUNT(*) as cantidad')
                 ->groupBy('metodo')

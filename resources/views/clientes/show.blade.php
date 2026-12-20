@@ -86,7 +86,7 @@
                                 <td class="ps-3">
                                     <a href="{{ route('pedidos.show', $pedido) }}" class="fw-semibold text-decoration-none">{{ $pedido->numero }}</a>
                                 </td>
-                                <td class="small text-muted">{{ $pedido->created_at->format('d/m/Y H:i') }}</td>
+                                <td class="small text-muted">{{ \App\Support\Formato::fechaHora($pedido->created_at) }}</td>
                                 <td class="small">{{ __(':cantidad producto(s)', ['cantidad' => $pedido->items->count()]) }}</td>
                                 <td><strong>S/ {{ number_format($pedido->total, 2) }}</strong></td>
                                 <td><span class="badge bg-{{ $pedido->estado_pago === 'pagado' ? 'success' : ($pedido->estado_pago === 'parcial' ? 'warning' : 'danger') }}">

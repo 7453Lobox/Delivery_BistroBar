@@ -7,7 +7,7 @@ use App\Exceptions\CuponInvalido;
 use App\Models\Concerns\PerteneceAEmpresa;
 use App\Models\Concerns\RegistraActividad;
 use App\Models\Concerns\TieneUlid;
-use Carbon\Carbon;
+use App\Support\Formato;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -53,30 +53,30 @@ class Cupon extends Model
     public function calcularDescuento(float $subtotal, ?Cliente $cliente = null): float
     {
         if (! $this->activo) {
-            throw new CuponInvalido('El cupón no está activo.');
+            throw new CuponInvalido(__('El cupón no está activo.'));
         }
 
         // Las fechas del cupón son días del negocio, no de UTC.
-        $hoy = Carbon::now(config('app.zona_horaria_visual'))->toDateString();
+        $hoy = Formato::ahora()->toDateString();
         if ($this->valido_desde && $hoy < $this->valido_desde->toDateString()) {
-            throw new CuponInvalido('El cupón aún no es válido (desde el '.$this->valido_desde->format('d/m/Y').').');
+            throw new CuponInvalido(__('El cupón aún no es válido (desde el :fecha).', ['fecha' => $this->valido_desde->format('d/m/Y')]));
         }
         if ($this->valido_hasta && $hoy > $this->valido_hasta->toDateString()) {
-            throw new CuponInvalido('El cupón venció el '.$this->valido_hasta->format('d/m/Y').'.');
+            throw new CuponInvalido(__('El cupón venció el :fecha.', ['fecha' => $this->valido_hasta->format('d/m/Y')]));
         }
         if ($this->usos_maximos !== null && $this->usos_actuales >= $this->usos_maximos) {
-            throw new CuponInvalido('El cupón ya alcanzó su límite de usos.');
+            throw new CuponInvalido(__('El cupón ya alcanzó su límite de usos.'));
         }
         if (round($subtotal, 2) < (float) $this->monto_minimo) {
-            throw new CuponInvalido('Este cupón pide un subtotal mínimo de S/ '.number_format((float) $this->monto_minimo, 2).'.');
+            throw new CuponInvalido(__('Este cupón pide un subtotal mínimo de :monto.', ['monto' => 'S/ '.number_format((float) $this->monto_minimo, 2)]));
         }
         if ($this->solo_primer_pedido) {
             if (! $cliente) {
-                throw new CuponInvalido('Este cupón es solo para el primer pedido: elige el cliente.');
+                throw new CuponInvalido(__('Este cupón es solo para el primer pedido: elige el cliente.'));
             }
             // Los pedidos cancelados no cuentan como "pedido anterior".
             if ($cliente->pedidos()->where('estado', '!=', EstadoPedido::Cancelado->value)->exists()) {
-                throw new CuponInvalido('Este cupón es solo para el primer pedido del cliente.');
+                throw new CuponInvalido(__('Este cupón es solo para el primer pedido del cliente.'));
             }
         }
 

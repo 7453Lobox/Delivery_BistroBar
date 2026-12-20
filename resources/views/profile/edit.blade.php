@@ -114,7 +114,7 @@
                                 @if($s->actual)
                                     <span class="text-success fw-semibold">{{ __('Este dispositivo') }}</span>
                                 @else
-                                    {{ __('activa :hace (:fecha)', ['hace' => $s->ultima->diffForHumans(), 'fecha' => $s->ultima->format('d/m h:i a')]) }}
+                                    {{ __('activa :hace (:fecha)', ['hace' => $s->ultima->diffForHumans(), 'fecha' => \App\Support\Formato::diaHora($s->ultima)]) }}
                                 @endif
                             </div>
                         </div>
@@ -273,7 +273,7 @@
                             <div class="fw-semibold">{{ $pk->name }}</div>
                             <div class="small text-muted">
                                 {{ $pk->authenticator ?? __('Passkey') }} ·
-                                {{ __('creada :fecha', ['fecha' => $pk->created_at?->timezone(config('app.zona_horaria_visual'))->format('d/m/Y')]) }} ·
+                                {{ __('creada :fecha', ['fecha' => \App\Support\Formato::fecha($pk->created_at)]) }} ·
                                 {{ $pk->last_used_at ? __('último uso :hace', ['hace' => $pk->last_used_at->diffForHumans()]) : __('sin usar todavía') }}
                             </div>
                         </div>

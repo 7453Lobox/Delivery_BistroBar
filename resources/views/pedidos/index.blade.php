@@ -102,7 +102,7 @@
                         <td>
                             <span class="badge bg-{{ $pedido->estado_badge }}">{{ $pedido->estado_texto }}</span>
                         </td>
-                        <td class="small text-muted">{{ $pedido->created_at->format('d/m H:i') }}</td>
+                        <td class="small text-muted">{{ \App\Support\Formato::diaHora($pedido->created_at) }}</td>
                         <td class="text-end pe-3">
                             <a href="{{ route('pedidos.show', $pedido) }}" class="btn btn-sm btn-outline-info" title="{{ __('Ver') }}"><i class="bi bi-eye"></i></a>
                         </td>

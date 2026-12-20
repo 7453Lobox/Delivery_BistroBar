@@ -81,7 +81,7 @@
                             <td class="small">{{ $llave->last_used_at?->diffForHumans() ?? __('nunca') }}</td>
                             <td class="small">
                                 @if($vencida)<span class="badge bg-secondary">{{ __('vencida') }}</span>
-                                @else {{ $llave->expires_at?->timezone(config('app.zona_horaria_visual'))->format('d/m/Y') ?? __('sin fecha') }} @endif
+                                @else {{ \App\Support\Formato::fecha($llave->expires_at, __('sin fecha')) }} @endif
                             </td>
                             <td class="text-end">
                                 <form method="POST" action="{{ route('integraciones.destroy', $llave->id) }}"

@@ -6,6 +6,7 @@ use App\Http\Middleware\CerrarSesionPorInactividad;
 use App\Http\Requests\Perfil\ActualizarPerfilRequest;
 use App\Http\Requests\Perfil\CambiarContrasenaRequest;
 use App\Http\Requests\Perfil\CerrarOtrasSesionesRequest;
+use App\Support\Formato;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -108,7 +109,7 @@ class ProfileController extends Controller
                 'dispositivo' => self::describirNavegador((string) $s->user_agent),
                 'ip' => $s->ip_address,
                 'actual' => $s->id === $request->session()->getId(),
-                'ultima' => Carbon::createFromTimestamp($s->last_activity)->timezone(config('app.zona_horaria_visual')),
+                'ultima' => Formato::local(Carbon::createFromTimestamp($s->last_activity)),
             ]);
     }
 

@@ -7,6 +7,7 @@ use App\Models\Concerns\PerteneceAEmpresa;
 use App\Models\Concerns\RegistraActividad;
 use App\Models\Concerns\TieneUlid;
 use App\Support\EmpresaActual;
+use App\Support\Formato;
 use App\Support\LimitesPlan;
 use App\Support\Secuencia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -56,7 +57,7 @@ class Pedido extends Model
     public static function generarNumero(?int $empresaId = null): string
     {
         $empresaId ??= EmpresaActual::id();
-        $zona = ($empresaId ? Empresa::find($empresaId)?->zona_horaria : null) ?? config('app.zona_horaria_visual');
+        $zona = ($empresaId ? Empresa::find($empresaId)?->zona_horaria : null) ?? Formato::zona();
 
         return 'PED-'.now($zona)->format('Ymd').'-'
             .str_pad((string) Secuencia::siguiente('pedidos', $empresaId), 4, '0', STR_PAD_LEFT);
@@ -157,6 +158,6 @@ class Pedido extends Model
 
     public function scopeHoy($query)
     {
-        return $query->whereDate('created_at', today());
+        return $query->whereBetween('created_at', Formato::rangoDelDia());
     }
 }

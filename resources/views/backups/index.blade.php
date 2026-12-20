@@ -87,7 +87,7 @@
                             <div>
                                 <i class="bi bi-file-earmark-code text-secondary me-1"></i>
                                 <span class="small fw-semibold">{{ $f['nombre'] }}</span>
-                                <div class="text-muted small">{{ $f['fecha']->format('d/m/Y H:i') }} — {{ $f['tamaño'] }}</div>
+                                <div class="text-muted small">{{ \App\Support\Formato::fechaHora($f['fecha']) }} — {{ $f['tamaño'] }}</div>
                             </div>
                             <div class="d-flex gap-1">
                                 <a href="{{ route('backups.descargar', $f['nombre']) }}" class="btn btn-sm btn-outline-primary" title="{{ __('Descargar') }}"><i class="bi bi-download"></i></a>

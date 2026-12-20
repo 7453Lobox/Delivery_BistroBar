@@ -8,6 +8,7 @@ use App\Models\Entrega;
 use App\Models\Repartidor;
 use App\Services\EntregaService;
 use App\Services\PedidoEstadoService;
+use App\Support\Formato;
 
 class RepartidorPanelController extends Controller
 {
@@ -33,7 +34,7 @@ class RepartidorPanelController extends Controller
             ->get();
 
         $hoy = Entrega::where('repartidor_id', $rep->id)
-            ->whereDate('fecha_asignacion', today())
+            ->whereBetween('fecha_asignacion', Formato::rangoDelDia())
             ->where('estado', 'entregado')
             ->count();
 

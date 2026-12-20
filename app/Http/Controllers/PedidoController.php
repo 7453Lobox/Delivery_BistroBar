@@ -23,6 +23,7 @@ use App\Services\CuponService;
 use App\Services\NotificacionService;
 use App\Services\PedidoEstadoService;
 use App\Services\StockService;
+use App\Support\Formato;
 use App\Support\Modulos;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -58,7 +59,7 @@ class PedidoController extends Controller implements HasMiddleware
             $query->where('estado', $request->estado);
         }
         if ($request->filled('fecha')) {
-            $query->whereDate('created_at', $request->fecha);
+            $query->whereBetween('created_at', Formato::rangoDelDia($request->fecha));
         }
         if ($request->filled('repartidor_id')) {
             $query->where('repartidor_id', $request->repartidor_id);
@@ -179,7 +180,7 @@ class PedidoController extends Controller implements HasMiddleware
                 'subtotal' => $subtotal,
                 'total' => $total,
                 'notas' => ($v['notas'] ?? null),
-                'fecha_programada' => ($v['fecha_programada'] ?? null),
+                'fecha_programada' => Formato::desdeCampo($v['fecha_programada'] ?? null), // F3-03: hora local → UTC
             ]);
 
             foreach ($itemsData as $item) {
@@ -246,6 +247,9 @@ class PedidoController extends Controller implements HasMiddleware
         // valida la transición. El repartidor tampoco: solo con "Asignar repartidor"
         // (F4-03), que crea la entrega y exige un pedido confirmado.
         $datos = $request->validated();
+        if (array_key_exists('fecha_programada', $datos)) {
+            $datos['fecha_programada'] = Formato::desdeCampo($datos['fecha_programada']); // F3-03: hora local → UTC
+        }
 
         $pedido->update($datos);
 

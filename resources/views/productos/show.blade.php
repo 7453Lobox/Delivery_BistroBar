@@ -74,7 +74,7 @@
                         <tr>
                             <td><a href="{{ route('pedidos.show', $v->pedido) }}">{{ $v->pedido->numero }}</a></td>
                             <td>{{ $v->pedido->cliente->nombre ?? '—' }}</td>
-                            <td>{{ $v->created_at->format('d/m/Y H:i') }}</td>
+                            <td>{{ \App\Support\Formato::fechaHora($v->created_at) }}</td>
                             <td class="text-center">{{ $v->cantidad }}</td>
                             <td class="text-end">S/ {{ number_format($v->subtotal,2) }}</td>
                         </tr>
