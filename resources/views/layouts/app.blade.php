@@ -423,7 +423,7 @@
 
 <!-- Bootstrap 5 JS -->
 <script @nonce src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
-<script @nonce src="{{ asset('js/app.js') }}"></script>
+<script @nonce src="{{ \App\Support\Recurso::url('js/app.js') }}"></script>
 <script @nonce>
     const sidebar      = document.getElementById('sidebar');
     const topbar       = document.getElementById('topbar');

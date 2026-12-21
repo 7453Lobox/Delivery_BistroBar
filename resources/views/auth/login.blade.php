@@ -150,7 +150,7 @@
     </div>
 </div>
 
-<script @nonce src="{{ asset('js/passkeys.js') }}"></script>
+<script @nonce src="{{ \App\Support\Recurso::url('js/passkeys.js') }}"></script>
 <script @nonce>
 (function () {
     if (!document.getElementById('bloquePasskey') || !window.CrmPasskeys || !CrmPasskeys.soportado()) return;

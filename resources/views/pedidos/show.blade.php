@@ -399,14 +399,15 @@ document.addEventListener('click', function (e) {
 });
 document.getElementById('btnWhatsapp')?.addEventListener('click', notificarWhatsapp);
 function cambiarEstado(estado, texto, exigeMotivo) {
-    let motivo = null;
-    if (exigeMotivo) {
-        motivo = prompt(@json(__('Motivo para dejar el pedido como ":estado":')).replace(':estado', texto));
-        if (motivo === null) return;
-        if (!motivo.trim()) { alert(@json(__('El motivo es obligatorio.'))); return; }
-    } else if (!confirm(@json(__('¿Cambiar el estado a ":estado"?')).replace(':estado', texto))) {
-        return;
-    }
+    const pregunta = exigeMotivo
+        ? CrmDialogo.pedir(@json(__('Motivo para dejar el pedido como ":estado":')).replace(':estado', texto), {requerido: true, boton: @json(__('Cambiar estado'))})
+        : CrmDialogo.confirmar(@json(__('¿Cambiar el estado a ":estado"?')).replace(':estado', texto));
+    pregunta.then(function (respuesta) {
+        if (respuesta === null || respuesta === false) return;
+        enviarEstado(estado, exigeMotivo ? respuesta : null);
+    });
+}
+function enviarEstado(estado, motivo) {
     fetch('{{ route("pedidos.cambiar-estado", $pedido) }}', {
         method: 'POST',
         headers: {
@@ -419,9 +420,9 @@ function cambiarEstado(estado, texto, exigeMotivo) {
     .then(r => r.json().then(d => ({ok: r.ok, d: d})))
     .then(({ok, d}) => {
         if (ok && d.success) { location.reload(); return; }
-        alert(d.message || @json(__('No se pudo cambiar el estado.')));
+        CrmDialogo.avisar(d.message || @json(__('No se pudo cambiar el estado.')));
     })
-    .catch(() => alert(@json(__('No se pudo conectar con el servidor.'))));
+    .catch(() => CrmDialogo.avisar(@json(__('No se pudo conectar con el servidor.'))));
 }
 function notificarWhatsapp() {
     fetch('{{ route("pedidos.notificar", $pedido) }}', {headers: {'Accept':'application/json'}})
@@ -429,7 +430,7 @@ function notificarWhatsapp() {
         if (d.whatsapp) {
             window.open(d.whatsapp, '_blank');
         } else {
-            alert(@json(__('No se pudo construir el enlace de WhatsApp.')));
+            CrmDialogo.avisar(@json(__('No se pudo construir el enlace de WhatsApp.')));
         }
     });
 }

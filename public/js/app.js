@@ -54,25 +54,30 @@ window.CrmDinero = (function () {
 (function () {
     'use strict';
 
-    // Ventana de confirmación de la plataforma (Bootstrap). Sin Bootstrap, la del navegador.
+    // Ventana de la plataforma (Bootstrap) para confirmar, pedir un dato o avisar.
+    // Sin Bootstrap, las del navegador. Uso desde otras pantallas:
+    //   CrmDialogo.confirmar('¿Seguro?', {boton: 'Eliminar', peligro: true}).then(ok => ...)
+    //   CrmDialogo.pedir('Motivo:', {requerido: true}).then(texto => ...)   (null si cancela)
+    //   CrmDialogo.avisar('No se pudo guardar.')
     let modal = null;
     function crearModal() {
         const raiz = document.createElement('div');
         raiz.className = 'modal fade';
         raiz.tabIndex = -1;
         raiz.setAttribute('aria-hidden', 'true');
-        raiz.setAttribute('aria-labelledby', 'crmConfirmarTitulo');
+        raiz.setAttribute('aria-labelledby', 'crmDialogoTitulo');
 
         const dialogo = document.createElement('div');
         dialogo.className = 'modal-dialog modal-dialog-centered';
-        const contenido = document.createElement('div');
+        const contenido = document.createElement('form');
         contenido.className = 'modal-content';
+        contenido.noValidate = true;
 
         const cabecera = document.createElement('div');
         cabecera.className = 'modal-header';
         const titulo = document.createElement('h5');
         titulo.className = 'modal-title';
-        titulo.id = 'crmConfirmarTitulo';
+        titulo.id = 'crmDialogoTitulo';
         const cerrar = document.createElement('button');
         cerrar.type = 'button';
         cerrar.className = 'btn-close';
@@ -82,6 +87,16 @@ window.CrmDinero = (function () {
 
         const cuerpo = document.createElement('div');
         cuerpo.className = 'modal-body';
+        const texto = document.createElement('p');
+        texto.className = 'mb-0';
+        const campo = document.createElement('textarea');
+        campo.className = 'form-control mt-3';
+        campo.rows = 2;
+        campo.maxLength = 255;
+        const error = document.createElement('div');
+        error.className = 'invalid-feedback';
+        error.textContent = 'Este dato es obligatorio.';
+        cuerpo.append(texto, campo, error);
 
         const pie = document.createElement('div');
         pie.className = 'modal-footer';
@@ -91,7 +106,7 @@ window.CrmDinero = (function () {
         cancelar.setAttribute('data-bs-dismiss', 'modal');
         cancelar.textContent = 'Cancelar';
         const aceptar = document.createElement('button');
-        aceptar.type = 'button';
+        aceptar.type = 'submit';
         pie.append(cancelar, aceptar);
 
         contenido.append(cabecera, cuerpo, pie);
@@ -99,28 +114,81 @@ window.CrmDinero = (function () {
         raiz.append(dialogo);
         document.body.append(raiz);
 
-        return { raiz: raiz, titulo: titulo, cuerpo: cuerpo, aceptar: aceptar, bs: new bootstrap.Modal(raiz) };
+        const m = { raiz: raiz, form: contenido, titulo: titulo, texto: texto, campo: campo, cancelar: cancelar, aceptar: aceptar, bs: new bootstrap.Modal(raiz), alCerrar: null };
+        // Al cerrarse (aceptar, cancelar, Esc o clic afuera) entrega el resultado.
+        raiz.addEventListener('hidden.bs.modal', function () {
+            const fin = m.alCerrar;
+            m.alCerrar = null;
+            if (fin) {
+                fin();
+            }
+        });
+        return m;
     }
 
-    function confirmar(mensaje, opciones, alAceptar) {
+    function abrir(tipo, mensaje, opciones) {
+        opciones = opciones || {};
         if (!window.bootstrap || !bootstrap.Modal) {
-            if (window.confirm(mensaje)) {
+            if (tipo === 'avisar') {
+                window.alert(mensaje);
+                return Promise.resolve(true);
+            }
+            if (tipo === 'pedir') {
+                const valor = window.prompt(mensaje);
+                return Promise.resolve(valor === null || (opciones.requerido && !valor.trim()) ? null : valor.trim());
+            }
+            return Promise.resolve(window.confirm(mensaje));
+        }
+
+        modal = modal || crearModal();
+        const m = modal;
+        m.titulo.textContent = opciones.titulo
+            || (tipo === 'avisar' ? 'Aviso' : (opciones.peligro ? 'Confirmar eliminación' : 'Confirmar'));
+        m.texto.textContent = mensaje;
+        m.campo.value = '';
+        m.campo.classList.remove('is-invalid');
+        m.campo.hidden = tipo !== 'pedir';
+        m.cancelar.hidden = tipo === 'avisar';
+        m.aceptar.className = 'btn ' + (opciones.peligro ? 'btn-danger' : 'btn-primary');
+        m.aceptar.textContent = opciones.boton || 'Aceptar';
+
+        return new Promise(function (resolver) {
+            let resultado = tipo === 'avisar' ? true : (tipo === 'pedir' ? null : false);
+            m.alCerrar = function () { resolver(resultado); };
+            m.form.onsubmit = function (ev) {
+                ev.preventDefault();
+                if (tipo === 'pedir') {
+                    const valor = m.campo.value.trim();
+                    if (opciones.requerido && !valor) {
+                        m.campo.classList.add('is-invalid');
+                        m.campo.focus();
+                        return;
+                    }
+                    resultado = valor;
+                } else {
+                    resultado = true;
+                }
+                m.bs.hide();
+            };
+            m.raiz.addEventListener('shown.bs.modal', function () {
+                (tipo === 'pedir' ? m.campo : m.aceptar).focus();
+            }, { once: true });
+            m.bs.show();
+        });
+    }
+
+    window.CrmDialogo = {
+        confirmar: function (mensaje, opciones) { return abrir('confirmar', mensaje, opciones); },
+        pedir: function (mensaje, opciones) { return abrir('pedir', mensaje, opciones); },
+        avisar: function (mensaje, opciones) { return abrir('avisar', mensaje, opciones); },
+    };
+
+    function confirmar(mensaje, opciones, alAceptar) {
+        window.CrmDialogo.confirmar(mensaje, opciones).then(function (ok) {
+            if (ok) {
                 alAceptar();
             }
-            return;
-        }
-        modal = modal || crearModal();
-        modal.titulo.textContent = opciones.peligro ? 'Confirmar eliminación' : 'Confirmar';
-        modal.cuerpo.textContent = mensaje;
-        modal.aceptar.className = 'btn ' + (opciones.peligro ? 'btn-danger' : 'btn-primary');
-        modal.aceptar.textContent = opciones.boton || 'Aceptar';
-        modal.aceptar.onclick = function () {
-            modal.aceptar.onclick = null;
-            modal.bs.hide();
-            alAceptar();
-        };
-        modal.raiz.addEventListener('shown.bs.modal', function () { modal.aceptar.focus(); }, { once: true });
-        modal.bs.show();
+        });
     }
 
     document.addEventListener('submit', function (e) {

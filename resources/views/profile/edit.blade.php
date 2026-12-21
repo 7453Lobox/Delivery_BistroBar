@@ -351,7 +351,7 @@
 @endsection
 
 @push('scripts')
-<script @nonce src="{{ asset('js/passkeys.js') }}"></script>
+<script @nonce src="{{ \App\Support\Recurso::url('js/passkeys.js') }}"></script>
 <script @nonce>
 (function () {
     const form = document.getElementById('formPasskey');
