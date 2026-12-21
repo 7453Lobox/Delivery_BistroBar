@@ -123,6 +123,11 @@ return [
     'roles_con_2fa' => ['super-admin', 'admin'],
 
     /*
+    | Invitación por correo a usuarios nuevos (F1-06): días que sirve el enlace.
+    */
+    'invitacion_dias' => (int) env('AUTH_INVITACION_DIAS', 7),
+
+    /*
     | Cierre por inactividad (F1-02): minutos sin usar el sistema antes de
     | cerrar la sesión web (0 = desactivado). El navegador avisa
     | `inactividad_aviso_minutos` antes con un botón para seguir conectado.

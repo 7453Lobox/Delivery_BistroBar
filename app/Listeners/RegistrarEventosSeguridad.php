@@ -2,6 +2,7 @@
 
 namespace App\Listeners;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -49,6 +50,11 @@ class RegistrarEventosSeguridad
     public function login(Login $e): void
     {
         $this->registrar('inicio_sesion', 'inició sesión', $e->user);
+
+        // F1-06: al entrar por primera vez (contraseña, Google o passkey) la invitación deja de estar pendiente.
+        if ($e->user instanceof User && $e->user->invitado_at !== null) {
+            $e->user->forceFill(['invitado_at' => null])->save();
+        }
     }
 
     public function logout(Logout $e): void

@@ -71,11 +71,22 @@
                             @php $rolColor = ['super-admin'=>'danger','admin'=>'primary','operador'=>'info','repartidor'=>'success'][$usuario->getRoleNames()->first()] ?? 'secondary'; @endphp
                             <span class="badge bg-{{ $rolColor }}">{{ $usuario->nombre_rol }}</span>
                         </td>
-                        <td><span class="badge bg-{{ $usuario->activo ? 'success' : 'secondary' }}">{{ $usuario->activo ? __('Activo') : __('Inactivo') }}</span></td>
+                        <td>
+                            <span class="badge bg-{{ $usuario->activo ? 'success' : 'secondary' }}">{{ $usuario->activo ? __('Activo') : __('Inactivo') }}</span>
+                            @if($usuario->invitado_at)
+                                <span class="badge bg-warning text-dark" title="{{ __('Invitado el :fecha', ['fecha' => \App\Support\Formato::fecha($usuario->invitado_at)]) }}">{{ __('Invitación pendiente') }}</span>
+                            @endif
+                        </td>
                         <td class="small text-muted">{{ \App\Support\Formato::fecha($usuario->created_at) }}</td>
                         <td class="text-end pe-3">
                             @can('editar usuarios')
                             <a href="{{ route('usuarios.edit', $usuario) }}" class="btn btn-sm btn-outline-warning" title="{{ __('Editar') }}"><i class="bi bi-pencil"></i></a>
+                            @if($usuario->invitado_at && $usuario->activo)
+                            <form method="POST" action="{{ route('usuarios.invitacion', $usuario) }}" class="d-inline" data-confirmar="{{ __('¿Enviar una nueva invitación a :correo? El enlace anterior seguirá sirviendo hasta que venza.', ['correo' => $usuario->email]) }}">
+                                @csrf
+                                <button type="submit" class="btn btn-sm btn-outline-primary ms-1" title="{{ __('Reenviar invitación') }}"><i class="bi bi-envelope-arrow-up"></i></button>
+                            </form>
+                            @endif
                             @endcan
                             @can('eliminar usuarios')
                             @if($usuario->id !== auth()->id())

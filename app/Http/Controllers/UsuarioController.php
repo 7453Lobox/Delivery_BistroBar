@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Usuarios\GuardarUsuarioRequest;
 use App\Models\User;
 use App\Support\EmpresaActual;
+use App\Support\Invitacion;
 use App\Support\LimitesPlan;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -61,7 +62,8 @@ class UsuarioController extends Controller implements HasMiddleware
             'name' => $data['name'],
             'email' => $data['email'],
             'telefono' => $data['telefono'] ?? null,
-            'password' => Hash::make($data['password']),
+            // F1-06: sin contraseña, la persona recibe una invitación para crear la suya.
+            'password' => Hash::make($data['password'] ?? Invitacion::contrasenaProvisional()),
             'activo' => true,
         ]);
         // F2-03: el usuario nuevo es de la empresa actual; un super-admin es de la plataforma.
@@ -74,8 +76,30 @@ class UsuarioController extends Controller implements HasMiddleware
             ->withProperties(['attributes' => ['rol' => $data['rol']]])
             ->log('asignó el rol');
 
+        if (empty($data['password'])) {
+            Invitacion::enviar($user);
+
+            return redirect()->route('usuarios.index')
+                ->with('success', __('Usuario :nombre creado. Se envió una invitación a :correo para que cree su contraseña.', ['nombre' => $user->name, 'correo' => $user->email]));
+        }
+
         return redirect()->route('usuarios.index')
             ->with('success', __('Usuario :nombre creado exitosamente.', ['nombre' => $user->name]));
+    }
+
+    /** F1-06: reenviar la invitación (enlace nuevo) a quien todavía no ha entrado. */
+    public function reenviarInvitacion(User $usuario)
+    {
+        $this->protegerEmpresa($usuario);
+        $this->protegerSuperAdmin($usuario);
+
+        if ($usuario->invitado_at === null) {
+            return back()->with('error', __(':nombre ya entró al sistema: no tiene invitación pendiente.', ['nombre' => $usuario->name]));
+        }
+
+        Invitacion::enviar($usuario);
+
+        return back()->with('success', __('Se envió una nueva invitación a :correo.', ['correo' => $usuario->email]));
     }
 
     public function edit(User $usuario)

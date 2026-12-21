@@ -44,14 +44,18 @@
                         </select>
                         @error('rol')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
+                    <div class="alert alert-info small">
+                        <i class="bi bi-envelope me-1"></i>
+                        {{ __('Deja la contraseña vacía y le enviaremos una invitación por correo para que cree la suya (recomendado: nadie más la conoce).') }}
+                    </div>
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">{{ __('Contraseña *') }}</label>
-                        <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" required minlength="8">
+                        <label class="form-label fw-semibold">{{ __('Contraseña (opcional)') }}</label>
+                        <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" minlength="12" autocomplete="new-password">
                         @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="mb-4">
-                        <label class="form-label fw-semibold">{{ __('Confirmar Contraseña *') }}</label>
-                        <input type="password" name="password_confirmation" class="form-control" required>
+                        <label class="form-label fw-semibold">{{ __('Confirmar Contraseña') }}</label>
+                        <input type="password" name="password_confirmation" class="form-control" autocomplete="new-password">
                     </div>
                     <button type="submit" class="btn btn-primary w-100"><i class="bi bi-check-lg me-1"></i>{{ __('Crear Usuario') }}</button>
                     <a href="{{ route('usuarios.index') }}" class="btn btn-outline-secondary w-100 mt-2">{{ __('Cancelar') }}</a>

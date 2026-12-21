@@ -44,7 +44,9 @@ it('cada acción que recibe datos (POST/PUT/PATCH) usa un FormRequest', function
     // reintentar una factura o desactivar una resolución (F3-09: solo el registro de la ruta).
     $sinDatos = ['logout', 'api/logout', 'bitacora/verificar', 'sesion/mantener', 'plataforma/salir',
         'plataforma/empresas/nueva/crear', 'plataforma/empresas/nueva/cancelar',
-        'pedidos/{pedido}/factura', 'plataforma/empresas/{empresa}/datos-prueba', 'facturas/{factura}/reintentar', 'configuracion/facturacion/resoluciones/{resolucion}/desactivar'];
+        'pedidos/{pedido}/factura', 'plataforma/empresas/{empresa}/datos-prueba', 'facturas/{factura}/reintentar', 'configuracion/facturacion/resoluciones/{resolucion}/desactivar',
+        // F1-06: reenviar la invitación de un usuario (sin datos).
+        'usuarios/{usuario}/invitacion'];
 
     $faltan = collect(Route::getRoutes())
         ->filter(fn ($r) => array_intersect($r->methods(), ['POST', 'PUT', 'PATCH']) && str_starts_with((string) $r->getActionName(), 'App\\'))

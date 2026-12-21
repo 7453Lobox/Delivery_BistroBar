@@ -258,6 +258,7 @@ it('ninguna ruta con parámetros queda fuera del recorrido sin una razón', func
         'llave' => 'integraciones: prueba propia más abajo',
         'token' => 'reset-password: token de Fortify, no es un registro',
         'passkey' => 'passkeys de Fortify: se buscan entre las del propio usuario',
+        'invitado' => 'invitación (F1-06): enlace firmado de un solo uso; en la dirección de otra empresa no sirve (InvitacionUsuarioTest)',
     ];
     $conocidos = array_merge(array_keys($this->datosB), array_keys($fueraDelRecorrido));
 

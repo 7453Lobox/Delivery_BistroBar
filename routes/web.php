@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ArchivoController;
 use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\Auth\InvitacionController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\BitacoraController;
 use App\Http\Controllers\CategoriaController;
@@ -47,6 +48,12 @@ Route::middleware(['guest', 'throttle:login-google'])->group(function () {
     Route::get('/auth/google/callback', [GoogleController::class, 'regreso'])->name('google.regreso');
     Route::get('/auth/google/entrar/{token}', [GoogleController::class, 'entrar'])
         ->where('token', '[A-Za-z0-9]{48}')->name('google.entrar');
+});
+
+// F1-06: la persona invitada crea su contraseña con el enlace firmado del correo.
+Route::middleware(['guest', 'throttle:10,1'])->group(function () {
+    Route::get('/invitacion/{invitado}', [InvitacionController::class, 'mostrar'])->name('invitacion.mostrar');
+    Route::post('/invitacion/{invitado}', [InvitacionController::class, 'aceptar'])->name('invitacion.aceptar');
 });
 
 // Página de inicio según el rol: el repartidor va a su panel, el resto al dashboard
@@ -155,6 +162,9 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa',
     // Usuarios (solo admin/super-admin)
     Route::middleware('can:ver usuarios')->group(function () {
         Route::resource('usuarios', UsuarioController::class)->except(['show']);
+        // F1-06: reenviar la invitación por correo a un usuario que todavía no ha entrado
+        Route::post('/usuarios/{usuario}/invitacion', [UsuarioController::class, 'reenviarInvitacion'])
+            ->middleware(['can:editar usuarios', 'throttle:6,1'])->name('usuarios.invitacion');
     });
 
     // Cupones / promociones

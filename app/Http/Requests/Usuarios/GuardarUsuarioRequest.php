@@ -21,7 +21,8 @@ class GuardarUsuarioRequest extends SolicitudFormulario
             'name' => 'required|string|max:100',
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($usuario)],
             'telefono' => ['nullable', 'string', 'max:20', new TelefonoValido],
-            'password' => [$usuario ? 'nullable' : 'required', 'confirmed', Password::defaults()],
+            // F1-06: al crear, sin contraseña se envía una invitación por correo.
+            'password' => ['nullable', 'confirmed', Password::defaults()],
             'rol' => 'required|exists:roles,name',
             'activo' => 'sometimes|boolean',
         ];

@@ -42,7 +42,7 @@ class User extends Authenticatable implements PasskeyUser
     // F1-06: vincular o quitar Google se anota aparte en la bitácora de seguridad.
     protected static array $bitacoraIgnorar = ['google_id'];
 
-    protected static array $bitacoraSilenciar = ['google_vinculado_at'];
+    protected static array $bitacoraSilenciar = ['google_vinculado_at', 'invitado_at'];
 
     // PasskeyAuthenticatable: entrar con passkey (F1-07)
     use HasApiTokens, HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
@@ -74,6 +74,7 @@ class User extends Authenticatable implements PasskeyUser
         'activo' => 'boolean',
         'two_factor_confirmed_at' => 'datetime',
         'google_vinculado_at' => 'datetime',
+        'invitado_at' => 'datetime',
     ];
 
     /**
