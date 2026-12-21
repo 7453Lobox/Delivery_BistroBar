@@ -18,8 +18,9 @@ use Illuminate\Support\Str;
  *  - vence a los AUTH_INVITACION_DIAS días (7 por defecto);
  *  - sirve una sola vez: lleva una huella de la contraseña actual, que cambia
  *    al crear la nueva (o si la persona la restablece por su cuenta);
- *  - apunta a la dirección de la empresa del usuario si existe; la firma es
- *    relativa (no incluye el dominio) para poder hacerlo.
+ *  - apunta a la dirección desde la que se invitó (la principal o la de la
+ *    empresa); la firma es relativa (no incluye el dominio), así que también
+ *    sirve en la principal. En la dirección de otra empresa no sirve.
  */
 final class Invitacion
 {
@@ -63,9 +64,20 @@ final class Invitacion
             'h' => self::huella($user),
         ], absolute: false);
 
-        $base = $user->empresa ? HostEmpresa::url($user->empresa) : null;
+        return self::base().$relativa;
+    }
 
-        return rtrim($base ?? (string) config('app.url'), '/').$relativa;
+    /**
+     * Dirección del enlace: la misma que está usando quien invita (sabemos que
+     * existe). Una empresa puede tener subdominio sin registro DNS todavía, así
+     * que no se arma la dirección propia a ciegas. En consola, Laravel arma la
+     * petición con APP_URL.
+     */
+    private static function base(): string
+    {
+        $host = app()->bound('request') ? request()->getSchemeAndHttpHost() : '';
+
+        return rtrim($host !== '' ? $host : (string) config('app.url'), '/');
     }
 
     /** El enlace de la petición es válido para este usuario. */

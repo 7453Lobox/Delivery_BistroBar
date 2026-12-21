@@ -4,7 +4,6 @@ use App\Models\Actividad;
 use App\Models\Empresa;
 use App\Models\User;
 use App\Notifications\InvitacionUsuario;
-use App\Support\Invitacion;
 use Illuminate\Support\Facades\Notification;
 
 /*
@@ -47,7 +46,7 @@ it('crear un usuario sin contraseña le envía una invitación', function () {
         ->and($user->empresa_id)->toBe($this->admin->empresa_id)
         ->and($user->hasRole('operador'))->toBeTrue()
         ->and(Actividad::where('event', 'invitacion_enviada')->exists())->toBeTrue();
-    expect(enlaceDe($user))->toStartWith('http://localhost/invitacion/'.$user->ulid);
+    expect(enlaceDe($user))->toContain('/invitacion/'.$user->ulid.'?');
 
     $this->actingAs($this->admin)->get(route('usuarios.index'))->assertSee(__('Invitación pendiente'));
 });
@@ -150,20 +149,33 @@ it('no se reenvía la invitación de un usuario de otra empresa', function () {
     Notification::assertNothingSentTo($ajeno);
 });
 
-it('con dirección propia, el enlace apunta a la dirección de la empresa y solo sirve ahí', function () {
+it('el enlace usa la dirección desde la que se invitó y no sirve en la de otra empresa', function () {
     config(['app.patron_empresas' => 'crm-{subdominio}.xatrix.co']);
     $happy = Empresa::factory()->create(['nombre' => 'Happy Wok', 'subdominio' => 'happywok']);
-    $user = User::factory()->create(['empresa_id' => $happy->id, 'activo' => true]);
-    $user->assignRole('operador');
+    $adminHappy = usuarioConRol('admin', empresa: $happy);
 
-    Invitacion::enviar($user);
+    // Desde la dirección de la empresa: el enlace va a esa dirección
+    $this->actingAs($adminHappy)->post('http://crm-happywok.xatrix.co/usuarios', [
+        'name' => 'Cocina', 'email' => 'cocina@happywok.co', 'rol' => 'operador',
+    ])->assertSessionHasNoErrors();
+    $user = User::where('email', 'cocina@happywok.co')->firstOrFail();
     $enlace = enlaceDe($user);
-
     expect($enlace)->toStartWith('http://crm-happywok.xatrix.co/invitacion/');
-    $this->get($enlace)->assertOk()->assertSee(__('Crea tu contraseña'));
+    auth()->logout();
 
-    $pizza = Empresa::factory()->create(['subdominio' => 'pizza']);
+    $this->get($enlace)->assertOk()->assertSee(__('Crea tu contraseña'));
+    // La firma no depende del dominio: también sirve en la dirección principal
+    $this->get(str_replace('http://crm-happywok.xatrix.co', '', $enlace))->assertOk()->assertSee(__('Crea tu contraseña'));
+
+    Empresa::factory()->create(['subdominio' => 'pizza']);
     $this->get(str_replace('crm-happywok', 'crm-pizza', $enlace))->assertSee(__('Invitación no válida'));
+});
+
+it('invitando desde la dirección principal, el enlace va a la principal aunque la empresa tenga subdominio', function () {
+    config(['app.patron_empresas' => 'crm-{subdominio}.xatrix.co']);
+    $user = invitarA($this);
+
+    expect(enlaceDe($user))->not->toContain('crm-')->toContain('/invitacion/');
 });
 
 it('el formulario explica la invitación y el correo se arma bien', function () {
