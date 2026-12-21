@@ -1434,5 +1434,19 @@
     "Te crearon un usuario en :empresa con el correo :correo.": "Te crearon un usuario en :empresa con el correo :correo.",
     "Te invitaron a :empresa": "Te invitaron a :empresa",
     "Usuario :nombre creado. Se envió una invitación a :correo para que cree su contraseña.": "Usuario :nombre creado. Se envió una invitación a :correo para que cree su contraseña.",
-    "¿Enviar una nueva invitación a :correo? El enlace anterior seguirá sirviendo hasta que venza.": "¿Enviar una nueva invitación a :correo? El enlace anterior seguirá sirviendo hasta que venza."
+    "¿Enviar una nueva invitación a :correo? El enlace anterior seguirá sirviendo hasta que venza.": "¿Enviar una nueva invitación a :correo? El enlace anterior seguirá sirviendo hasta que venza.",
+    "Ese correo ya está registrado. Si era de un usuario eliminado, restáuralo desde «Usuarios eliminados».": "Ese correo ya está registrado. Si era de un usuario eliminado, restáuralo desde «Usuarios eliminados».",
+    "Estos usuarios tienen historial (pedidos, pagos o acciones en la bitácora): no pueden entrar ni aparecen en la lista, pero sus datos se conservan para que el historial siga mostrando quién fue. Puedes restaurarlos.": "Estos usuarios tienen historial (pedidos, pagos o acciones en la bitácora): no pueden entrar ni aparecen en la lista, pero sus datos se conservan para que el historial siga mostrando quién fue. Puedes restaurarlos.",
+    "No puedes desactivar tu propia cuenta.": "No puedes desactivar tu propia cuenta.",
+    "Restaurar": "Restaurar",
+    "Usuario :nombre desactivado.": "Usuario :nombre desactivado.",
+    "Usuario :nombre eliminado definitivamente (no tenía historial).": "Usuario :nombre eliminado definitivamente (no tenía historial).",
+    "Usuario :nombre eliminado. Como tiene historial, sus datos quedan en «Usuarios eliminados» y el historial sigue mostrando su nombre.": "Usuario :nombre eliminado. Como tiene historial, sus datos quedan en «Usuarios eliminados» y el historial sigue mostrando su nombre.",
+    "Usuario :nombre restaurado.": "Usuario :nombre restaurado.",
+    "Usuarios eliminados": "Usuarios eliminados",
+    "Usuarios eliminados (:cantidad)": "Usuarios eliminados (:cantidad)",
+    "Volver a los usuarios vigentes": "Volver a los usuarios vigentes",
+    "¿Desactivar a :nombre? No podrá entrar, pero seguirá en la lista y podrás reactivarlo al editarlo.": "¿Desactivar a :nombre? No podrá entrar, pero seguirá en la lista y podrás reactivarlo al editarlo.",
+    "¿Eliminar a :nombre? Si no tiene historial se borra definitivamente; si lo tiene, pasa a «Usuarios eliminados» y el historial sigue mostrando su nombre.": "¿Eliminar a :nombre? Si no tiene historial se borra definitivamente; si lo tiene, pasa a «Usuarios eliminados» y el historial sigue mostrando su nombre.",
+    "¿Restaurar a :nombre? Volverá a la lista con el estado que tenía.": "¿Restaurar a :nombre? Volverá a la lista con el estado que tenía."
 }

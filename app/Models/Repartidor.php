@@ -57,7 +57,7 @@ class Repartidor extends Model
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed(); // usuarios eliminados: el historial sigue mostrando quién fue
     }
 
     /** @return HasMany<Pedido, $this> */

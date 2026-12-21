@@ -10,7 +10,13 @@
 
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h4 class="page-title"><i class="bi bi-person-badge me-2 text-primary"></i>{{ __('Gestión de Usuarios') }}</h4>
+    <h4 class="page-title">
+        @if($eliminados)
+            <i class="bi bi-person-x me-2 text-danger"></i>{{ __('Usuarios eliminados') }}
+        @else
+            <i class="bi bi-person-badge me-2 text-primary"></i>{{ __('Gestión de Usuarios') }}
+        @endif
+    </h4>
     @can('crear usuarios')
     <a href="{{ route('usuarios.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>{{ __('Nuevo Usuario') }}</a>
     @endcan
@@ -19,6 +25,7 @@
 <div class="card mb-3">
     <div class="card-body py-2">
         <form method="GET" class="row g-2 align-items-end">
+            @if($eliminados)<input type="hidden" name="eliminados" value="1">@endif
             <div class="col-md-4">
                 <div class="input-group">
                     <span class="input-group-text"><i class="bi bi-search text-muted"></i></span>
@@ -35,11 +42,18 @@
             </div>
             <div class="col-auto">
                 <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>{{ __('Filtrar') }}</button>
-                <a href="{{ route('usuarios.index') }}" class="btn btn-outline-secondary ms-1"><i class="bi bi-x"></i></a>
+                <a href="{{ route('usuarios.index', $eliminados ? ['eliminados' => 1] : []) }}" class="btn btn-outline-secondary ms-1"><i class="bi bi-x"></i></a>
             </div>
         </form>
     </div>
 </div>
+
+@if($eliminados)
+<div class="alert alert-secondary small">
+    <i class="bi bi-info-circle me-1"></i>
+    {{ __('Estos usuarios tienen historial (pedidos, pagos o acciones en la bitácora): no pueden entrar ni aparecen en la lista, pero sus datos se conservan para que el historial siga mostrando quién fue. Puedes restaurarlos.') }}
+</div>
+@endif
 
 <div class="card">
     <div class="card-body p-0">
@@ -78,24 +92,41 @@
                             @endif
                         </td>
                         <td class="small text-muted">{{ \App\Support\Formato::fecha($usuario->created_at) }}</td>
-                        <td class="text-end pe-3">
-                            @can('editar usuarios')
-                            <a href="{{ route('usuarios.edit', $usuario) }}" class="btn btn-sm btn-outline-warning" title="{{ __('Editar') }}"><i class="bi bi-pencil"></i></a>
-                            @if($usuario->invitado_at && $usuario->activo)
-                            <form method="POST" action="{{ route('usuarios.invitacion', $usuario) }}" class="d-inline" data-confirmar="{{ __('¿Enviar una nueva invitación a :correo? El enlace anterior seguirá sirviendo hasta que venza.', ['correo' => $usuario->email]) }}">
-                                @csrf
-                                <button type="submit" class="btn btn-sm btn-outline-primary ms-1" title="{{ __('Reenviar invitación') }}"><i class="bi bi-envelope-arrow-up"></i></button>
-                            </form>
+                        <td class="text-end pe-3 text-nowrap">
+                            @if($eliminados)
+                                @can('eliminar usuarios')
+                                <form method="POST" action="{{ route('usuarios.restaurar', $usuario) }}" class="d-inline" data-confirmar="{{ __('¿Restaurar a :nombre? Volverá a la lista con el estado que tenía.', ['nombre' => $usuario->name]) }}">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-outline-success"><i class="bi bi-arrow-counterclockwise me-1"></i>{{ __('Restaurar') }}</button>
+                                </form>
+                                @endcan
+                            @else
+                                @can('editar usuarios')
+                                <a href="{{ route('usuarios.edit', $usuario) }}" class="btn btn-sm btn-outline-warning" title="{{ __('Editar') }}"><i class="bi bi-pencil"></i></a>
+                                @if($usuario->invitado_at && $usuario->activo)
+                                <form method="POST" action="{{ route('usuarios.invitacion', $usuario) }}" class="d-inline" data-confirmar="{{ __('¿Enviar una nueva invitación a :correo? El enlace anterior seguirá sirviendo hasta que venza.', ['correo' => $usuario->email]) }}">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-outline-primary ms-1" title="{{ __('Reenviar invitación') }}"><i class="bi bi-envelope-arrow-up"></i></button>
+                                </form>
+                                @endif
+                                @endcan
+                                @can('eliminar usuarios')
+                                @if($usuario->id !== auth()->id())
+                                    @if($usuario->activo)
+                                    <form method="POST" action="{{ route('usuarios.desactivar', $usuario) }}" class="d-inline" data-confirmar="{{ __('¿Desactivar a :nombre? No podrá entrar, pero seguirá en la lista y podrás reactivarlo al editarlo.', ['nombre' => $usuario->name]) }}">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary ms-1" title="{{ __('Desactivar') }}"><i class="bi bi-person-dash"></i></button>
+                                    </form>
+                                    @endif
+                                    <form method="POST" action="{{ route('usuarios.destroy', $usuario) }}" class="d-inline"
+                                          data-confirmar="{{ __('¿Eliminar a :nombre? Si no tiene historial se borra definitivamente; si lo tiene, pasa a «Usuarios eliminados» y el historial sigue mostrando su nombre.', ['nombre' => $usuario->name]) }}"
+                                          data-confirmar-boton="{{ __('Eliminar') }}" data-confirmar-peligro>
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger ms-1" title="{{ __('Eliminar') }}"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                @endif
+                                @endcan
                             @endif
-                            @endcan
-                            @can('eliminar usuarios')
-                            @if($usuario->id !== auth()->id())
-                            <form method="POST" action="{{ route('usuarios.destroy', $usuario) }}" class="d-inline" data-confirmar="{{ __('¿Desactivar usuario?') }}">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger ms-1"><i class="bi bi-person-dash"></i></button>
-                            </form>
-                            @endif
-                            @endcan
                         </td>
                     </tr>
                 @empty
@@ -107,6 +138,14 @@
     </div>
     @if($usuarios->hasPages())
     <div class="card-footer">{{ $usuarios->links() }}</div>
+    @endif
+</div>
+
+<div class="mt-3 text-end">
+    @if($eliminados)
+        <a href="{{ route('usuarios.index') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>{{ __('Volver a los usuarios vigentes') }}</a>
+    @elseif($totalEliminados > 0)
+        <a href="{{ route('usuarios.index', ['eliminados' => 1]) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-person-x me-1"></i>{{ __('Usuarios eliminados (:cantidad)', ['cantidad' => $totalEliminados]) }}</a>
     @endif
 </div>
 @endsection

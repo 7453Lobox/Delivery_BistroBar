@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Models\Scopes\EmpresaScope;
 use App\Support\EmpresaActual;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Activity;
@@ -32,6 +34,17 @@ use Spatie\Activitylog\Models\Activity;
  */
 class Actividad extends Activity
 {
+    /**
+     * Quién lo hizo, aunque después lo hayan eliminado: la bitácora sigue
+     * mostrando su nombre (los usuarios con historial solo se eliminan "suave").
+     *
+     * @return MorphTo<Model, $this>
+     */
+    public function causer(): MorphTo
+    {
+        return $this->morphTo()->withoutGlobalScope(SoftDeletingScope::class);
+    }
+
     protected $table = 'activity_log';
 
     protected static function booted(): void

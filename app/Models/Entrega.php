@@ -53,7 +53,7 @@ class Entrega extends Model
     /** @return BelongsTo<User, $this> */
     public function asignadoPor(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'asignado_por');
+        return $this->belongsTo(User::class, 'asignado_por')->withTrashed(); // usuarios eliminados: el historial sigue mostrando quién fue
     }
 
     public function getEstadoBadgeAttribute(): string

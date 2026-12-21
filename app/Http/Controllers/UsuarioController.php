@@ -24,13 +24,16 @@ class UsuarioController extends Controller implements HasMiddleware
         return [
             new Middleware('can:crear usuarios', only: ['create', 'store']),
             new Middleware('can:editar usuarios', only: ['edit', 'update']),
-            new Middleware('can:eliminar usuarios', only: ['destroy']),
+            new Middleware('can:eliminar usuarios', only: ['destroy', 'desactivar', 'restaurar']),
         ];
     }
 
     public function index(Request $request)
     {
-        $query = User::deEmpresaActual()->with('roles');
+        // Usuarios eliminados (con historial): solo con el botón "Usuarios eliminados".
+        $eliminados = $request->boolean('eliminados');
+        $query = User::deEmpresaActual()->with('roles')
+            ->when($eliminados, fn ($q) => $q->onlyTrashed());
 
         if ($request->filled('buscar')) {
             $query->whereBuscar(['name', 'email'], $request->input('buscar'));
@@ -42,7 +45,9 @@ class UsuarioController extends Controller implements HasMiddleware
         $usuarios = $query->latest()->paginate(20)->withQueryString();
         $roles = Role::all();
 
-        return view('usuarios.index', compact('usuarios', 'roles'));
+        $totalEliminados = $eliminados ? $usuarios->total() : User::onlyTrashed()->deEmpresaActual()->count();
+
+        return view('usuarios.index', compact('usuarios', 'roles', 'eliminados', 'totalEliminados'));
     }
 
     public function create()
@@ -168,6 +173,26 @@ class UsuarioController extends Controller implements HasMiddleware
             ->with('success', __('Usuario actualizado correctamente.'));
     }
 
+    /** Desactivar: no puede entrar, pero sigue en la lista y se puede reactivar al editarlo. */
+    public function desactivar(User $usuario)
+    {
+        $this->protegerEmpresa($usuario);
+        $this->protegerSuperAdmin($usuario);
+
+        if ($usuario->id === auth()->id()) {
+            return back()->with('error', __('No puedes desactivar tu propia cuenta.'));
+        }
+        $usuario->update(['activo' => false]);
+        $usuario->tokens()->delete();
+
+        return redirect()->route('usuarios.index')
+            ->with('success', __('Usuario :nombre desactivado.', ['nombre' => $usuario->name]));
+    }
+
+    /**
+     * Eliminar: sin historial (o con la invitación sin aceptar) se borra del todo;
+     * con historial sale de la lista y queda en "Usuarios eliminados".
+     */
     public function destroy(User $usuario)
     {
         $this->protegerEmpresa($usuario);
@@ -176,11 +201,31 @@ class UsuarioController extends Controller implements HasMiddleware
         if ($usuario->id === auth()->id()) {
             return back()->with('error', __('No puedes eliminar tu propia cuenta.'));
         }
-        $usuario->update(['activo' => false]);
-        $usuario->tokens()->delete();
+
+        $nombre = $usuario->name;
+        $definitivo = $usuario->eliminar();
+
+        return redirect()->route('usuarios.index')->with('success', $definitivo
+            ? __('Usuario :nombre eliminado definitivamente (no tenía historial).', ['nombre' => $nombre])
+            : __('Usuario :nombre eliminado. Como tiene historial, sus datos quedan en «Usuarios eliminados» y el historial sigue mostrando su nombre.', ['nombre' => $nombre]));
+    }
+
+    /** Devuelve un usuario eliminado a la lista (con el mismo estado que tenía). */
+    public function restaurar(User $usuario)
+    {
+        $this->protegerEmpresa($usuario);
+        $this->protegerSuperAdmin($usuario);
+
+        if (! $usuario->trashed()) {
+            return redirect()->route('usuarios.index');
+        }
+        if ($usuario->activo) {
+            LimitesPlan::verificar('usuarios', $usuario->empresa_id);
+        }
+        $usuario->restore();
 
         return redirect()->route('usuarios.index')
-            ->with('success', __('Usuario desactivado.'));
+            ->with('success', __('Usuario :nombre restaurado.', ['nombre' => $usuario->name]));
     }
 
     /** F1-08: roles que puede asignar quien está conectado (super-admin solo lo da otro super-admin). */

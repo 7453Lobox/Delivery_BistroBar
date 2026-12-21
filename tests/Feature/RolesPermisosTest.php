@@ -158,6 +158,7 @@ it('el admin no puede modificar ni desactivar a un super-admin', function () {
     $super = usuarioConRol('super-admin');
 
     // F2-03: el super-admin no pertenece a la empresa del admin, así que ni lo ve (404).
+    $this->actingAs(usuarioConRol('admin'))->post(route('usuarios.desactivar', $super))->assertNotFound();
     $this->actingAs(usuarioConRol('admin'))->delete(route('usuarios.destroy', $super))->assertNotFound();
     expect($super->fresh()->activo)->toBeTruthy();
 });

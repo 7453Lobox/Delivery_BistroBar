@@ -468,9 +468,10 @@
     });
     esMovil.addEventListener('change', () => abrirMovil(false));
 
-    // Auto-dismiss alerts after 5s
+    // Los mensajes de "guardado"/error (con botón de cerrar) se cierran solos a los 5 s;
+    // los avisos informativos de cada pantalla quedan fijos.
     setTimeout(() => {
-        document.querySelectorAll('.alert').forEach(el => {
+        document.querySelectorAll('.alert.alert-dismissible').forEach(el => {
             const bsAlert = bootstrap.Alert.getOrCreateInstance(el);
             bsAlert.close();
         });

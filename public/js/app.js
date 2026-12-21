@@ -3,8 +3,11 @@
  * La CSP bloquea onclick="...", onsubmit="..." y onchange="...": en su lugar las
  * vistas usan estos atributos data-*.
  *
- *   <form data-confirmar="¿Eliminar?">            pide confirmación antes de enviar
+ *   <form data-confirmar="¿Eliminar?">            pide confirmación antes de enviar (ventana
+ *                                                 propia, no la del navegador)
  *   <button type="submit" data-confirmar="...">   igual, solo para ese botón
+ *     data-confirmar-boton="Eliminar"             texto del botón que confirma (o "Aceptar")
+ *     data-confirmar-peligro                      botón rojo (acciones que borran)
  *   <button type="submit" data-cargando="Generando...">  se desactiva con un spinner
  *   <select data-autoenviar>                      envía su formulario al cambiar
  *   <select data-autoenviar="con-valor">          ...solo si eligió un valor
@@ -51,6 +54,75 @@ window.CrmDinero = (function () {
 (function () {
     'use strict';
 
+    // Ventana de confirmación de la plataforma (Bootstrap). Sin Bootstrap, la del navegador.
+    let modal = null;
+    function crearModal() {
+        const raiz = document.createElement('div');
+        raiz.className = 'modal fade';
+        raiz.tabIndex = -1;
+        raiz.setAttribute('aria-hidden', 'true');
+        raiz.setAttribute('aria-labelledby', 'crmConfirmarTitulo');
+
+        const dialogo = document.createElement('div');
+        dialogo.className = 'modal-dialog modal-dialog-centered';
+        const contenido = document.createElement('div');
+        contenido.className = 'modal-content';
+
+        const cabecera = document.createElement('div');
+        cabecera.className = 'modal-header';
+        const titulo = document.createElement('h5');
+        titulo.className = 'modal-title';
+        titulo.id = 'crmConfirmarTitulo';
+        const cerrar = document.createElement('button');
+        cerrar.type = 'button';
+        cerrar.className = 'btn-close';
+        cerrar.setAttribute('data-bs-dismiss', 'modal');
+        cerrar.setAttribute('aria-label', 'Cerrar');
+        cabecera.append(titulo, cerrar);
+
+        const cuerpo = document.createElement('div');
+        cuerpo.className = 'modal-body';
+
+        const pie = document.createElement('div');
+        pie.className = 'modal-footer';
+        const cancelar = document.createElement('button');
+        cancelar.type = 'button';
+        cancelar.className = 'btn btn-outline-secondary';
+        cancelar.setAttribute('data-bs-dismiss', 'modal');
+        cancelar.textContent = 'Cancelar';
+        const aceptar = document.createElement('button');
+        aceptar.type = 'button';
+        pie.append(cancelar, aceptar);
+
+        contenido.append(cabecera, cuerpo, pie);
+        dialogo.append(contenido);
+        raiz.append(dialogo);
+        document.body.append(raiz);
+
+        return { raiz: raiz, titulo: titulo, cuerpo: cuerpo, aceptar: aceptar, bs: new bootstrap.Modal(raiz) };
+    }
+
+    function confirmar(mensaje, opciones, alAceptar) {
+        if (!window.bootstrap || !bootstrap.Modal) {
+            if (window.confirm(mensaje)) {
+                alAceptar();
+            }
+            return;
+        }
+        modal = modal || crearModal();
+        modal.titulo.textContent = opciones.peligro ? 'Confirmar eliminación' : 'Confirmar';
+        modal.cuerpo.textContent = mensaje;
+        modal.aceptar.className = 'btn ' + (opciones.peligro ? 'btn-danger' : 'btn-primary');
+        modal.aceptar.textContent = opciones.boton || 'Aceptar';
+        modal.aceptar.onclick = function () {
+            modal.aceptar.onclick = null;
+            modal.bs.hide();
+            alAceptar();
+        };
+        modal.raiz.addEventListener('shown.bs.modal', function () { modal.aceptar.focus(); }, { once: true });
+        modal.bs.show();
+    }
+
     document.addEventListener('submit', function (e) {
         if (e.defaultPrevented) {
             return;
@@ -59,9 +131,25 @@ window.CrmDinero = (function () {
         const boton = e.submitter || null;
 
         const mensaje = (boton && boton.dataset.confirmar) || form.dataset.confirmar;
-        if (mensaje && !window.confirm(mensaje)) {
-            e.preventDefault();
-            return;
+        if (mensaje) {
+            if (form.dataset.confirmado === '1') {
+                delete form.dataset.confirmado;
+            } else {
+                e.preventDefault();
+                const opciones = {
+                    boton: (boton && boton.dataset.confirmarBoton) || form.dataset.confirmarBoton,
+                    peligro: (boton && 'confirmarPeligro' in boton.dataset) || 'confirmarPeligro' in form.dataset,
+                };
+                confirmar(mensaje, opciones, function () {
+                    form.dataset.confirmado = '1';
+                    if (form.requestSubmit) {
+                        form.requestSubmit(boton && boton.form === form ? boton : undefined);
+                    } else {
+                        form.submit();
+                    }
+                });
+                return;
+            }
         }
 
         if (boton && boton.dataset.cargando) {

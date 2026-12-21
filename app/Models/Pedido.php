@@ -106,7 +106,7 @@ class Pedido extends Model
     /** @return BelongsTo<User, $this> */
     public function operador(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'user_id')->withTrashed(); // usuarios eliminados: el historial sigue mostrando quién fue
     }
 
     /** @return BelongsTo<Repartidor, $this> */

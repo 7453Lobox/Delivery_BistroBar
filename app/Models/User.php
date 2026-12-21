@@ -18,8 +18,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -35,6 +37,9 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable implements PasskeyUser
 {
     use RegistraActividad;
+
+    // Usuarios con historial se eliminan "suave" (ver eliminar()).
+    use SoftDeletes;
     use TieneUlid;
 
     protected static string $bitacoraModulo = 'usuarios';
@@ -227,6 +232,58 @@ class User extends Authenticatable implements PasskeyUser
     public function resolveRouteBinding($value, $field = null)
     {
         return static::query()->deEmpresaActual()->where($field ?? $this->getRouteKeyName(), $value)->first();
+    }
+
+    /** Rutas con ->withTrashed() (restaurar un usuario eliminado): mismo filtro de empresa. */
+    public function resolveSoftDeletableRouteBinding($value, $field = null)
+    {
+        return static::withTrashed()->deEmpresaActual()->where($field ?? $this->getRouteKeyName(), $value)->first();
+    }
+
+    /**
+     * Dejó rastro en el negocio o en la bitácora (pedidos, pagos, entregas,
+     * movimientos de stock, facturas, módulos o acciones registradas).
+     */
+    public function tieneHistorial(): bool
+    {
+        $referencias = [
+            ['pedidos', 'user_id'], ['pedido_estados', 'user_id'], ['movimientos_stock', 'user_id'],
+            ['pagos', 'registrado_por'], ['entregas', 'asignado_por'], ['empresa_modulo', 'user_id'],
+            ['facturas', 'user_id'],
+        ];
+        foreach ($referencias as [$tabla, $columna]) {
+            if (DB::table($tabla)->where($columna, $this->getKey())->exists()) {
+                return true;
+            }
+        }
+
+        return DB::table(config('activitylog.table_name', 'activity_log'))
+            ->where('causer_type', $this->getMorphClass())->where('causer_id', $this->getKey())->exists();
+    }
+
+    /**
+     * Elimina el usuario. Sin historial (por ejemplo, una invitación que nunca
+     * aceptó) se borra del todo; con historial queda guardado como eliminado:
+     * no aparece en la lista ni puede entrar, pero el historial sigue diciendo
+     * quién fue y se puede restaurar. Devuelve true si se borró del todo.
+     */
+    public function eliminar(): bool
+    {
+        $this->tokens()->delete();
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))->where('user_id', $this->getKey())->delete();
+        }
+
+        if ($this->tieneHistorial()) {
+            $this->forceFill(['invitado_at' => null])->save();
+            $this->delete();
+
+            return false;
+        }
+
+        $this->forceDelete();
+
+        return true;
     }
 
     public function scopeDeEmpresaActual(Builder $query): void

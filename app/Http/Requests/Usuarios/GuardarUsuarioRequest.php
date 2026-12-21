@@ -27,4 +27,12 @@ class GuardarUsuarioRequest extends SolicitudFormulario
             'activo' => 'sometimes|boolean',
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            // El correo puede ser de un usuario eliminado (sigue guardado por su historial).
+            'email.unique' => __('Ese correo ya está registrado. Si era de un usuario eliminado, restáuralo desde «Usuarios eliminados».'),
+        ];
+    }
 }

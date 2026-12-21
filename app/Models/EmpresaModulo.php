@@ -37,6 +37,6 @@ class EmpresaModulo extends Model
     /** @return BelongsTo<User, $this> */
     public function usuario(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'user_id')->withTrashed(); // usuarios eliminados: el historial sigue mostrando quién fue
     }
 }

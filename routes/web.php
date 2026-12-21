@@ -165,6 +165,10 @@ Route::middleware(['auth', 'auth.session', 'inactividad', 'activo', 'exigir2fa',
         // F1-06: reenviar la invitación por correo a un usuario que todavía no ha entrado
         Route::post('/usuarios/{usuario}/invitacion', [UsuarioController::class, 'reenviarInvitacion'])
             ->middleware(['can:editar usuarios', 'throttle:6,1'])->name('usuarios.invitacion');
+        // Desactivar (sigue en la lista) y restaurar un usuario eliminado
+        Route::post('/usuarios/{usuario}/desactivar', [UsuarioController::class, 'desactivar'])->name('usuarios.desactivar');
+        Route::post('/usuarios/{usuario}/restaurar', [UsuarioController::class, 'restaurar'])
+            ->withTrashed()->name('usuarios.restaurar');
     });
 
     // Cupones / promociones

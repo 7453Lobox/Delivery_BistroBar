@@ -39,7 +39,7 @@ class Pago extends Model
     /** @return BelongsTo<User, $this> */
     public function registradoPor(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'registrado_por');
+        return $this->belongsTo(User::class, 'registrado_por')->withTrashed(); // usuarios eliminados: el historial sigue mostrando quién fue
     }
 
     public function getMetodoIconoAttribute(): string
